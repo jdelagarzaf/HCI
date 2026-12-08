@@ -62,6 +62,15 @@
   nav ul a:hover::after,nav ul a.active::after{transform:scaleX(1);transform-origin:left}
   nav ul a:not(.active){color:var(--stone)}
   nav ul a:hover{color:var(--ink)}
+  nav ul{align-items:center;white-space:nowrap}
+  @media (max-width:1080px) and (min-width:821px){ nav ul{gap:18px;font-size:13px;letter-spacing:.02em} }
+  nav ul a.proto{font-weight:500;color:var(--brown-t)}
+  nav ul a.proto::after{background:var(--brown-t)}
+  nav ul a.gh{display:grid;place-items:center;color:var(--ink)}
+  nav ul a.gh:hover{color:var(--brown-t)}
+  nav ul a.gh::after{display:none}
+  nav ul a.gh svg{display:block;width:20px;height:20px}
+  nav ul a.gh span{display:none}
   .burger{display:none;width:42px;height:42px;place-items:center}
   .burger span{display:block;width:22px;height:1.5px;background:var(--ink);position:relative;transition:.25s}
   .burger span::before,.burger span::after{content:"";position:absolute;left:0;width:22px;height:1.5px;background:var(--ink);transition:.25s}
@@ -180,7 +189,7 @@
   /* consegne */
   #consegne{background:var(--paper)}
   .dels{margin-top:48px}
-  .del{display:grid;grid-template-columns:130px 1fr 280px;gap:48px;padding:56px 0;border-top:1px solid var(--line);align-items:start}
+  .del{display:grid;grid-template-columns:130px 1fr 320px;gap:48px;padding:56px 0;border-top:1px solid var(--line);align-items:start}
   .del:last-child{border-bottom:1px solid var(--line)}
   .del .num{font-family:var(--serif);font-size:96px;line-height:.8;color:transparent;-webkit-text-stroke:1px var(--ink);transition:color .5s var(--ease),transform .5s var(--ease);display:inline-block}
   .del:hover .num{color:var(--brown);-webkit-text-stroke-color:var(--brown);transform:translateX(6px)}
@@ -203,6 +212,8 @@
 
   body > footer{background:var(--brown);color:rgba(255,252,247,.6);font-size:13px;letter-spacing:.04em;padding:48px 0}
   body > footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  body > footer a{text-decoration-color:transparent;text-underline-offset:3px;transition:color .3s,text-decoration-color .3s}
+  body > footer a:hover{color:var(--ivory);text-decoration-color:var(--hl)}
   body > footer img{height:20px}
 
   /* animazioni */
@@ -248,6 +259,10 @@
     nav ul{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:var(--ivory);padding:8px var(--gutter) 22px;border-bottom:1px solid var(--line);font-size:16px}
     nav.open ul{display:flex}
     nav ul a{display:block;padding:14px 0}
+    nav ul a.gh{display:block;color:var(--stone)}
+    nav ul a.gh::after{display:block}
+    nav ul a.gh svg{display:none}
+    nav ul a.gh span{display:inline}
     .burger{display:grid}
     .hero .wrap{grid-template-columns:1fr;padding-top:72px;padding-bottom:88px}
     .hero h1 em{padding-left:.3em}
@@ -606,6 +621,8 @@ img{-webkit-user-drag:none}
       <li><a href="#processo">Dietro le quinte</a></li>
       <li><a href="#consegne">Consegne</a></li>
       <li><a href="#gruppo">Il gruppo</a></li>
+      <li><a class="proto" href="https://www.figma.com/proto/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=867-6424&amp;p=f&amp;viewport=167%2C44%2C0.02&amp;t=dBK6KnonGZAGEUDj-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=867%3A6424&amp;show-proto-sidebar=1&amp;page-id=867%3A2028" target="_blank" rel="noopener">Prototipo ↗</a></li>
+      <li><a class="gh" href="https://github.com/jdelagarzaf/HCI" target="_blank" rel="noopener" aria-label="Codice e materiali su GitHub" title="Codice e materiali su GitHub"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub ↗</span></a></li>
     </ul>
     <button class="burger" id="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu"><span></span></button>
   </div>
@@ -880,11 +897,14 @@ img{-webkit-user-drag:none}
         <article class="del">
           <span class="num">04</span>
           <div>
-            <p class="when"><span class="badge">In corso</span></p>
+            <p class="when">Dicembre 2026</p>
             <h3>Raffinamento del prototipo</h3>
+            <p>Il prototipo Mi-Fi dell’app: scegliere cosa indossare, valutare un acquisto e dare una seconda vita ai capi fermi. Con la guida per i valutatori e il documento sulle scelte di progettazione.</p>
           </div>
           <div class="links">
-            <a class="btn line todo">Materiali in arrivo</a>
+            <a class="btn dark" href="https://www.figma.com/proto/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=867-6424&amp;p=f&amp;viewport=167%2C44%2C0.02&amp;t=dBK6KnonGZAGEUDj-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=867%3A6424&amp;show-proto-sidebar=1&amp;page-id=867%3A2028" target="_blank" rel="noopener">Prototipo Mi-Fi <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+            <a class="btn line" href="consegne/C4-guida-per-i-valutatori.pdf" target="_blank" rel="noopener">Guida valutatori · PDF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+            <a class="btn line" href="consegne/C4-scelte-di-progettazione.pdf" target="_blank" rel="noopener">Scelte di progettazione · PDF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
           </div>
         </article>
 
@@ -916,7 +936,7 @@ img{-webkit-user-drag:none}
 <footer>
   <div class="wrap">
     <img src="assets/logo-word-cream-currant.png" alt="Relook">
-    <span>Gruppo Nexus · Fondamenti di HCI · Politecnico di Milano · a.a. 2026/27</span>
+    <span>Gruppo Nexus · Fondamenti di HCI · Politecnico di Milano · a.a. 2026/27 · <a href="https://github.com/jdelagarzaf/HCI" target="_blank" rel="noopener">GitHub</a></span>
   </div>
 </footer>
 
