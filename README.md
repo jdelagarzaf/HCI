@@ -7,7 +7,8 @@ Progetto del corso di Fondamenti di HCI, Politecnico di Milano, a.a. 2026/27.
 ## Link principali
 
 - 🌐 [Sito del progetto](https://jdelagarzaf.github.io/HCI/) (codice sorgente nel branch [`web`](https://github.com/jdelagarzaf/HCI/tree/web))
-- 📱 [Prototipo Mi-Fi](https://www.figma.com/proto/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=867-6424&p=f&viewport=167%2C44%2C0.02&t=dBK6KnonGZAGEUDj-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=867%3A6424&show-proto-sidebar=1&page-id=867%3A2028)
+- 📱 [Prototipo Mi-Fi](https://www.figma.com/proto/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=867-6424&page-id=867%3A2028&starting-point-node-id=867%3A6424)
+- 🎨 [File Figma del prototipo](https://www.figma.com/design/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=867-2028)
 
 ## Consegne
 
@@ -30,6 +31,9 @@ Progetto del corso di Fondamenti di HCI, Politecnico di Milano, a.a. 2026/27.
 
 ### C4 · Prototipo Mi-Fi
 
+- Prototipi: [app mobile](https://www.figma.com/proto/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=867-6424&page-id=867%3A2028&starting-point-node-id=867%3A6424) · [occhiali smart](https://www.figma.com/proto/zaZ1vkLukkQ5kGZk7NBPPy?node-id=2827-3022&p=f&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2827%3A3025&page-id=2827%3A3022) · [specchio smart](https://www.figma.com/proto/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=2827-3273&p=f&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2827%3A3273&page-id=2827%3A3023)
+  (occhiali e specchio si raggiungono dall'app mobile)
+- [File Figma di progettazione](https://www.figma.com/design/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=867-2028)
 - [Guida per i valutatori](<C4/Guida per i valutatori.pdf>)
 - [Scelte di progettazione](<C4/Scelte di Proggettazione.pdf>)
 
