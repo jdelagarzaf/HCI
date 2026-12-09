@@ -209,6 +209,12 @@
   .member:hover img{filter:grayscale(0);transform:scale(1.05)}
   .member b{display:block;font-family:var(--serif);font-weight:400;font-size:19px;line-height:1.2;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);transition:border-color .4s}
   .member:hover b{border-top-color:var(--ink)}
+  a.member{display:block;color:inherit;text-decoration:none}
+  a.member:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+  a.member:focus-visible img{filter:grayscale(0)}
+  .member .li{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--stone);transition:color .3s}
+  .member .li svg{width:14px;height:14px;fill:currentColor}
+  a.member:hover .li,a.member:focus-visible .li{color:var(--ink)}
 
   body > footer{background:var(--brown);color:rgba(255,252,247,.6);font-size:13px;letter-spacing:.04em;padding:48px 0}
   body > footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
@@ -922,12 +928,12 @@ img{-webkit-user-drag:none}
       <h2>Il <em>gruppo</em></h2>
       <p class="lead">Nexus: sei studenti. Ogni intervista l’ha condotta uno di noi, con uno o due compagni a osservare e prendere appunti.</p>
       <div class="team">
-        <div class="member"><div class="ph"><img decoding="async" src="assets/team/ruggiero.jpg" alt="Ruggiero Leone" loading="lazy"></div><b>Ruggiero Leone</b></div>
-        <div class="member"><div class="ph"><img decoding="async" src="assets/team/fabrizio.jpg" alt="Fabrizio Mazzoleni" loading="lazy"></div><b>Fabrizio Mazzoleni</b></div>
-        <div class="member"><div class="ph"><img decoding="async" src="assets/team/nicole.jpg" alt="Nicole Cianci" loading="lazy"></div><b>Nicole Cianci</b></div>
-        <div class="member"><div class="ph"><img decoding="async" src="assets/team/davide.jpg" alt="Davide Motta" loading="lazy"></div><b>Davide Motta</b></div>
-        <div class="member"><div class="ph"><img decoding="async" src="assets/team/giulia.jpg" alt="Giulia Brivio" loading="lazy"></div><b>Giulia Brivio</b></div>
-        <div class="member"><div class="ph"><img decoding="async" src="assets/team/jorge.jpg" alt="Jorge Adrian De la Garza Flores" loading="lazy"></div><b>Jorge Adrian De la Garza Flores</b></div>
+        <a class="member" href="https://www.linkedin.com/in/ruggiero-leone-ab3308293/" target="_blank" rel="noopener" aria-label="Ruggiero Leone su LinkedIn (si apre in una nuova scheda)"><div class="ph"><img decoding="async" src="assets/team/ruggiero.jpg" alt="" loading="lazy"></div><b>Ruggiero Leone</b><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</span></a>
+        <a class="member" href="https://www.linkedin.com/in/fabrizio-mazzoleni/" target="_blank" rel="noopener" aria-label="Fabrizio Mazzoleni su LinkedIn (si apre in una nuova scheda)"><div class="ph"><img decoding="async" src="assets/team/fabrizio.jpg" alt="" loading="lazy"></div><b>Fabrizio Mazzoleni</b><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</span></a>
+        <a class="member" href="https://www.linkedin.com/in/nicolecianci2/" target="_blank" rel="noopener" aria-label="Nicole Cianci su LinkedIn (si apre in una nuova scheda)"><div class="ph"><img decoding="async" src="assets/team/nicole.jpg" alt="" loading="lazy"></div><b>Nicole Cianci</b><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</span></a>
+        <div class="member" data-linkedin-todo="davide"><div class="ph"><img decoding="async" src="assets/team/davide.jpg" alt="Davide Motta" loading="lazy"></div><b>Davide Motta</b></div>
+        <div class="member" data-linkedin-todo="giulia"><div class="ph"><img decoding="async" src="assets/team/giulia.jpg" alt="Giulia Brivio" loading="lazy"></div><b>Giulia Brivio</b></div>
+        <a class="member" href="https://www.linkedin.com/in/jdelagarzaf/" target="_blank" rel="noopener" aria-label="Jorge Adrian De la Garza Flores su LinkedIn (si apre in una nuova scheda)"><div class="ph"><img decoding="async" src="assets/team/jorge.jpg" alt="" loading="lazy"></div><b>Jorge Adrian De la Garza Flores</b><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</span></a>
       </div>
     </div>
   </section>
