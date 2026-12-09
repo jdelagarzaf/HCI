@@ -405,7 +405,7 @@ let vis = true; new IntersectionObserver(e => vis = e[0].isIntersecting, { rootM
 
 // ---------- loop ----------
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(), look = new THREE.Vector3();
-let lastFrame = 0, lastDraw = 0, lastSig = NaN;
+let lastFrame = 0;
 renderer.setAnimationLoop(() => {
   if (!vis) return;
   const now = performance.now(); if (LOW) { if (now - lastFrame < 31) return; lastFrame = now; }   // mobile: 30 fps bastano
@@ -454,9 +454,5 @@ renderer.setAnimationLoop(() => {
   if (state.choice) { const c = state.choice; v3.set(c.rx, c.ry + c.hang * S * .55, RZ + c.h * .45).project(camera); const x = (v3.x * .5 + .5) * cw, y = (-v3.y * .5 + .5) * ch, w = choice.offsetWidth; choice.style.transform = `translate(${clamp(x - w - 16, 8, cw - w - 8)}px,${clamp(y - 20, 8, ch - 56)}px)`; }
   // tooltip
   if (hover && state.interactive && !state.choice) { tip.style.opacity = 1; tip.style.transform = `translate(${mouse.px + 18}px,${mouse.py + 14}px)`; tip.innerHTML = `<b>${hover.name}</b>${hover.where === 'worn' ? 'Clicca per toglierlo' : hover.days > 60 ? 'Clicca: provalo o mettilo via' : 'Clicca per provarlo'}`; } else tip.style.opacity = 0;
-  if (LOW) {   // mobile: se niente si è mosso non ridisegna (ma almeno una volta al secondo, per le texture caricate dopo)
-    let sig = camera.position.x + camera.position.y * 3 + camera.position.z * 7 + M.rotation.y * 11 + doors[0].g.rotation.y * 13 + (hover ? 17 : 0) + (mannLoaded ? 19 : 0);
-    all.forEach(i => { sig += i.holder.position.x + i.holder.position.y * 2 + i.holder.position.z * 3 + i.hanger.position.z * 5 + i.hanger.rotation.y * 7 + (i.holder.visible ? 1 : 0); });
-    if (Math.abs(sig - lastSig) < 1e-6 && now - lastDraw < 1000) return; lastSig = sig; lastDraw = now; }
   renderer.render(scene, camera);
 });
