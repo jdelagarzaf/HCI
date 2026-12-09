@@ -648,6 +648,21 @@ img{-webkit-user-drag:none}
   .cap{top:6%;transform:none}.hero .cap h1{font-size:clamp(38px,11vw,60px)}
   .cap .sub + .sub,.cap .meta{display:none}
 }
+/* smartphone: niente scena 3D (non viene nemmeno caricata). Apertura statica: titolo, poi le tre tappe in colonna */
+@media (max-width:767px){
+  .hero{height:auto;overflow:visible;background:radial-gradient(120% 60% at 100% 0%,rgba(25,97,92,.5),transparent 60%),radial-gradient(90% 50% at 0% 100%,rgba(250,229,155,.1),transparent 70%),#4E1228}
+  .hero-pin{position:static;height:auto;min-height:0;overflow:visible;padding:56px var(--gutter) 64px}
+  #stage,.hero-shade,.pbar,.cue,#tags,.choice,.tip{display:none!important}
+  .cap{position:static;transform:none!important;translate:none!important;max-width:none;opacity:1!important;visibility:visible!important;left:auto;top:auto}
+  .cap .sub + .sub,.cap .meta{display:block}
+  .hero .cap h1{font-size:clamp(40px,12vw,58px);margin-bottom:26px}
+  #c1{padding-bottom:44px}
+  #c2,#c3,#c4{opacity:1;visibility:visible;padding:26px 0 24px;border-top:1px solid rgba(255,252,247,.16)}
+  #c2 h2,#c3 h2,#c4 h2{font-size:clamp(28px,8vw,36px);margin-bottom:10px}
+  .cap .eyebrow{margin-bottom:12px}
+  .cap p:not(.sub):not(.meta):not(.worn){font-size:16px}
+  #c4 .cta{display:none}
+}
 </style>
 </head>
 <body>
@@ -687,7 +702,7 @@ img{-webkit-user-drag:none}
     <div class="cap" id="c2"><span class="eyebrow">01 · Apri</span><h2>Un armadio pieno,<br><em>e niente da mettere.</em></h2><p>Spesso i vestiti ci sono, solo che non li vediamo.</p></div>
     <div class="cap" id="c3"><span class="eyebrow">02 · Guarda</span><h2>Tutti i capi<br><em>sott’occhio.</em></h2><p>Relook ti mostra cosa hai, cosa non metti da mesi e cosa ti serve davvero.</p></div>
     <div class="cap" id="c4"><span class="eyebrow">03 · Prova</span><h2>Prova prima<br><em>quello che hai.</em></h2><p class="desk-only">Clicca un capo per provarlo. Quelli fermi da mesi puoi metterli via. Trascina il manichino per girarlo.</p>
-      <p class="phone-only">Abbinamenti con quello che hai già. Da computer puoi provarli tu.</p>
+      <p class="phone-only">Abbinamenti con quello che hai già. Da computer puoi provarli sul manichino 3D.</p>
       <p class="worn desk-only"><span id="worn" aria-live="polite"></span> <button type="button" id="reset">Ricomincia</button></p>
       <div class="cta"><a class="btn solid" href="#voci">Chi abbiamo sentito</a><a class="btn ghost" href="#consegne">Le consegne</a></div></div>
 
@@ -1156,6 +1171,9 @@ img{-webkit-user-drag:none}
 })();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="assets/hero3d.js?v=5"></script>
+<script type="module">
+  // la scena 3D solo su tablet e computer: sullo smartphone resta l'apertura statica, senza scaricare three.js
+  if (!matchMedia('(max-width: 767px)').matches) import('./assets/hero3d.js?v=6');
+</script>
 </body>
 </html>
