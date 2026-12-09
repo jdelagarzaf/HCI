@@ -12,12 +12,14 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const S = .14;                                  // scala del manichino/capi (unità OBJ -> metri)
-const LOW = matchMedia('(max-width: 767px)').matches;
+const LOW = matchMedia('(max-width: 767px), (pointer: coarse)').matches;   // telefoni e tablet: scena alleggerita
+const PHONE = matchMedia('(max-width: 767px)');   // smartphone: niente prova interattiva (le scritte coprirebbero il manichino), si veste da solo
 
 // ---------- renderer / scena ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.5 : 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const renderer = new THREE.WebGLRenderer({ antialias: !LOW, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.25 : 2));
+renderer.shadowMap.enabled = !LOW;   // su mobile bastano le ombre di contatto dipinte (blob)
+ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
@@ -58,6 +60,8 @@ const goboC = () => cv(512, 512, (x, w, h) => {
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) x.fillRect(40 + i * 150, 40 + j * 150, 126, 126);
 });
 
+// su mobile i materiali "fisici" (sheen, clearcoat) diventano standard: molto meno lavoro per la GPU
+const physical = p => { if (!LOW) return new THREE.MeshPhysicalMaterial(p); ['sheen', 'sheenRoughness', 'sheenColor', 'clearcoat', 'clearcoatRoughness'].forEach(k => delete p[k]); return new THREE.MeshStandardMaterial(p); };
 // ---------- tessuti (maglia / twill / tela / costine) ----------
 const hexRGB = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b].map(v => Math.pow(v, 1 / 2.2) * 255); };
 const fabricCache = {};
@@ -84,7 +88,7 @@ const fabric = (kind, base, { alt, bands = 0, circ = 11, h = 4, cell = 1.6, stre
   }
   cx.putImageData(ci, 0, 0); nx.putImageData(ni, 0, 0);
   const rep = [Math.max(1, Math.round(circ / cell)), Math.max(1, Math.round(h / cell))];
-  return fabricCache[key] = new THREE.MeshPhysicalMaterial({ map: tex(cc, rep, true), normalMap: tex(nc, rep, false), normalScale: new THREE.Vector2(.3, .3), roughness: kind === 'satin' ? .5 : .9, metalness: 0, sheen: kind === 'satin' ? .3 : .6, sheenRoughness: .7, sheenColor: new THREE.Color(base).lerp(new THREE.Color('#FFF1DE'), .25), side: THREE.DoubleSide, envMapIntensity: .45 });
+  return fabricCache[key] = physical({ map: tex(cc, rep, true), normalMap: tex(nc, rep, false), normalScale: new THREE.Vector2(.3, .3), roughness: kind === 'satin' ? .5 : .9, metalness: 0, sheen: kind === 'satin' ? .3 : .6, sheenRoughness: .7, sheenColor: new THREE.Color(base).lerp(new THREE.Color('#FFF1DE'), .25), side: THREE.DoubleSide, envMapIntensity: .45 });
 };
 
 // ---------- materiali ambiente ----------
@@ -194,12 +198,12 @@ blob(1.9, -1.45, 2.9, 1.5, .9); blob(.75, -.1, 1.3, 1.3, .85, .01); blob(1.75, .
 
 // luci
 const ceil = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), creamWall); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 3.2, .5); scene.add(ceil);
-scene.add(new THREE.HemisphereLight(0xfff3e6, 0x3a1822, .42));
+scene.add(new THREE.HemisphereLight(0xfff3e6, 0x3a1822, LOW ? .62 : .42));   // su mobile compensa la luce della finestra
 const SUN_I = 95;
 const sun = new THREE.SpotLight(0xfff0d8, SUN_I, 16, .62, .95, 2); sun.position.set(-3.0, 2.4, .4); sun.target.position.set(1.4, .5, -.6); scene.add(sun, sun.target);
 sun.castShadow = true; sun.shadow.mapSize.setScalar(LOW ? 512 : 1024); sun.shadow.bias = -.0003; sun.shadow.normalBias = .03; sun.shadow.radius = LOW ? 4 : 7; sun.shadow.camera.near = .5; sun.shadow.camera.far = 14; sun.map = gobo;
 
-const winLight = new THREE.RectAreaLight(0xfff0d8, 4.5, 1.7, 1.7); winLight.position.set(-3.05, 1.75, .1); winLight.lookAt(1.5, 1.1, -.3); scene.add(winLight);
+const winLight = new THREE.RectAreaLight(0xfff0d8, 4.5, 1.7, 1.7); winLight.position.set(-3.05, 1.75, .1); winLight.lookAt(1.5, 1.1, -.3); if (!LOW) scene.add(winLight);   // la luce ad area è la più costosa: su mobile niente
 const fill = new THREE.DirectionalLight(0xfff4ea, .32); fill.position.set(5, 2.2, 3.5); fill.target.position.set(1, 1, -.6); scene.add(fill, fill.target);
 const rim = new THREE.SpotLight(0xffe6d2, 9, 6, .55, 1, 2); rim.position.set(.1, 2.9, -1.5); rim.target.position.set(.75, 1.05, -.1); scene.add(rim, rim.target);
 
@@ -229,7 +233,7 @@ const miniSkirt = c => {
   return [lathe(1.0, -2.2, miniR, fabric('twill', c, { circ: circ(2), h: 3.2, cell: 1.4 })), band, buttons(0, [.55, -.05, -.65, -1.25, -1.85], rad, 0xC9A66B, .065, 1)];
 };
 // giacchetta di pelle corta, aperta davanti, con zip asimmetrica e cintura in vita
-const leatherM = () => new THREE.MeshPhysicalMaterial({ color: 0x3A1A1C, roughness: .5, metalness: 0, clearcoat: .18, clearcoatRoughness: .55, bumpMap: peel, bumpScale: .02, side: THREE.DoubleSide, envMapIntensity: .6 });
+const leatherM = () => physical({ color: 0x3A1A1C, roughness: .5, metalness: 0, clearcoat: .18, clearcoatRoughness: .55, bumpMap: peel, bumpScale: .02, side: THREE.DoubleSide, envMapIntensity: .6 });
 const jacketR = y => R(y) + .2;
 const jacket = () => {
   const zip = seam([[-.5, 1.25], [-.5, 2.4], [-.58, 3.4], [-.72, 4.0]], jacketR, 0xC9A66B, .022, .015);
@@ -401,8 +405,10 @@ let vis = true; new IntersectionObserver(e => vis = e[0].isIntersecting, { rootM
 
 // ---------- loop ----------
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(), look = new THREE.Vector3();
+let lastFrame = 0, lastDraw = 0, lastSig = NaN;
 renderer.setAnimationLoop(() => {
   if (!vis) return;
+  const now = performance.now(); if (LOW) { if (now - lastFrame < 31) return; lastFrame = now; }   // mobile: 30 fps bastano
   const dt = Math.min(.05, clock.getDelta()), T = clock.elapsedTime, k = f => 1 - Math.exp(-dt * f);
   P = progress(); if (reduce) Ps = P < .14 ? 0 : P < .45 ? .3 : P < .76 ? .6 : 1; else Ps += (P - Ps) * k(7);
   fan = ss(.4, .66, Ps);
@@ -417,7 +423,7 @@ renderer.setAnimationLoop(() => {
   sun.intensity = SUN_I * (.85 + .15 * ss(0, .2, Ps));
   // interattività
   if (Ps > .8 && intro < 0) intro = reduce ? 1 : 0;   // giro d'invito una sola volta all'ingresso in Prova
-  state.interactive = Ps > .8; if (!state.interactive && state.choice) closeChoice();
+  state.interactive = Ps > .8 && !PHONE.matches; if (!state.interactive && state.choice) closeChoice();
   setCap(caps[0], 1 - ss(.03, .12, Ps)); setCap(caps[1], ss(.17, .24, Ps) * (1 - ss(.36, .43, Ps))); setCap(caps[2], ss(.47, .54, Ps) * (1 - ss(.66, .73, Ps))); setCap(caps[3], ss(.8, .88, Ps));
   cue.style.opacity = 1 - ss(.01, .06, Ps); pbar.style.setProperty('--p', (Ps / TL_END).toFixed(4)); hero.style.setProperty('--p', Ps);
   // auto: al termine dell'apertura il manichino si veste con un capo preso dalla barra
@@ -438,7 +444,7 @@ renderer.setAnimationLoop(() => {
     const pose = poseOf(it);
     if (it.t < 1) { it.t = reduce ? 1 : Math.min(1, it.t + dt / .95);
  const e = ease(it.t); it.holder.position.lerpVectors(it.from.pos, pose.pos, e); it.holder.position.y += Math.sin(e * Math.PI) * (it.where === 'box' ? .25 : .5); it.holder.quaternion.slerpQuaternions(it.from.q, pose.q, e); it.holder.scale.lerpVectors(it.from.s, pose.s, e); if (it.t >= 1 && it.where === 'box') it.holder.visible = false; }
-    else { it.holder.position.copy(pose.pos); it.holder.quaternion.copy(pose.q); it.holder.scale.copy(pose.s); if (it.where === 'rail' && !reduce) it.holder.position.x += Math.sin(T * 1.2 + it.rx * 9) * .002; }
+    else { it.holder.position.copy(pose.pos); it.holder.quaternion.copy(pose.q); it.holder.scale.copy(pose.s); if (it.where === 'rail' && !reduce && !LOW) it.holder.position.x += Math.sin(T * 1.2 + it.rx * 9) * .002; }
     const h = it.where === 'rail' && it.t >= 1 ? it.h : 0; it.hanger.position.z += (RZ + h * .45 - it.hanger.position.z) * k(14); it.hanger.rotation.y = it.where === 'rail' ? lerp(lerp(-1.42, -.5, fan), -.1, h) : it.hanger.rotation.y;
   });
   // etichette "fermo da N mesi", contatore della scatola, invito Prova / Metti via
@@ -448,5 +454,9 @@ renderer.setAnimationLoop(() => {
   if (state.choice) { const c = state.choice; v3.set(c.rx, c.ry + c.hang * S * .55, RZ + c.h * .45).project(camera); const x = (v3.x * .5 + .5) * cw, y = (-v3.y * .5 + .5) * ch, w = choice.offsetWidth; choice.style.transform = `translate(${clamp(x - w - 16, 8, cw - w - 8)}px,${clamp(y - 20, 8, ch - 56)}px)`; }
   // tooltip
   if (hover && state.interactive && !state.choice) { tip.style.opacity = 1; tip.style.transform = `translate(${mouse.px + 18}px,${mouse.py + 14}px)`; tip.innerHTML = `<b>${hover.name}</b>${hover.where === 'worn' ? 'Clicca per toglierlo' : hover.days > 60 ? 'Clicca: provalo o mettilo via' : 'Clicca per provarlo'}`; } else tip.style.opacity = 0;
+  if (LOW) {   // mobile: se niente si è mosso non ridisegna (ma almeno una volta al secondo, per le texture caricate dopo)
+    let sig = camera.position.x + camera.position.y * 3 + camera.position.z * 7 + M.rotation.y * 11 + doors[0].g.rotation.y * 13 + (hover ? 17 : 0) + (mannLoaded ? 19 : 0);
+    all.forEach(i => { sig += i.holder.position.x + i.holder.position.y * 2 + i.holder.position.z * 3 + i.hanger.position.z * 5 + i.hanger.rotation.y * 7 + (i.holder.visible ? 1 : 0); });
+    if (Math.abs(sig - lastSig) < 1e-6 && now - lastDraw < 1000) return; lastSig = sig; lastDraw = now; }
   renderer.render(scene, camera);
 });

@@ -393,10 +393,10 @@ body > footer{border-top:6px solid var(--eden)}
 /* dietro le quinte: percorso, foto sul campo, focus group, personas, voti, storyboard */
 :is(#voci,#processo) .sub-h{font-size:clamp(30px,3.2vw,42px);margin:112px 0 28px}
 #processo .kicker{display:block;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;margin-bottom:12px}
-/* timeline: sul fondo della sezione, la linea Currant si riempie scorrendo */
+/* timeline: sul fondo della sezione, un ago cuce le tappe con un filo quando la timeline entra nello schermo */
 #processo .tl-band{position:relative}
 #processo .tl-band .sub-h{margin-top:80px}
-#processo .steps{--tp:0;--cw:calc((100% - 144px) / 7);list-style:none;margin:8px 0 0;padding:0;position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:0 24px}
+#processo .steps{--tp:0;--cw:calc((100% - 168px) / 8);list-style:none;margin:8px 0 0;padding:0;position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:0 24px}
 #processo .steps li{--c:var(--brown);--ct:var(--brown)}
 #processo .steps li:nth-child(6n+2){--c:var(--eden);--ct:var(--eden)}
 #processo .steps li:nth-child(6n+3){--c:var(--iris);--ct:var(--iris)}
@@ -404,27 +404,56 @@ body > footer{border-top:6px solid var(--eden)}
 #processo .steps li:nth-child(6n+5){--c:#B84A6E;--ct:#93304F}
 #processo .steps li:nth-child(6n){--c:var(--eden);--ct:var(--eden)}
 /* binario: grigio, poi si colora scorrendo; dopo l'ultima tappa prosegue tratteggiato fino al bordo destro */
-#processo .steps::before,#processo .steps::after{content:"";position:absolute;left:0;right:var(--cw);top:7px;height:3px;border-radius:2px;background:var(--line)}
-#processo .steps::after{background:linear-gradient(90deg,var(--brown),var(--eden) 25%,var(--iris) 45%,#E8C64F 65%,#B84A6E 82%,var(--eden));transform-origin:left;transform:scaleX(var(--tp));transition:transform .2s linear}
-#processo .steps li{position:relative;padding-top:42px;transition:transform .45s var(--ease-out)}
-#processo .steps li:not(.open):hover{transform:translateY(-6px)}
+/* il filo: una curva morbida con onde e riccioli che l'ago disegna scorrendo (svg .needle-svg, mosso dallo script) */
+#processo .sew{position:relative}
+#processo .steps::before{content:"";position:absolute;left:0;right:var(--cw);top:7px;height:3px;border-radius:2px;background:var(--line)}
+@media (min-width:1101px){#processo .sew.sewing{margin-top:44px}}
+#processo .sew.sewing .steps::before,#processo .sew.sewing .steps .open::before{display:none}
+#processo .tl-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+#processo .resew{font:inherit;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--brown);background:transparent;border:1px solid color-mix(in srgb,var(--brown) 30%,transparent);border-radius:99px;padding:7px 14px;cursor:pointer;transition:background .25s,border-color .25s}
+#processo .resew:hover{background:var(--paper);border-color:var(--brown)}
+#processo .resew span{display:inline-block;margin-left:4px;transition:transform .5s var(--ease-out)}
+#processo .resew:hover span{transform:rotate(-200deg)}
+#processo .needle{pointer-events:auto;cursor:pointer}
+#processo .needle .nd-body{fill:var(--ink)}
+#processo .needle .nd-eye{fill:var(--ivory)}
+#processo .needle-svg{display:none;position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+/* 5. arrivato in fondo, l'ago aspetta e oscilla piano attorno alla cruna */
+#processo .needle-in{transform-origin:0 0}
+@media (prefers-reduced-motion:no-preference){#processo .needle-in.rest{animation:needleWait 2.6s ease-in-out infinite}}
+@keyframes needleWait{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+#processo .sew.sewing .needle-svg{display:block}
+/* filo ritorto: corpo, righine trasversali (la torsione) e un riflesso al centro, con un'ombra leggera sotto */
+#processo .needle-svg .th{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#processo .needle-svg .th-base{stroke:#6B1937;stroke-width:3.4}
+#processo .needle-svg .th-twist{stroke:#3B0918;stroke-width:3.4;stroke-dasharray:1.1 2.3;opacity:.55}
+#processo .needle-svg .th-shine{stroke:#C77A93;stroke-width:.9;opacity:.55;stroke-dasharray:6 3 2 4}
+#processo .needle-svg .reveal{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+#processo .needle-svg .hole{fill:url(#sew-hole)}
+#processo .steps li{position:relative;padding-top:42px}
+#processo .steps :is(.when,.t){transition:opacity .5s var(--ease-out),transform .5s var(--ease-out),color .3s}
+.rv-on #processo .steps li:not(.seen) :is(.when,.t){opacity:0;transform:translateY(8px)}
+#processo .steps li.seen:not(.open):hover :is(.when,.t){transform:translateY(-6px)}
 #processo .steps li:not(.open):hover .t{color:var(--ct)}
-#processo .steps .dot{position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;background:var(--ivory);border:2px solid var(--line);z-index:1;transition:background .4s,border-color .4s,transform .5s var(--ease-out)}
-#processo .steps li.lit .dot{background:var(--c);border-color:var(--c);transform:scale(1.25)}
-#processo .steps li.lit .dot::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--c);opacity:0}
+/* il pallino diventa un punto a croce, cucito quando passa l'ago */
+#processo .steps .dot{position:absolute;left:0;top:0;width:17px;height:17px;z-index:1;border-radius:50%;border:2px dashed transparent;transition:border-color .3s,background-color .3s}
+/* prima che passi l'ago: tutti i punti sono segni tratteggiati, come su un cartamodello */
+.rv-on #processo .steps li:not(.lit) .dot{border-color:color-mix(in srgb,var(--brown) 40%,transparent);background-color:var(--ivory)}
+#processo .steps li:not(.open) .dot::before,#processo .steps li:not(.open) .dot::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:3.4px;margin:-1.7px 0 0 -9px;border-radius:2px;background-color:var(--c);background-image:repeating-linear-gradient(90deg,rgba(30,4,12,.38) 0 1.1px,transparent 1.1px 3.4px),linear-gradient(rgba(255,255,255,.28),transparent 55%,rgba(0,0,0,.18));box-shadow:0 1.6px 1.8px rgba(69,13,29,.3);transform:rotate(45deg);transition:transform .3s var(--ease-out)}
+#processo .steps li:not(.open) .dot::after{transform:rotate(-45deg);transition-delay:.14s}
+.rv-on #processo .steps li:not(.open):not(.lit) .dot::before{transform:rotate(45deg) scaleX(0)}
+.rv-on #processo .steps li:not(.open):not(.lit) .dot::after{transform:rotate(-45deg) scaleX(0)}
 #processo .steps .when{display:inline-block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--ct);background:color-mix(in srgb,var(--c) 14%,transparent);padding:4px 9px;border-radius:99px;margin-bottom:12px}
 #processo .steps .t{display:block;font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.12;margin:0 0 10px;color:var(--ink);transition:color .3s}
 #processo .steps p{font-size:14px;line-height:1.55;color:var(--stone);font-weight:300}
 /* la tappa aperta: pallino vuoto che pulsa e binario tratteggiato che esce dal bordo */
 #processo .steps .open{--c:var(--brown);--ct:var(--brown)}
 #processo .steps .open::before{content:"";position:absolute;left:8px;right:calc(-50vw);top:8px;border-top:3px dashed color-mix(in srgb,var(--brown) 35%,transparent);-webkit-mask:linear-gradient(90deg,#000 30%,transparent 85%);mask:linear-gradient(90deg,#000 30%,transparent 85%)}
-#processo .steps .open .dot,#processo .steps .open.lit .dot{background:var(--ivory);border:2px dashed var(--brown);transform:none}
+#processo .steps .open .dot{border-radius:50%;background:var(--ivory);border:2px dashed var(--brown)}
 #processo .steps .open .when{background:var(--brown);color:var(--ivory)}
 #processo .steps .open .t{font-style:italic;color:var(--brown)}
 @media (prefers-reduced-motion:no-preference){
-  #processo .steps li.lit .dot::after{animation:stepPing 1s var(--ease-out) 1}
-  #processo .steps .open .dot::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:var(--brown);opacity:.25;animation:stepPulse 1.8s ease-out infinite}
-  @keyframes stepPing{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+  #processo .steps .open.lit .dot::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:var(--brown);opacity:.25;animation:stepPulse 1.8s ease-out infinite}
   @keyframes stepPulse{0%{transform:scale(.6);opacity:.35}100%{transform:scale(1.9);opacity:0}}
 }
 /* focus group */
@@ -500,18 +529,14 @@ body > footer{border-top:6px solid var(--eden)}
   .rv-on #processo .persona:not(.in) .sliders dd i{left:0}
 }
 @media (max-width:1100px){
-  #processo .steps{grid-template-columns:repeat(3,1fr);row-gap:48px}
-  #processo .steps::before,#processo .steps::after,#processo .steps .open::before{display:none}
+  #processo .steps{grid-template-columns:1fr;row-gap:30px;padding-left:30px}
+  #processo .steps .open::before{left:-22px;right:auto;top:20px;bottom:-60px;border-top:0;border-left:3px dashed color-mix(in srgb,var(--brown) 35%,transparent);-webkit-mask:linear-gradient(#000 20%,transparent);mask:linear-gradient(#000 20%,transparent)}
+  #processo .steps::before{left:7px;right:auto;top:0;bottom:90px;width:2px;height:auto}
+  #processo .steps li{padding-top:0}
+  #processo .steps .dot{left:-30px;top:2px}
   #processo .personas{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:700px){
-  #processo .steps{grid-template-columns:1fr;row-gap:30px;padding-left:30px}
-  #processo .steps .open::before{display:block;left:-22px;right:auto;top:20px;bottom:-60px;border-top:0;border-left:3px dashed color-mix(in srgb,var(--brown) 35%,transparent);-webkit-mask:linear-gradient(#000 20%,transparent);mask:linear-gradient(#000 20%,transparent)}
-  #processo .steps::after{background:linear-gradient(var(--brown),var(--eden) 25%,var(--iris) 45%,#E8C64F 65%,#B84A6E 82%,var(--eden))}
-  #processo .steps::before,#processo .steps::after{display:block;left:7px;right:auto;top:0;bottom:90px;width:2px;height:auto}
-  #processo .steps::after{transform-origin:top;transform:scaleY(var(--tp))}
-  #processo .steps li{padding-top:0}
-  #processo .steps .dot{left:-30px;top:2px}
   #processo .fg-cards,#processo .personas{grid-template-columns:1fr}
   #processo .bars li{grid-template-columns:1fr 52px;gap:8px 12px}
   #processo .bl{grid-column:1/-1}
@@ -532,7 +557,16 @@ a,button{-webkit-tap-highlight-color:transparent}
 .hero :focus-visible,#bisogni :focus-visible,#consegne :focus-visible,body > footer :focus-visible{outline-color:var(--hl)}
 main p a:not(.btn){text-decoration-thickness:1px;text-underline-offset:.2em}
 img{-webkit-user-drag:none}
+/* telefoni e tablet: niente sfocatura dietro la barra (il browser la ricalcolerebbe a ogni fotogramma della scena 3D) */
+#c4 .phone-only{display:none}
+@media (max-width:767px){#c4 .desk-only{display:none!important}#c4 .phone-only{display:block}}
+@media (max-width:767px),(pointer:coarse){nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,252,247,.97)}}
 @media print{
+  #processo .steps :is(.when,.t){opacity:1!important;transform:none!important}
+  #processo .needle-svg,#processo .resew{display:none!important}
+  #processo .steps li:not(.open) .dot{border-color:transparent!important}
+  #processo .steps li:not(.open) .dot::before{transform:rotate(45deg)!important}
+  #processo .steps li:not(.open) .dot::after{transform:rotate(-45deg)!important}
   nav,.hero-pin #stage,.hero-shade,.cue,.pbar,#tags,.tip,.choice,.deco,.orbs,.viewer,.zoom-btn{display:none!important}
   .hero{height:auto!important;background:none!important;color:var(--ink)!important}
   .hero-pin{position:static!important;height:auto!important;min-height:0!important}
@@ -652,8 +686,9 @@ img{-webkit-user-drag:none}
     </div>
     <div class="cap" id="c2"><span class="eyebrow">01 · Apri</span><h2>Un armadio pieno,<br><em>e niente da mettere.</em></h2><p>Spesso i vestiti ci sono, solo che non li vediamo.</p></div>
     <div class="cap" id="c3"><span class="eyebrow">02 · Guarda</span><h2>Tutti i capi<br><em>sott’occhio.</em></h2><p>Relook ti mostra cosa hai, cosa non metti da mesi e cosa ti serve davvero.</p></div>
-    <div class="cap" id="c4"><span class="eyebrow">03 · Prova</span><h2>Prova prima<br><em>quello che hai.</em></h2><p>Clicca un capo per provarlo. Quelli fermi da mesi puoi metterli via. Trascina il manichino per girarlo.</p>
-      <p class="worn"><span id="worn" aria-live="polite"></span> <button type="button" id="reset">Ricomincia</button></p>
+    <div class="cap" id="c4"><span class="eyebrow">03 · Prova</span><h2>Prova prima<br><em>quello che hai.</em></h2><p class="desk-only">Clicca un capo per provarlo. Quelli fermi da mesi puoi metterli via. Trascina il manichino per girarlo.</p>
+      <p class="phone-only">Abbinamenti con quello che hai già. Da computer puoi provarli tu.</p>
+      <p class="worn desk-only"><span id="worn" aria-live="polite"></span> <button type="button" id="reset">Ricomincia</button></p>
       <div class="cta"><a class="btn solid" href="#voci">Chi abbiamo sentito</a><a class="btn ghost" href="#consegne">Le consegne</a></div></div>
 
     <div id="tags"></div>
@@ -746,16 +781,31 @@ img{-webkit-user-drag:none}
       <p class="lead">Dopo le interviste abbiamo fatto due focus group, uno in presenza e uno online, per mettere alla prova i bisogni e le prime idee. Poi abbiamo messo tutto su una board.</p>
 
       <div class="tl-band">
-        <h3 class="sub-h" data-rv>Il <em>percorso</em></h3>
-        <ol class="steps">
-          <li data-rv style="--d:0ms"><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Questionario</b></li>
-          <li data-rv style="--d:90ms"><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Interviste</b></li>
-          <li data-rv style="--d:180ms"><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Focus group</b></li>
-          <li data-rv style="--d:270ms"><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Board e personas</b></li>
-          <li data-rv style="--d:360ms"><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Brainstorming e voto</b></li>
-          <li data-rv style="--d:450ms"><span class="dot" aria-hidden="true"></span><span class="when">Novembre</span><b class="t">Task e storyboard</b></li>
-          <li class="open" data-rv style="--d:540ms"><span class="dot" aria-hidden="true"></span><span class="when">Adesso</span><b class="t">In corso…</b></li>
+        <div class="tl-head"><h3 class="sub-h" data-rv>Il <em>percorso</em></h3><button type="button" class="resew" hidden aria-label="Rifai la cucitura del percorso">Ricuci <span aria-hidden="true">↺</span></button></div>
+        <div class="sew">
+          <svg class="needle-svg" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="sew-shadow" x="-10%" y="-40%" width="120%" height="180%"><feDropShadow dx="0" dy="1.8" stdDeviation="1.3" flood-color="#450D1D" flood-opacity=".3"/></filter>
+              <radialGradient id="sew-hole"><stop offset=".45" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+              <mask id="sew-mask" maskUnits="userSpaceOnUse" x="-500" y="-500" width="5000" height="5000"><path class="reveal"/><g class="holes"></g></mask>
+            </defs>
+            <g filter="url(#sew-shadow)"><g mask="url(#sew-mask)"><path class="th th-base"/><path class="th th-twist"/><path class="th th-shine"/></g></g>
+            <g class="needle" transform="translate(-400 0)" filter="url(#sew-shadow)"><g class="needle-in">
+              <path class="th th-base" d="M0 0C-6 -10 -20 -11 -28 -2S-33 20 -24 30"/><path class="th th-twist" d="M0 0C-6 -10 -20 -11 -28 -2S-33 20 -24 30"/>
+              <path class="nd-body" d="M-4 -2.4Q-8 0 -4 2.4L40 1.1L58 0L40 -1.1Z"/><rect class="nd-eye" x="-1.5" y="-.8" width="8" height="1.6" rx=".8"/>
+            </g></g>
+          </svg>
+          <ol class="steps">
+          <li><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Questionario</b></li>
+          <li><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Interviste</b></li>
+          <li><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Focus group</b></li>
+          <li><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Board e personas</b></li>
+          <li><span class="dot" aria-hidden="true"></span><span class="when">Ottobre</span><b class="t">Brainstorming e voto</b></li>
+          <li><span class="dot" aria-hidden="true"></span><span class="when">Novembre</span><b class="t">Task e storyboard</b></li>
+          <li><span class="dot" aria-hidden="true"></span><span class="when">Dicembre</span><b class="t">Prototipo Mi-Fi</b></li>
+          <li class="open"><span class="dot" aria-hidden="true"></span><span class="when">Adesso</span><b class="t">In corso…</b></li>
         </ol>
+        </div>
       </div>
 
       <h3 class="sub-h" data-rv>Due <em>focus group</em></h3>
@@ -1039,15 +1089,73 @@ img{-webkit-user-drag:none}
       e.target.querySelectorAll(':scope [data-count]').forEach(c => { if (c.closest('[data-rv]') === e.target) count(c); }); }), { threshold: .18, rootMargin: '0px 0px -8% 0px' });
     document.querySelectorAll('#voci [data-rv], #processo [data-rv]').forEach(el => io.observe(el));
   }
-  const steps = sec.querySelector('.steps'); if (!steps) return; const items = [...steps.children], wide = matchMedia('(min-width: 1101px)');
-  const upd = () => { const r = steps.getBoundingClientRect(), vh = innerHeight; let tp;
-    if (still) tp = 1; else if (wide.matches) tp = Math.min(1, Math.max(0, (vh * .9 - r.top) / (vh * .55))); else tp = Math.min(1, Math.max(0, (vh * .7 - r.top) / r.height));
-    steps.style.setProperty('--tp', tp.toFixed(3));
-    items.forEach((li, i) => li.classList.toggle('lit', wide.matches ? tp * items.length > i + .15 : li.getBoundingClientRect().top < vh * .72 || still)); };
-  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+  // il percorso cucito: l'ago corre lungo un filo morbido (onde e riccioli tutti diversi) e lo lascia
+  // dietro di sé; a ogni tappa il filo entra nella stoffa e la tappa si cuce con un punto a croce.
+  // Su schermi grandi il filo va in orizzontale, su tablet e telefono scende lungo la colonna delle tappe.
+  const sew = sec.querySelector('.sew'); if (!sew) return;
+  const steps = sew.querySelector('.steps'), items = [...steps.children], svg = sew.querySelector('.needle-svg');
+  const layers = [...svg.querySelectorAll(':scope > g:not(.needle) .th')], reveal = svg.querySelector('.reveal'), holes = svg.querySelector('.holes');
+  const needle = svg.querySelector('.needle'), needleIn = svg.querySelector('.needle-in'), N = items.length - 1, M = 120;
+  const wide = matchMedia('(min-width: 1101px)');
+  // un tratto per tappa (il primo entra). A: onda (+ verso l'alto / a sinistra); w: tremolio;
+  // loop: [raggio (negativo = dall'altra parte), centro, ampiezza, inclinazione°]
+  const SEG_H = [{ A: -14 }, { A: 16 }, { A: 5, loop: [20, .5, .5, -8] }, { A: -15 }, { A: 7, loop: [12, .42, .34, 12] },
+    { A: 22 }, { A: 4, loop: [26, .52, .56, -4] }, { A: -12 }];
+  const SEG_V = [{ A: 3 }, { A: 9 }, { A: -6 }, { A: 4, loop: [8, .5, .45, 0] }, { A: 10 }, { A: -6 }, { A: 3, loop: [9, .5, .5, -6] }, { A: 8 }];
+  const ss = u => { u = Math.min(1, Math.max(0, u)); return u * u * u * (u * (u * 6 - 15) + 10); };
+  let px = [], py = [], cl = [], stopLen = [], L = 0, vert = false;
+  const measure = () => {
+    vert = !wide.matches; const sr = sew.getBoundingClientRect();
+    const P = items.map(li => { const r = li.querySelector('.dot').getBoundingClientRect(); return [r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2]; });
+    const S = P.map(p => vert ? p[1] : p[0]), base = vert ? P[0][0] : P[0][1], SEG = vert ? SEG_V : SEG_H;
+    const from = [S[0] - (vert ? 26 : 150), ...S.slice(0, N)], to = [S[0], ...S.slice(1)];
+    px = []; py = []; stopLen = [];
+    SEG.forEach((g, n) => { const x0 = from[n], D = to[n] - x0;
+      for (let j = 0; j < M; j++) { const s = j / M, b = Math.sin(Math.PI * s) ** 2;
+        let u = x0 + D * s, w = -(g.A || 0) * b;
+        if (g.loop) { const [r, c, wd, tl] = g.loop, th = 2 * Math.PI * ss((s - (c - wd / 2)) / wd), ox = Math.abs(r) * Math.sin(th), oy = -r * (1 - Math.cos(th)), t = tl * Math.PI / 180;
+          u += ox * Math.cos(t) - oy * Math.sin(t); w += ox * Math.sin(t) + oy * Math.cos(t); }
+        vert ? (px.push(base + w), py.push(u)) : (px.push(u), py.push(base + w)); } });
+    px.push(P[N][0]); py.push(P[N][1]);
+    cl = [0]; for (let k = 1; k < px.length; k++) cl.push(cl[k - 1] + Math.hypot(px[k] - px[k - 1], py[k] - py[k - 1]));
+    L = cl[cl.length - 1]; for (let i = 0; i <= N; i++) stopLen.push(cl[(i + 1) * M]);
+    const K = []; for (let k = 0; k < px.length; k += 3) K.push(k); if (K[K.length - 1] !== px.length - 1) K.push(px.length - 1);
+    let d = `M${px[0].toFixed(2)} ${py[0].toFixed(2)}`;
+    for (let q = 0; q < K.length - 1; q++) { const a = K[Math.max(0, q - 1)], b = K[q], c = K[q + 1], e = K[Math.min(K.length - 1, q + 2)];
+      d += `C${(px[b] + (px[c] - px[a]) / 6).toFixed(2)} ${(py[b] + (py[c] - py[a]) / 6).toFixed(2)} ${(px[c] - (px[e] - px[b]) / 6).toFixed(2)} ${(py[c] - (py[e] - py[b]) / 6).toFixed(2)} ${px[c].toFixed(2)} ${py[c].toFixed(2)}`; }
+    layers.forEach(p => p.setAttribute('d', d)); reveal.setAttribute('d', d); reveal.style.strokeDasharray = `${L + 10} ${L + 10}`;
+    // 1. a ogni tappa il filo passa sotto la stoffa: un buco nella maschera attorno al punto
+    holes.innerHTML = P.slice(0, N).map(([x, y]) => `<circle class="hole" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8"/>`).join('');
+    svg.setAttribute('viewBox', `0 0 ${sew.clientWidth} ${sew.clientHeight}`); };
+  const at = len => { let lo = 0, hi = cl.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; cl[m] <= len ? lo = m : hi = m; }
+    const f = (len - cl[lo]) / ((cl[hi] - cl[lo]) || 1); return [px[lo] + (px[hi] - px[lo]) * f, py[lo] + (py[hi] - py[lo]) * f]; };
+  const draw = len => { len = Math.max(0, Math.min(L, len)); reveal.style.strokeDashoffset = (L + 10 - len).toFixed(1);
+    const [x, y] = at(len), [x2, y2] = at(Math.min(L, len + 3)), [x1, y1] = at(Math.max(0, len - 3)), a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    needle.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})`);
+    needleIn.classList.toggle('rest', len >= L - .5);
+    items.forEach((li, i) => { const on = len >= stopLen[i] - 1; li.classList.toggle('lit', on); if (on) li.classList.add('seen'); }); };
+  // animazione a tempo (non legata allo scroll): parte quando la timeline entra nello schermo, una volta sola.
+  // prog va da 0 a N+1 (un'unità per tratto); in ogni tratto l'ago rallenta vicino alla tappa, come quando dà il punto.
+  const SPEED = 220; let prog = 0, playing = false;   // px di filo al secondo
+  const lenAt = q => { const k = Math.min(N, Math.floor(q)), u = Math.min(1, q - k), a = k ? stopLen[k - 1] : 0, b = stopLen[k];
+    const e = .55 * u + .45 * u * u * (3 - 2 * u); return a + (b - a) * e; };
+  const play = () => { if (playing) return; playing = true; let last = 0;
+    const frame = now => { const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+      const k = Math.min(N, Math.floor(prog)), seg = stopLen[k] - (k ? stopLen[k - 1] : 0);
+      prog = Math.min(N + 1, prog + dt * SPEED / Math.max(20, seg)); draw(lenAt(prog));
+      if (prog < N + 1) requestAnimationFrame(frame); else playing = false; };
+    setTimeout(() => requestAnimationFrame(frame), 250); };
+  // «Ricuci» (o un clic sull'ago): si scuce tutto e l'ago riparte da capo
+  const resew = () => { prog = 0; items.forEach(li => li.classList.remove('seen')); draw(0); play(); };
+  const btn = sec.querySelector('.resew'); if (btn && !still) { btn.hidden = false; btn.addEventListener('click', resew); }
+  if (!still) needle.addEventListener('click', resew);
+  const layout = () => { sew.classList.add('sewing'); measure(); draw(prog >= N + 1 ? L : lenAt(prog)); };
+  addEventListener('resize', layout); addEventListener('load', layout); layout();
+  if (still || !('IntersectionObserver' in window)) { prog = N + 1; draw(L); }
+  else { const so = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { so.disconnect(); play(); } }, { threshold: .3 }); so.observe(steps); }
 })();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="assets/hero3d.js?v=2"></script>
+<script type="module" src="assets/hero3d.js?v=4"></script>
 </body>
 </html>
