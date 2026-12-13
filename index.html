@@ -64,8 +64,12 @@
   nav ul a:hover{color:var(--ink)}
   nav ul{align-items:center;white-space:nowrap}
   @media (max-width:1080px) and (min-width:821px){ nav ul{gap:18px;font-size:13px;letter-spacing:.02em} }
-  nav ul a.proto{font-weight:500;color:var(--brown-t)}
-  nav ul a.proto::after{background:var(--brown-t)}
+  nav ul a.proto{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:999px;font-weight:500;color:var(--ivory);background:var(--brown-t);box-shadow:0 6px 18px -8px rgba(107,25,55,.55);transition:background .35s var(--ease),color .35s var(--ease),transform .35s var(--ease),box-shadow .35s var(--ease)}
+  nav ul a.proto:not(.active){color:var(--ivory)}
+  nav ul a.proto::after{display:none}
+  nav ul a.proto .arr{display:inline-block;transition:transform .35s var(--ease-out)}
+  nav ul a.proto:hover,nav ul a.proto:focus-visible{background:var(--hl);color:var(--ink);transform:translateY(-1px);box-shadow:0 10px 22px -10px rgba(107,25,55,.45)}
+  nav ul a.proto:hover .arr,nav ul a.proto:focus-visible .arr{transform:translate(2px,-2px)}
   nav ul a.gh{display:grid;place-items:center;color:var(--ink)}
   nav ul a.gh:hover{color:var(--brown-t)}
   nav ul a.gh::after{display:none}
@@ -269,6 +273,7 @@
     nav ul a.gh::after{display:block}
     nav ul a.gh svg{display:none}
     nav ul a.gh span{display:inline}
+    nav ul a.proto{display:inline-flex;margin:10px 0 4px;padding:11px 22px}
     .burger{display:grid}
     .hero .wrap{grid-template-columns:1fr;padding-top:72px;padding-bottom:88px}
     .hero h1 em{padding-left:.3em}
@@ -676,7 +681,7 @@ img{-webkit-user-drag:none}
       <li><a href="#processo">Dietro le quinte</a></li>
       <li><a href="#consegne">Consegne</a></li>
       <li><a href="#gruppo">Il gruppo</a></li>
-      <li><a class="proto" href="https://www.figma.com/proto/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=867-6424&amp;p=f&amp;viewport=167%2C44%2C0.02&amp;t=dBK6KnonGZAGEUDj-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=867%3A6424&amp;show-proto-sidebar=1&amp;page-id=867%3A2028" target="_blank" rel="noopener">Prototipo ↗</a></li>
+      <li><a class="proto" href="https://www.figma.com/proto/zaZ1vkLukkQ5kGZk7NBPPy/Relook-Mi-Fi-Prototype?node-id=867-6424&amp;p=f&amp;viewport=167%2C44%2C0.02&amp;t=dBK6KnonGZAGEUDj-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=867%3A6424&amp;show-proto-sidebar=1&amp;page-id=867%3A2028" target="_blank" rel="noopener">Prototipo <span class="arr" aria-hidden="true">↗</span></a></li>
       <li><a class="gh" href="https://github.com/jdelagarzaf/HCI" target="_blank" rel="noopener" aria-label="Codice e materiali su GitHub" title="Codice e materiali su GitHub"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub ↗</span></a></li>
     </ul>
     <button class="burger" id="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu"><span></span></button>
@@ -994,8 +999,8 @@ img{-webkit-user-drag:none}
       <p class="lead">Nexus: sei studenti. Ogni intervista l’ha condotta uno di noi, con uno o due compagni a osservare e prendere appunti.</p>
       <div class="team">
         <a class="member" href="https://www.linkedin.com/in/ruggiero-leone-ab3308293/" target="_blank" rel="noopener" aria-label="Ruggiero Leone su LinkedIn (si apre in una nuova scheda)"><div class="ph"><img decoding="async" src="assets/team/ruggiero.jpg" alt="" loading="lazy"></div><b>Ruggiero Leone</b><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</span></a>
-        <a class="member" href="https://www.linkedin.com/in/fabrizio-mazzoleni/" target="_blank" rel="noopener" aria-label="Fabrizio Mazzoleni su LinkedIn (si apre in una nuova scheda)"><div class="ph"><img decoding="async" src="assets/team/fabrizio.jpg" alt="" loading="lazy"></div><b>Fabrizio Mazzoleni</b><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</span></a>
         <a class="member" href="https://www.linkedin.com/in/nicolecianci2/" target="_blank" rel="noopener" aria-label="Nicole Cianci su LinkedIn (si apre in una nuova scheda)"><div class="ph"><img decoding="async" src="assets/team/nicole.jpg" alt="" loading="lazy"></div><b>Nicole Cianci</b><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</span></a>
+        <a class="member" href="https://www.linkedin.com/in/fabrizio-mazzoleni/" target="_blank" rel="noopener" aria-label="Fabrizio Mazzoleni su LinkedIn (si apre in una nuova scheda)"><div class="ph"><img decoding="async" src="assets/team/fabrizio.jpg" alt="" loading="lazy"></div><b>Fabrizio Mazzoleni</b><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</span></a>
         <div class="member" data-linkedin-todo="davide"><div class="ph"><img decoding="async" src="assets/team/davide.jpg" alt="Davide Motta" loading="lazy"></div><b>Davide Motta</b></div>
         <div class="member" data-linkedin-todo="giulia"><div class="ph"><img decoding="async" src="assets/team/giulia.jpg" alt="Giulia Brivio" loading="lazy"></div><b>Giulia Brivio</b></div>
         <a class="member" href="https://www.linkedin.com/in/jdelagarzaf/" target="_blank" rel="noopener" aria-label="Jorge Adrian De la Garza Flores su LinkedIn (si apre in una nuova scheda)"><div class="ph"><img decoding="async" src="assets/team/jorge.jpg" alt="" loading="lazy"></div><b>Jorge Adrian De la Garza Flores</b><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</span></a>
