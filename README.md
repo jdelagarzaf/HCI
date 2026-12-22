@@ -39,7 +39,7 @@ Progetto del corso di Fondamenti di HCI, Politecnico di Milano, a.a. 2026/27.
 
 ### C5 · Valutazione euristica
 
-- Valutazione di gruppo di 2Sync (gruppo SenseMakers): [PDF](C5/Valutazione_Euristica_Condivisa_2Sync.pdf) · [Word](C5/Valutazione_Euristica_Condivisa_2Sync.docx)
+- Valutazione di gruppo di 2Sync (gruppo SenseMakers): [PDF](<C5/Valutazione Euristica Condivisa 2Sync - Nexus.pdf>) · [Word](<C5/Valutazione Euristica Condivisa 2Sync - Nexus.docx>)
 
 ## Gruppo Nexus
 
