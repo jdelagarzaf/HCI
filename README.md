@@ -37,6 +37,10 @@ Progetto del corso di Fondamenti di HCI, Politecnico di Milano, a.a. 2026/27.
 - [Guida per i valutatori](<C4/Guida per i valutatori.pdf>)
 - [Scelte di progettazione](<C4/Scelte di Proggettazione.pdf>)
 
+### C5 · Valutazione euristica
+
+- Valutazione di gruppo di 2Sync (gruppo SenseMakers): [PDF](C5/Valutazione_Euristica_Condivisa_2Sync.pdf) · [Word](C5/Valutazione_Euristica_Condivisa_2Sync.docx)
+
 ## Gruppo Nexus
 
 Ruggiero Leone · Fabrizio Mazzoleni · Nicole Cianci · Davide Motta · Giulia Brivio · Jorge Adrian De la Garza Flores
