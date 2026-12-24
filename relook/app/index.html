@@ -28,7 +28,7 @@ html,body{margin:0;height:100%;background:#fffcf7;overscroll-behavior:none;-webk
 <script src="relook.js"></script>
 <script>
 addEventListener('flutter-first-frame', () => { const b = document.getElementById('boot'); b.style.opacity = 0; b.style.pointerEvents = 'none'; setTimeout(() => b.remove(), 500); });
-if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) { if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
 </script>
 <script src="flutter_bootstrap.js" async></script>
 </body>

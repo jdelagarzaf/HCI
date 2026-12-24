@@ -1,11 +1,11 @@
 // Network first so a new deploy shows at once; the cache only serves offline starts.
-const C = 'relook-app-1';
+const C = 'relook-app-2'; // bump when files under ai/ or canvaskit/ change
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('relook-app-') && x !== C).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  const fisso = /\/(ai|canvaskit)\/|\.(webp|ttf|otf|png)$/.test(u.pathname); // heavy, rarely changing
+  const fisso = /\/(ai|canvaskit)\//.test(u.pathname); // heavy, rarely changing
   e.respondWith((async () => {
     const c = await caches.open(C), hit = await c.match(e.request, { ignoreSearch: true });
     if (fisso && hit) return hit;
