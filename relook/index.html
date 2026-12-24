@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Relook</title>
+<meta name="description" content="Il tuo armadio, pronto ogni mattina. Su telefono è un'app, su computer un iPhone simulato con camerino 3D.">
+<meta name="theme-color" content="#fffcf7">
+<link rel="icon" type="image/png" href="./icons/relook.png">
+<script>
+// Phones and tablets get the app itself; ?desktop forces the simulator.
+if (!new URLSearchParams(location.search).has('desktop') && (/iPhone|iPod|iPad|Android/.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches))) location.replace('app/');
+</script>
+<link rel="stylesheet" href="./shell.css">
+<style>:root{--fg:#e9e6e1;--dim:#e9e6e18c;--faint:#e9e6e147;--line:#e9e6e138;--bg:#0a0b0c94}.room{color:var(--fg);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}canvas{display:block}.room button{font:inherit;color:inherit;border:1px solid var(--line);cursor:pointer;letter-spacing:.18em;text-transform:uppercase;background:0 0}.room button:hover{border-color:var(--dim);background:#ffffff0a}i.k{border:1px solid var(--faint);text-align:center;min-width:1.4em;color:var(--dim);letter-spacing:0;margin-right:10px;padding:1px 5px;font-style:normal;display:inline-block}#cross{pointer-events:none;z-index:5;border:1px solid #ffffffb3;border-radius:50%;width:6px;height:6px;margin:-3px;transition:all .15s;position:fixed;top:50%;left:50%}#cross.hot{background:#ffffff2e;border-color:#fff;width:16px;height:16px;margin:-8px}#start{text-align:center;box-sizing:border-box;z-index:10;background:linear-gradient(#08090abd,#08090ae0);flex-direction:column;justify-content:center;align-items:center;padding:16px;display:flex;position:fixed;inset:0}#start .kicker{color:var(--dim);letter-spacing:.08em;margin:0 0 22px;font-size:11px}#start h1{letter-spacing:.42em;margin:0 0 22px;padding-left:.42em;font-size:40px;font-weight:300}#start .sub{opacity:.85;margin:0 0 34px;font-size:13px;line-height:1.8}#start .label{letter-spacing:.2em;color:var(--dim);margin:0 0 12px;font-size:11px}#pick{flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:28px;display:flex}#pick button{background:#ffffff05;padding:11px 16px;font-size:11px}#pick button.on{border-color:var(--fg);background:#ffffff14}#pick button span{color:var(--dim);letter-spacing:0;margin-right:8px}#enter{letter-spacing:.32em;width:244px;height:46px;font-size:12px;position:relative;overflow:hidden}#enter .fill{transform-origin:0;background:#ffffff17;transition:transform .2s;position:absolute;inset:0;transform:scaleX(0)}#enter b{font-weight:400;position:relative}#enter:disabled{cursor:default;color:var(--dim)}#note{color:var(--dim);min-height:14px;margin:10px 0 22px;font-size:11px}#quality{justify-content:center;gap:4px;margin-bottom:22px;display:flex}#quality button{color:var(--dim);border-color:#0000;padding:6px 10px;font-size:11px}#quality button.on{border-color:var(--dim);color:var(--fg)}#ctrlBtn{letter-spacing:.08em;text-transform:none;padding:10px 18px;font-size:11px}#ctrlList{color:var(--dim);letter-spacing:.1em;text-align:left;margin-top:14px;font-size:11px;line-height:2.3;display:none}#ctrlList.open{display:block}body:not(.in) #hud,body:not(.in) #cross{opacity:0}#hud{letter-spacing:.18em;color:var(--dim);pointer-events:none;text-transform:uppercase;text-shadow:0 1px 2px #0009;z-index:4;flex-direction:column;gap:12px;font-size:11px;transition:opacity .4s;display:flex;position:fixed;top:50%;right:22px;transform:translateY(-50%)}#hud .row{justify-content:flex-end;align-items:center;display:flex}#hud .row b{color:var(--fg);font-weight:400}#hud .bar{background:repeating-linear-gradient(90deg,var(--faint) 0 2px,transparent 2px 5px);width:54px;height:8px;margin-left:10px;display:inline-block}#hud .bar s{height:100%;width:var(--v,0%);background:repeating-linear-gradient(90deg,var(--fg) 0 2px,transparent 2px 5px);display:block}#hud .fps{color:var(--faint);text-align:right;margin-top:6px;font-size:11px}#hint{letter-spacing:.22em;opacity:0;pointer-events:none;text-transform:uppercase;text-shadow:0 1px 3px #000000b3;text-align:center;z-index:4;width:max-content;max-width:calc(100% - 32px);font-size:11px;transition:opacity 1s;position:fixed;bottom:58px;left:50%;transform:translate(-50%)}#toast{background:var(--bg);border:1px solid var(--line);letter-spacing:.16em;text-transform:uppercase;opacity:0;pointer-events:none;z-index:6;max-width:calc(100% - 32px);padding:10px 16px;font-size:11px;transition:all .3s;position:fixed;top:22px;left:50%;transform:translate(-50%)}#fade{opacity:0;pointer-events:none;z-index:7;background:#000;transition:opacity .38s;position:fixed;inset:0}#ask{background:var(--bg);border:1px solid var(--line);text-align:center;opacity:0;pointer-events:none;letter-spacing:.16em;text-transform:uppercase;z-index:6;padding:16px 22px;transition:all .25s;position:fixed;top:60%;left:50%;transform:translate(-50%)}#ask b{margin-bottom:10px;font-size:13px;font-weight:400;display:block}#ask span{color:var(--dim);font-size:11px}@media (width<=640px){#start h1{font-size:28px}#hud{font-size:11px;right:12px}}</style>
+  <script type="module" crossorigin src="./assets/index-pICm7Lqi.js"></script>
+</head>
+<body>
+<main id="land">
+  <img class="logo" src="./logo.png" alt="Relook">
+  <h1>Il tuo armadio, pronto ogni mattina</h1>
+  <p>Usa l’iPhone qui accanto, poi entra nella casa 3D: indossa gli occhiali o mettiti davanti allo Smart Mirror e guarda il look cambiare in tempo reale.</p>
+  <button id="go3d">Entra nel mondo 3D</button>
+  <div class="qr"><img src="./qr.svg" alt="Codice QR per aprire Relook sul telefono"><span>Inquadra per aprirla e installarla sul telefono</span></div>
+  <details><summary>Crediti</summary>Avatar: “Michel” di arthur.bernard1620 e “Mitu girl” di TheMaxtor, Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, texture compresse. Arredi e cieli: Poly Haven, CC0. Animazioni: three.js examples. Icone: Lucide, ISC.</details>
+</main>
+<div class="room" id="room" hidden>
+<div id="cross"></div><div id="toast"></div><div id="ask"><b></b><span><i class="k">Y</i>sì &nbsp; <i class="k">N</i>no</span></div><div id="fade"></div>
+
+<div id="hud">
+  <div class="row"><b id="place">Camera</b></div>
+  <div class="row"><i class="k">WASD</i>muovi</div>
+  <div class="row"><i class="k">F</i>siediti</div>
+  <div class="row"><i class="k">H</i>home</div>
+  <div class="row"><i class="k">C</i>vista esterna</div>
+  <div class="row"><i class="k">T</i>orario<span class="bar"><s id="todBar"></s></span></div>
+  <div class="row"><i class="k">1–3</i>luoghi</div>
+  <div class="row"><i class="k">ESC</i>pausa</div>
+  <div class="fps" id="fps"></div>
+</div>
+<div id="hint"></div>
+
+<div id="start">
+  <p class="kicker">Prova il tuo look in mixed reality</p>
+  <h1>RELOOK</h1>
+  <p class="sub">Una casa, un armadio, il tuo stile.<br>Collega gli occhiali o lo Smart Mirror dal telefono.</p>
+  <p class="label">Scegli il tuo avatar</p>
+  <div id="pick"><button data-k="girl"><span>1</span>Ragazza</button><button data-k="boy"><span>2</span>Ragazzo</button></div>
+  <button id="enter" disabled><div class="fill"></div><b>Scegli un avatar</b></button>
+  <p id="note">WebGL · Three.js</p>
+  <div id="quality"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button></div>
+  <button id="ctrlBtn">Comandi +</button>
+  <div id="ctrlList">
+    <div><i class="k">WASD</i>muovi · <i class="k">SHIFT</i>corri · trascina per guardare</div>
+    <div><i class="k">CLICK</i>tap / pinch su oggetti, interruttori, app</div>
+    <div><i class="k">F</i>siediti / alzati vicino a divano, sedie, letto · <i class="k">H</i>home visionOS · <i class="k">C</i>vista esterna</div>
+    <div><i class="k">T</i>orario (o rotella) · <i class="k">V</i>cambia avatar</div>
+    <div><i class="k">1</i>camera <i class="k">2</i>salotto <i class="k">3</i>negozio </div>
+  </div>
+</div>
+</div>
+<div id="roomLoad" hidden><i></i><span>Preparo la casa…</span></div>
+<nav id="bar3d" hidden><button id="esci3d">Esci dal 3D</button><button id="nascondi">Nascondi telefono</button></nav>
+<div id="dev"><div id="phone">
+  <b class="k act"></b><b class="k up"></b><b class="k dn"></b><button class="k pw" id="power" aria-label="Blocca o sblocca"></button>
+  <div class="frame"><div class="screen" id="screen">
+    <div id="home">
+      <div class="wid"><button class="w cal" data-lock tabindex="-1"><em id="wd"></em><strong id="wn"></strong><small>Nessun altro evento</small></button><button class="w rel" data-open="oggi"><small>Relook</small><strong>Il look di oggi è pronto</strong></button></div>
+      <div class="grid" id="grid"></div>
+      <div class="dots"><i class="on"></i><i></i></div>
+      <div class="dock" id="dock"></div>
+    </div>
+    <div id="appw"><iframe id="app" title="Relook" allow="camera; geolocation; clipboard-read; clipboard-write; web-share"></iframe><img id="appic" src="./icons/relook.png" alt=""></div>
+    <div id="lock"><div class="lt"><div id="ld"></div><div id="lh"></div></div><div id="ln"></div><div class="lb">Scorri verso l’alto per sbloccare</div></div>
+    <div id="ban"></div>
+    <div id="stat"><span id="clk"></span><span class="isl"></span><span class="ico"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M0 8h3v4H0zM5 5.5h3V12H5zM10 3h3v9h-3zM15 0h3v12h-3z"/></svg><svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8.5.4C5.7.4 3.200 1.500 1.300 3.300l1.200 1.300a8.700 8.700 0 0 1 6-2.400zm0 3.700c1.300 0 2.500.5 3.400 1.300l1.200-1.300a6.800 6.800 0 0 0-9.200 0l1.200 1.300c.9-.8 2.100-1.300 3.400-1.300zm0 3.400-2 2.100 2 .4 2-.4z"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2.500"/><path d="M25 4.500v4c.8-.3 1.400-1.100 1.400-2s-.6-1.700-1.400-2z" opacity=".5"/></svg></span></div>
+    <div id="ind"><i></i></div>
+  </div></div>
+</div></div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<base href="/HCI/relook/app/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="description" content="Relook: il tuo armadio, pronto ogni mattina.">
+<meta name="theme-color" content="#fffcf7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Relook">
+<link rel="apple-touch-icon" href="icons/Icon-192.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<title>Relook</title>
+<style>
+html,body{margin:0;height:100%;background:#fffcf7;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#sa{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:#fffcf7;transition:opacity .45s}
+#boot img{width:min(230px,58vw);animation:p 1.5s ease-in-out infinite alternate}
+@keyframes p{from{opacity:.45;transform:scale(.97)}}
+</style>
+</head>
+<body>
+<div id="sa"></div>
+<div id="boot"><img src="assets/assets/img/logo.png" alt="Relook"></div>
+<script src="relook.js"></script>
+<script>
+addEventListener('flutter-first-frame', () => { const b = document.getElementById('boot'); b.style.opacity = 0; b.style.pointerEvents = 'none'; setTimeout(() => b.remove(), 500); });
+if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+<script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
