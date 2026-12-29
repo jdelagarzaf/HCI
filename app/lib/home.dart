@@ -20,6 +20,7 @@ class Oggi extends StatefulWidget {
 class _OggiState extends State<Oggi> {
   final pc = PageController();
   String _k = '';
+  String? _conf, _id; // look confirmed today, look on screen
   int i = 0;
   @override
   void dispose() {
@@ -37,16 +38,18 @@ class _OggiState extends State<Oggi> {
           builder: (c, _) {
             final mq = MediaQuery.of(c), l = app.proposte();
             final k = '${app.occ}/${app.dress}';
-            if (k != _k || i >= l.length) {
-              _k = k;
-              final q = l.indexWhere((o) => o.id == app.confermato?.id);
-              i = max(0, q);
-              WidgetsBinding.instance.addPostFrameCallback((_) => pc.hasClients ? pc.jumpToPage(i) : null);
-            }
+            // A look confirmed anywhere (here, glasses, mirror) comes on screen; otherwise stay on the same look even if the list was reordered.
+            final conf = app.confermato?.id, nuovo = k != _k || (conf != null && conf != _conf);
+            final q = l.indexWhere((o) => o.id == (nuovo ? conf : _id)), n = q >= 0 ? q : nuovo || i >= l.length ? 0 : i;
+            if (nuovo || n != i) WidgetsBinding.instance.addPostFrameCallback((_) => pc.hasClients ? pc.jumpToPage(i) : null);
+            _k = k;
+            _conf = conf;
+            i = n;
             if (l.isEmpty) {
               return Center(child: Padding(padding: const EdgeInsets.all(40), child: Column(mainAxisSize: MainAxisSize.min, children: [Text('${app.capi.isEmpty ? 'Il tuo guardaroba è vuoto. ' : ''}Per proporti un outfit servono almeno un sopra e un sotto puliti, oppure un vestito.', textAlign: TextAlign.center, style: t(15, 500, C.testo)), const SizedBox(height: 16), Btn('Aggiungi un capo', icon: L.camera, onTap: () => go(const Aggiungi(), bar: false))])));
             }
-            final o = l[i], ok = app.confermato?.id == o.id;
+            final o = l[i], ok = conf == o.id;
+            _id = o.id;
             mostra(o);
             final pref = app.look(o.id)?.pref ?? false;
             return Column(children: [
@@ -59,7 +62,7 @@ class _OggiState extends State<Oggi> {
                       key: ValueKey(k),
                       controller: pc,
                       itemCount: l.length,
-                      onPageChanged: (v) => setState(() => i = v),
+                      onPageChanged: (v) => setState(() => _id = l[i = v].id),
                       itemBuilder: (_, n) => AnimatedBuilder(
                         animation: pc,
                         builder: (_, w) {

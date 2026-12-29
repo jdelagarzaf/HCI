@@ -64,6 +64,30 @@ void main() {
     }
   }
 
+  testWidgets('a look worn from the glasses or the mirror comes on screen at once', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    app.reset();
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Material(child: Oggi())));
+    await w.pump(const Duration(seconds: 1));
+    String visto() => w.widgetList<OutfitView>(find.byType(OutfitView).hitTestable()).single.o.id;
+    final prima = visto(), stessa = app.proposte().last, altra = app.outfit.firstWhere((o) => o.occ != app.occ);
+    for (final o in [stessa, app.proposte()[1], altra]) { // same occasion twice, then another one
+      app.act(() {
+        app.indossa(o);
+        app.occ = o.occ;
+      });
+      await w.pump();
+      await w.pump(const Duration(seconds: 1));
+      expect(visto(), o.id);
+      expect(find.text('Confermato · Annulla'), findsOneWidget);
+    }
+    expect(stessa.id, isNot(prima));
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 20));
+  });
+
   testWidgets('sign up: age and an empty wardrobe can be chosen, back and changed', (w) async {
     w.view.physicalSize = const Size(402, 874);
     w.view.devicePixelRatio = 1;
