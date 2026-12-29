@@ -11,6 +11,8 @@ const tipi = {'giacca': (0, 'jacket'), 'cappotto': (0, 'coat'), 'pantaloni': (1,
 /// True while testing on the Mac: ponte_ia.py then holds the NVIDIA key, the app only knows its address.
 final locale = const ['localhost', '127.0.0.1'].contains(Uri.base.host);
 
+const _ponte = ('http://127.0.0.1:8124/v1', 'ponte-locale');
+
 /// OpenRouter (free models) or any OpenAI-compatible server such as FreeLLMAPI. Everything has a local fallback, so null simply means "use the built-in rules".
 class Ia {
   static const _k = 'relook.ia'; // kept apart from the wardrobe save: it holds the key
@@ -19,8 +21,8 @@ class Ia {
   static void load() {
     try {
       final m = jsonDecode(lsGet(_k) ?? '{}');
-      url = m['url'] ?? '';
-      key = m['key'] ?? '';
+      url = m['url'] ?? (locale ? _ponte.$1 : ''); // on the Mac it works at once; after "Scollega" the saved value is empty, not missing
+      key = m['key'] ?? (locale ? _ponte.$2 : '');
       foto = m['foto'] ?? false;
     } catch (_) {}
   }
@@ -50,16 +52,26 @@ class Ia {
     final m = await _json([
       {
         'role': 'system',
-        'content': 'Sei Relook AI, assistente di stile. Rispondi in italiano, massimo 2 frasi, senza emoji. Meteo: ${app.meteo.breve}, probabilità di pioggia ${app.meteo.pioggiaOggi}%. Colori amati: ${app.colori.join(', ')}. Stagione armocromatica: ${app.stagione}.${app.eta.isEmpty ? '' : ' Fascia d’età: ${app.eta}.'} '
+        'content': 'Sei Relook AI, assistente di stile. Rispondi in italiano, massimo 2 frasi, senza emoji. ${app.meteo.noto ? 'Meteo: ${app.meteo.breve}, probabilità di pioggia ${app.meteo.pioggiaOggi}%.' : 'Meteo sconosciuto: non nominarlo.'} Colori amati: ${app.colori.join(', ')}. Stagione armocromatica: ${app.stagione}.${app.eta.isEmpty ? '' : ' Fascia d’età: ${app.eta}.'} '
             'Componi un outfit SOLO con gli id del guardaroba: un vestito oppure un sopra e un sotto, più scarpe, eventuale capospalla e accessori. '
             'Rispondi solo con JSON: {"testo":"...","nome":"nome breve","occasione":"una tra ${occasioni.join(', ')}","dresscode":"una tra ${dresscode.join(', ')}","capi":["id"]}. Se la domanda non chiede un outfit lascia capi vuoto.\n'
             'Guardaroba (id|nome|tipo):\n${l.take(120).map((c) => '${c.id}|${c.nome}|${c.slot}').join('\n')}',
       },
-      for (final x in storia.length > 6 ? storia.sublist(storia.length - 6) : storia) {'role': x[0] == 'io' ? 'user' : 'assistant', 'content': x[1]},
-      {'role': 'user', 'content': domanda},
+      {'role': 'user', 'content': richiesta(domanda, storia)},
     ]);
     if (m == null || m['testo'] is! String) return null;
     return (m['testo'] as String, outfitDa(m));
+  }
+
+  /// The past goes in as notes, not as chat turns: shown its old plain sentences, the model copies them and drops the JSON.
+  static String richiesta(String domanda, List<List<String>> storia) {
+    final io = [for (final x in storia) if (x[0] == 'io') x[1]], ai = [for (final x in storia) if (x[0] == 'ai') x[1]];
+    return [
+      if (io.isNotEmpty) 'Richieste precedenti: ${io.skip(io.length > 3 ? io.length - 3 : 0).join(' / ')}',
+      if (io.isNotEmpty && ai.isNotEmpty) 'Ultima proposta, da non ripetere: ${ai.last}',
+      'Nuova richiesta: $domanda',
+      'Rispondi solo con il JSON.',
+    ].join('\n');
   }
 
   /// Model output is untrusted: unknown ids, laundry and duplicate slots are dropped.
@@ -115,7 +127,7 @@ class ImpostaIa extends StatefulWidget {
 }
 
 class _ImpostaIaState extends State<ImpostaIa> {
-  final u = TextEditingController(text: Ia.url.isNotEmpty ? Ia.url : locale ? 'http://127.0.0.1:8124/v1' : 'https://openrouter.ai/api/v1'), k = TextEditingController(text: Ia.key.isEmpty && locale ? 'ponte-locale' : Ia.key);
+  final u = TextEditingController(text: Ia.url.isNotEmpty ? Ia.url : locale ? _ponte.$1 : 'https://openrouter.ai/api/v1'), k = TextEditingController(text: Ia.key.isEmpty && locale ? _ponte.$2 : Ia.key);
   bool foto = Ia.foto, prova = false;
   String esito = '';
 
@@ -156,7 +168,7 @@ class _ImpostaIaState extends State<ImpostaIa> {
   @override
   Widget build(BuildContext context) => Pagina(
         titolo: 'Relook AI',
-        sotto: locale ? 'Sul Mac usa NVIDIA attraverso ponte_ia.py: indirizzo e chiave sono già pronti, tocca “Verifica e collega”.' : 'Crea una chiave gratuita su openrouter.ai/keys e incollala qui. Senza, Relook usa le regole sul dispositivo.',
+        sotto: locale ? 'Sul Mac usa NVIDIA attraverso ponte_ia.py, che deve restare acceso. “Verifica e collega” controlla che risponda.' : 'Crea una chiave gratuita su openrouter.ai/keys e incollala qui. Senza, Relook usa le regole sul dispositivo.',
         bar: false,
         fondo: Column(children: [
           Btn(prova ? 'Verifico…' : 'Verifica e collega', icon: L.sparkles, onTap: prova ? null : _salva),

@@ -133,4 +133,10 @@ void main() {
     expect(conColore('Pantaloni', 'marrone'), 'Pantaloni marroni');
     expect(conColore('Maglione', 'panna'), 'Maglione panna');
   });
+
+  test('the AI gets the past as notes and always the JSON reminder', () {
+    final r = Ia.richiesta('cambia colori', [['ai', 'Ciao!'], ['io', 'cena'], ['ai', 'Abito nero.']]);
+    expect(r, 'Richieste precedenti: cena\nUltima proposta, da non ripetere: Abito nero.\nNuova richiesta: cambia colori\nRispondi solo con il JSON.');
+    expect(Ia.richiesta('cena', [['ai', 'Ciao!']]), 'Nuova richiesta: cena\nRispondi solo con il JSON.');
+  });
 }
