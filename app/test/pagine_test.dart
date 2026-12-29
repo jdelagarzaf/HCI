@@ -11,13 +11,14 @@ import 'package:relook/icons.dart';
 import 'package:relook/main.dart';
 import 'package:relook/meteo.dart';
 import 'package:relook/onboarding.dart';
+import 'package:relook/ponte.dart' show suRifiuto;
 import 'package:relook/profilo.dart';
 import 'package:relook/prova.dart';
 import 'package:relook/seconda_vita.dart';
 import 'package:relook/shopping.dart';
 import 'package:relook/ui.dart';
 
-const _vuoti = ['Oggi', 'Guardaroba', 'Shopping', 'ScegliCapi', 'CreaOccasione', 'MieiOutfit', 'ChatAI', 'Categoria', 'CambioStagione', 'CapiFermi', 'DaLavare', 'ScegliDaLavare', 'Salvati', 'CentroNotifiche', 'Profilo', 'Case_', 'OutfitIndossati', 'Preferenze', 'Privacy', 'Setup', 'Aggiungi', 'Verifica'];
+const _vuoti = ['Oggi', 'Guardaroba', 'Shopping', 'ScegliCapi', 'CreaOccasione', 'MieiOutfit', 'ChatAI', 'Categoria', 'CambioStagione', 'Deposito', 'CapiFermi', 'DaLavare', 'ScegliDaLavare', 'Salvati', 'CentroNotifiche', 'Profilo', 'Case_', 'OutfitIndossati', 'Preferenze', 'Privacy', 'Setup', 'Aggiungi', 'Verifica'];
 
 /// Every page must lay out on a phone, with and without a home, without a single framework error.
 void main() {
@@ -38,7 +39,7 @@ void main() {
     'ScegliCapi': () => const ScegliCapi('Serata', 'Casual'), 'CreaOccasione': () => const CreaOccasione(), 'MieiOutfit': () => const MieiOutfit(), 'ChatAI': () => const ChatAI(),
     'ScegliProva': () => ScegliProva(app.proposte().first), 'Categoria': () => const Categoria(0),
     'DettaglioCapo': () => DettaglioCapo(app.capo('trench')!), 'ModificaCapo': () => ModificaCapo(app.capo('trench')!), 'CapoAggiunto': () => CapoAggiunto(app.capo('trench')!, () {}),
-    'CambioStagione': () => const CambioStagione(), 'CapiFermi': () => const CapiFermi(), 'DaLavare': () => const DaLavare(), 'ScegliDaLavare': () => const ScegliDaLavare(), 'Salvati': () => const Salvati(),
+    'CambioStagione': () => const CambioStagione(), 'Deposito': () => const Deposito(), 'CapiFermi': () => const CapiFermi(), 'DaLavare': () => const DaLavare(), 'ScegliDaLavare': () => const ScegliDaLavare(), 'Salvati': () => const Salvati(),
     'Riuso': () => Riuso(app.capo('trench')!), 'Vendi': () => Vendi(app.capo('trench')!), 'Regala': () => Regala(app.capo('trench')!), 'Dona': () => Dona(app.capo('trench')!), 'InAttesa': () { app.capo('trench')!..attesa = 'dono'..aChi = 'a Caritas'; return const InAttesa(); },
     'Profilo': () => const Profilo(), 'Case_': () => const Case_(), 'OutfitIndossati': () => const OutfitIndossati(), 'AggiungiPassato': () => const AggiungiPassato(), 'Preferenze': () => const Preferenze(), 'Armocromia': () => const Armocromia(),
     'ScopriStagione': () => const ScopriStagione(), 'Dispositivi': () => const Dispositivi(), 'Notifiche': () => const Notifiche(), 'CentroNotifiche': () => const CentroNotifiche(), 'Privacy': () => const Privacy(), 'Aiuto': () => const Aiuto(),
@@ -118,6 +119,23 @@ void main() {
       expect(find.text('Confermato · Annulla'), findsOneWidget);
     }
     expect(stessa.id, isNot(prima));
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 20));
+  });
+
+  testWidgets('a refusal on the glasses or the mirror closes the waiting page once', (w) async {
+    app.reset();
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Material(child: Text('base'))));
+    nav.currentState!.push(MaterialPageRoute(builder: (_) => Material(child: Connessione('specchio', app.looks.first))));
+    await w.pump();
+    await w.pump(const Duration(seconds: 1));
+    expect(find.text('Connessione in corso'), findsOneWidget);
+    suRifiuto!();
+    expect(suRifiuto, isNull);
+    await w.pump();
+    await w.pump(const Duration(seconds: 1));
+    expect(find.text('Connessione in corso'), findsNothing);
+    expect(find.text('base'), findsOneWidget);
     await w.pumpWidget(const SizedBox());
     await w.pump(const Duration(seconds: 20));
   });

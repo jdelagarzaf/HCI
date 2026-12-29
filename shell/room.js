@@ -1591,7 +1591,7 @@ function closeCam() { for (const w of camerino?.wins || []) if (wins.includes(w)
 function drawCam() {
   closeCam(); const c = camerino, l = currentLook(), mir = c.device === 'specchio';
   const act = a => { if (a.startsWith('lk:')) { c.sel = c.looks[+a.slice(3)].id; wearLook(currentLook()); emit({ type: 'select', id: c.sel }); setTimeout(drawCam, 60); }
-    if (a === 'ok') { emit({ type: 'worn', id: c.sel }); toast('Look confermato sul telefono'); }
+    if (a === 'ok') { emit({ type: 'worn', id: c.sel }); toast('Look inviato al telefono'); }
     if (a === 'esci') { disconnect(); } };
   const grid = c.looks.slice(0, mir ? 4 : 6).map((x, i) => `<div class="lk ${x.id === l.id ? 'sel' : ''}" data-a="lk:${i}">${lookImg(x)}<span>${esc(x.nome)}</span></div>`).join('');
   const add = (t, h, cls) => { const w = openWin(t, h, act); w.el.classList.add(cls); c.wins.push(w); return w; };
@@ -1614,7 +1614,11 @@ async function connect(m) { // {device, looks, current}
   const ok = () => { mine.ok = true; wearLook(currentLook()); emit({ type: 'connected', device: mine.device }); setFP(true); drawCam(); };
   if (mine.ok) return ok();
   const w = openWin('Relook vuole collegarsi', `<p>${mine.device === 'specchio' ? 'Mostrare i look del telefono su questo specchio?' : 'Mostrare i look del telefono in questi occhiali?'}</p><div class="due"><div class="no" data-a="no">Non ora</div><div class="go" data-a="si">Consenti</div></div>`, a => { if (a === 'si') { fadeEl.style.opacity = 1; setTimeout(() => { fadeEl.style.opacity = 0; if (camerino === mine) ok(); }, 330); } if (a === 'no') disconnect(); });
-  w.el.classList.add('chiede'); mine.wins.push(w); place(w, P.x, 1.55, P.z - 1.1, 0.001); hint('Clicca “Consenti” per collegare il telefono', 8000);
+  w.el.classList.add('chiede'); mine.wins.push(w);
+  // The phone covers the right of the window: move the panel left just enough to keep both buttons in view.
+  const hw = Math.tan(camera.fov * Math.PI / 360) * camera.aspect * 1.1, h = Math.min(innerHeight * 0.8, innerWidth * 0.9), mano = mine.device === 'specchio' ? h * PW / PH + Math.max(130, innerWidth * 0.13) + h * 0.13 : 0; // in front of the mirror the phone is in the hand, see drawHand
+  const dock = Math.max(mano, parseFloat(document.documentElement.style.getPropertyValue('--dock')) || 0), libero = 2 * hw * (1 - dock / innerWidth), k = Math.min(1, libero / 0.74);
+  place(w, P.x - Math.max(0, 0.37 * k + hw - libero), 1.55, P.z - 1.1, 0.001 * k); hint('Clicca “Consenti” per collegare il telefono', 8000);
 }
 function setLooks(m) { if (!camerino) return; camerino.looks = m.looks; camerino.sel = m.current; if (!camerino.ok) return; wearLook(currentLook()); drawCam(); }
 

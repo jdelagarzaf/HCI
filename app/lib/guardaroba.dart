@@ -23,7 +23,7 @@ class _GuardarobaState extends State<Guardaroba> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
         if (casa != null && !app.case_.any((c) => c.nome == casa)) casa = null;
-        final trovati = q.text.trim().isEmpty ? null : app.cerca(q.text), lav = app.daLavare.length;
+        final trovati = q.text.trim().isEmpty ? null : app.cerca(q.text, deposito: true), lav = app.daLavare.length;
         List<Capo> di(int i) => [for (final c in app.attivi) if (c.cat == i && (casa == null || c.casa == casa)) c];
         return Pagina(indietro_: false, children: [
           const SizedBox(height: 14),
@@ -47,6 +47,7 @@ class _GuardarobaState extends State<Guardaroba> {
             GrigliaCapi(trovati),
           ] else ...[
             if (app.inAttesa case final l when l.isNotEmpty) riga(L.clock, 'In attesa · ${l.length}', l.length == 1 ? '“${l.first.nome}”: conferma o annulla' : 'Capi regalati o donati da confermare', () => go(const InAttesa())),
+            if (app.nelDeposito case final l when l.isNotEmpty) riga(L.archive, 'Nel deposito · ${l.length}', 'Capi messi via con il cambio di stagione', () => go(const Deposito())),
             griglia([
               for (final (i, n) in categorie.indexed)
                 if (i != 6 || !app.uomo || di(i).isNotEmpty) In(
@@ -118,7 +119,7 @@ class GrigliaCapi extends StatelessWidget {
             i: i % 8,
             child: Stack(fit: StackFit.expand, children: [
               CapoCard(c, w: double.infinity, h: double.infinity, on: sel.contains(c.id), box: onTap != null, onTap: () => onTap != null ? onTap!(c) : go(DettaglioCapo(c))),
-              if (c.attesa.isNotEmpty) const Positioned(left: 10, top: 10, child: Icon(L.clock, size: 16, color: C.bordeaux, semanticLabel: 'In attesa')) else if (c.lavare) const Positioned(left: 10, top: 10, child: Icon(L.washingMachine, size: 16, color: C.bordeaux)),
+              if (c.attesa.isNotEmpty) const Positioned(left: 10, top: 10, child: Icon(L.clock, size: 16, color: C.bordeaux, semanticLabel: 'In attesa')) else if (c.deposito && !c.desiderato) const Positioned(left: 10, top: 10, child: Icon(L.archive, size: 16, color: C.bordeaux, semanticLabel: 'Nel deposito')) else if (c.lavare) const Positioned(left: 10, top: 10, child: Icon(L.washingMachine, size: 16, color: C.bordeaux)),
               if (c.salvato && onTap == null) const Positioned(right: 10, top: 10, child: Icon(L.heart, size: 16, color: C.bordeaux)),
             ]),
           );
@@ -191,6 +192,12 @@ class DettaglioCapo extends StatelessWidget {
               toast('“${c.nome}” tolto dai Desideri', undo: u, icon: L.heart);
             }),
           ] else ...[
+          if (c.deposito) ...[
+            Text('È nel deposito: non entra negli outfit finché non lo rimetti nell’armadio.', style: t(13, 400, C.testo)),
+            const SizedBox(height: 10),
+            Btn('Rimetti nell’armadio', icon: L.undo2, onTap: () => rimetti([c])),
+            const SizedBox(height: 10),
+          ],
           if (c.attesa.isNotEmpty) ...[CartaAttesa(c, onVia: () => nav.currentState!.pop()), const SizedBox(height: 10)],
           Row(children: [stat('${c.volte}', 'volte indossato'), const SizedBox(width: 8), stat(c.ultimoTxt, 'ultimo uso'), const SizedBox(width: 8), stat(c.casa.isEmpty ? '—' : c.casa, 'dove si trova')]),
           const SizedBox(height: 10),
@@ -214,7 +221,7 @@ class DettaglioCapo extends StatelessWidget {
             })),
           ]),
           const SizedBox(height: 10),
-          Btn('Crea outfit con questo capo', onTap: () {
+          if (!c.deposito) Btn('Crea outfit con questo capo', onTap: () {
             final l = abbinamenti(c);
             l.isEmpty ? toast('Servono altri capi puliti per un abbinamento', icon: L.info) : go(IlTuoOutfit(l.first, con: [c.id]), bar: false);
           }),
@@ -342,6 +349,31 @@ class _CambioStagioneState extends State<CambioStagione> {
           ],
         );
       });
+}
+
+/// Garments put away with the season change.
+class Deposito extends StatelessWidget {
+  const Deposito({super.key});
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
+        final l = app.nelDeposito;
+        return Pagina(titolo: 'Nel deposito', sotto: 'Capi messi via con il cambio di stagione. Non entrano negli outfit finché non li rimetti nell’armadio.', children: [
+          if (l.isEmpty) vuoto('Il deposito è vuoto', 'Tutti i tuoi capi sono nell’armadio.', 'Torna indietro', indietro) else ...[
+            GrigliaCapi(l),
+            const SizedBox(height: 16),
+            Btn('Rimetti tutti nell’armadio', icon: L.undo2, tono: Tono.chiaro, onTap: () => rimetti(l)),
+          ],
+        ]);
+      });
+}
+
+void rimetti(List<Capo> l) {
+  final u = app.act(() {
+    for (final c in l) {
+      c.deposito = false;
+    }
+  });
+  toast(l.length == 1 ? '“${l.first.nome}” è di nuovo nell’armadio' : '${l.length} capi di nuovo nell’armadio', undo: u);
 }
 
 class DaLavare extends StatefulWidget {
@@ -546,7 +578,7 @@ class CartaOutfit extends StatelessWidget {
   Widget build(BuildContext context) => Carta(
         pad: const EdgeInsets.all(10),
         onTap: () => go(DettaglioOutfit(o.id)),
-        child: Column(children: [SizedBox(height: 160, child: OutfitView(o)), const SizedBox(height: 8), Text(o.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(13, 600)), Text(o.occ, style: t(11.5, 400, C.testo))]),
+        child: Column(children: [SizedBox(height: 160, child: OutfitView(o)), const SizedBox(height: 8), Text(o.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(13, 600)), Text(app.manca(o).isEmpty ? o.occ : 'Incompleto: manca ${app.manca(o)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: t(11.5, 400, C.testo))]),
       );
 }
 

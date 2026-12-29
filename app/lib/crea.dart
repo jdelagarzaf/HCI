@@ -128,7 +128,6 @@ class _IlTuoOutfitState extends State<IlTuoOutfit> {
             go(Fatto('Outfit salvato!', '“${n.nome}” è nei tuoi outfit per ${n.occ}.', img: OutfitView(n), azioni: [
               Btn('Indosso questo!', icon: L.check, onTap: () {
                 vaiTab(0);
-                app.occ = n.occ;
                 indosso(n);
               }),
               Btn('I miei outfit', tono: Tono.chiaro, onTap: () {
@@ -203,12 +202,12 @@ class DettaglioOutfit extends StatelessWidget {
         final o = app.look(id);
         if (o == null) return const Pagina();
         mostra(o);
+        final manca = app.manca(o);
         return Pagina(titolo: o.nome, sotto: [o.occ, o.dress].join(' · '), children: [
           Tap(scala: .98, onTap: () => go(Composto(o)), child: SizedBox(height: 360, child: Stack(alignment: Alignment.center, children: [const CustomPaint(size: Size(250, 355), painter: BlobPainter()), Padding(padding: const EdgeInsets.all(18), child: OutfitView(o))]))),
           const SizedBox(height: 12),
-          Btn('Indosso questo!', icon: L.check, onTap: () {
+          if (manca.isNotEmpty) ...[Text('Outfit incompleto: manca $manca. Finché non lo completi non compare in Oggi.', textAlign: TextAlign.center, style: t(13, 500, C.testo)), const SizedBox(height: 10), Btn('Completa l’outfit', icon: L.plus, onTap: () => go(ModificaManuale(o), bar: false))] else Btn('Indosso questo!', icon: L.check, onTap: () {
             vaiTab(0);
-            app.occ = occasioni.contains(o.occ) ? o.occ : app.occ;
             indosso(o);
           }),
           const SizedBox(height: 10),
@@ -265,7 +264,7 @@ class _ChatAIState extends State<ChatAI> {
     final col = RegExp('bordeaux|panna|denim|ner[oa]|bianc[oa]|verde|cammello|rosa|giall[oa]|blu|navy|grigi[oa]|ross[oa]|azzurr[oa]').firstMatch(s)?.group(0);
     final o = app.genera(occ, dr, seed: ++seed * 7 + DateTime.now().second, colore: col, cappotto: s.contains('cappotto') || s.contains('freddo'));
     if (o == null) return ('Per comporre un look mi servono più capi puliti nel guardaroba.', null);
-    return ('Per $occ ${app.meteo.noto ? 'con' : 'a'} ${app.meteo.breve} ti propongo ${app.pezzi(o).take(3).map((c) => c.nome.toLowerCase()).join(', ')}.', o);
+    return ('Per $occ${app.meteo.noto ? ' con ${app.meteo.breve}' : ''} ti propongo ${app.pezzi(o).take(3).map((c) => c.nome.toLowerCase()).join(', ')}.${app.meteo.noto ? '' : ' Non conosco il meteo${app.case_.isEmpty ? ': aggiungi la tua città per tenerne conto' : ' di adesso'}.'}', o);
   }
 
   Future<void> _chiedi(String d) async {

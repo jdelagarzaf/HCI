@@ -287,6 +287,7 @@ class Store extends ChangeNotifier {
   List<Casa> case_ = [];
   List<String> desideri = [], scartati = [], dispositivi = [];
   String? oggiId, oggiGiorno;
+  Map<String, List<int>> prima = {}; // garments counted by today's confirmations: id -> [last use before, 1 if that put it in the wash list]
   List<List<String>> storia = []; // [day, outfit id], newest first: what was actually worn
   Map<String, Map<String, int>> passati = {}; // garments added afterwards: day -> garment id -> its last use before that
   List<List<String>> chat = [];
@@ -370,6 +371,7 @@ class Store extends ChangeNotifier {
     dispositivi = [];
     chat = [];
     oggiId = oggiGiorno = null;
+    prima = {};
     nome = email = sesso = eta = '';
     tagliePant = '42';
     taglieScarpe = '39';
@@ -378,7 +380,7 @@ class Store extends ChangeNotifier {
     avviato = casaAuto = false;
   }
 
-  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'chat': chat, 'nv': viste, 'mu': true};
+  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'pr': prima, 'chat': chat, 'nv': viste, 'mu': true};
   void _from(Map m) {
     sesso = m['sesso'] ?? ''; eta = m['eta'] ?? ''; storia = [for (final x in m['storia'] ?? const []) [...x]]; passati = {for (final e in ((m['pa'] ?? const {}) as Map).entries) e.key: {...e.value}};
     nome = m['nome']; email = m['email']; casa = m['casa']; stagione = m['stagione']; occ = m['occ']; dress = m['dress'];
@@ -395,6 +397,8 @@ class Store extends ChangeNotifier {
     desideri = [...m['des']]; scartati = [...m['sca']]; dispositivi = [...m['dis']];
     viste = [...?m['nv']];
     oggiId = m['oi']; oggiGiorno = m['og'];
+    prima = {for (final e in ((m['pr'] ?? const {}) as Map).entries) e.key: [...e.value]};
+    if (m['pr'] == null && oggiGiorno == _oggi) prima = {for (final id in look(oggiId)?.capi ?? const <String>[]) id: [capo(id)?.ultimo ?? 0, 1]}; // older saves: the last use before is unknown
     chat = [for (final x in m['chat']) [...x]];
     // Older saves: no looks for a man, and wished garments kept as if they were favourites.
     if (esempio && m['mu'] != true) {
@@ -457,6 +461,7 @@ class Store extends ChangeNotifier {
   List<Prodotto> get lookShop => [if (!uomo) ...negozioLook, if (sesso != 'Donna') ...negozioLookUomo];
   String categoria(int i) => uomo && i == 1 ? 'Pantaloni' : categorie[i];
   List<Capo> get attivi => [for (final c in posseduti) if (!c.deposito) c];
+  List<Capo> get nelDeposito => [for (final c in posseduti) if (c.deposito) c];
   List<Capo> get daLavare => [for (final c in posseduti) if (c.lavare) c];
   List<Capo> get inAttesa => [for (final c in posseduti) if (c.attesa.isNotEmpty) c];
   List<Capo> get fermi => [for (final c in attivi) if (c.fermoGiorni > 90 && c.attesa.isEmpty) c]..sort((a, b) => b.fermoGiorni - a.fermoGiorni);
@@ -474,9 +479,22 @@ class Store extends ChangeNotifier {
   static String get _oggi => DateTime.now().toIso8601String().substring(0, 10);
   Outfit? get confermato => switch (oggiGiorno == _oggi ? look(oggiId) : null) { final o? when !_nascosta(o) => o, _ => null };
 
+  /// Every look confirmed today, latest first.
+  List<Outfit> get diOggi => [if (oggiGiorno == _oggi) for (final (g, o) in indossati) if (g == _oggi) o];
+
+  /// What a look lacks to be worn, empty when complete: a saved look loses the garments that leave the wardrobe.
+  String manca(Outfit o) {
+    bool ha(String s) => pezzi(o).any((c) => c.slot == s);
+    return [
+      if (!ha('abito') && !ha('sopra')) 'un sopra',
+      if (!ha('abito') && !ha('sotto')) 'un sotto',
+      if (!ha('scarpe') && attivi.any((c) => c.slot == 'scarpe')) 'le scarpe',
+    ].join(' e ');
+  }
+
   /// Automatic proposals only: whatever the user picks by hand is never filtered.
   bool _adatto(Capo c) => !uomo || !(c.slot == 'abito' || c.pk == 'skirt');
-  bool _ok(Outfit o) => o.capi.every((id) => capo(id) != null) && pezzi(o).every((c) => c.libero);
+  bool _ok(Outfit o) => o.capi.every((id) => capo(id) != null) && pezzi(o).every((c) => c.libero) && manca(o).isEmpty;
 
   /// Looks for the current occasion: saved ones first, then generated so there are always three.
   List<Outfit> proposte() {
@@ -484,10 +502,17 @@ class Store extends ChangeNotifier {
     if (dress.isEmpty && r.length > 3) r.removeRange(3, r.length);
     for (var i = 0; r.length < 3 && i < 6; i++) {
       final g = genera(occ, dress.isEmpty ? (stili.firstOrNull ?? 'Casual') : dress, seed: i + 1);
-      if (g != null && !r.any((o) => setEquals(o.capi.toSet(), g.capi.toSet()))) r.add(look(g.id) ?? g);
+      if (g != null && !r.any((o) => setEquals(o.capi.toSet(), g.capi.toSet()))) {
+        final base = g.nome;
+        for (var n = 2; r.any((o) => o.nome == g.nome); n++) {
+          g.nome = '$base $n';
+        }
+        r.add(look(g.id) ?? g);
+      }
     }
-    final c = confermato;
-    if (c != null && c.occ == occ && !r.any((o) => o.id == c.id)) r.insert(0, c);
+    for (final c in diOggi.reversed) {
+      if (c.occ == occ && !r.any((o) => o.id == c.id)) r.insert(0, c);
+    }
     return r;
   }
 
@@ -545,17 +570,50 @@ class Store extends ChangeNotifier {
     }
   }
 
-  void indossa(Outfit o) {
+  /// Confirms a look for today, next to the ones already confirmed or, with [sostituisci], in their place.
+  void indossa(Outfit o, {bool sostituisci = false}) {
     if (look(o.id) == null) outfit.add(o);
+    if (oggiGiorno != _oggi) prima = {};
+    if (sostituisci) {
+      for (final x in diOggi) {
+        annulla(x.id);
+      }
+    }
     oggiId = o.id;
     oggiGiorno = _oggi;
-    storia..removeWhere((x) => x[0] == _oggi)..insert(0, [_oggi, o.id]);
+    storia..removeWhere((x) => x[0] == _oggi && x[1] == o.id)..insert(0, [_oggi, o.id]);
     for (final c in pezzi(o)) {
+      if (prima.containsKey(c.id)) continue; // worn in two looks on the same day: one use
+      prima[c.id] = [c.ultimo, !c.lavare && c.usi >= 2 && ['sopra', 'sotto', 'abito'].contains(c.slot) ? 1 : 0];
       c.volte++;
       c.usi++;
       c.ultimo = DateTime.now().millisecondsSinceEpoch;
       if (c.usi >= 3 && ['sopra', 'sotto', 'abito'].contains(c.slot)) c.lavare = true; // "Entrano in lista dopo 3 utilizzi"
     }
+  }
+
+  /// Takes back one of today's looks: its garments return as they were, except those worn in another look of today.
+  void annulla(String id) {
+    storia.removeWhere((x) => x[0] == _oggi && x[1] == id);
+    final altri = {for (final o in diOggi) ...o.capi};
+    for (final k in [...prima.keys]) {
+      if (altri.contains(k)) continue;
+      final [ultimo, lavato] = prima.remove(k)!;
+      final c = capo(k);
+      if (c == null) continue;
+      if (c.volte > 0) c.volte--;
+      if (c.usi > 0) c.usi--;
+      if (lavato == 1 && c.usi < 3) c.lavare = false;
+      final ora = c.ultimo;
+      c.ultimo = ultimo;
+      for (final MapEntry(key: g, value: m) in passati.entries) { // past days added after the confirmation
+        if (m[k] == null) continue;
+        if (m[k] == ora) m[k] = ultimo;
+        c.ultimo = max(c.ultimo, _ore12(g));
+      }
+    }
+    oggiId = diOggi.firstOrNull?.id;
+    if (oggiId == null) oggiGiorno = null;
   }
 
   static int _ore12(String giorno) => DateTime.parse('$giorno 12:00').millisecondsSinceEpoch;
@@ -610,15 +668,15 @@ class Store extends ChangeNotifier {
     esempio = false;
   }
 
-  List<Capo> cerca(String q) {
+  List<Capo> cerca(String q, {bool deposito = false}) {
     final w = q.toLowerCase().split(RegExp(r'\s+')).where((x) => x.isNotEmpty);
-    return [for (final c in attivi) if (w.every((x) => '${c.nome} ${categorie[c.cat]} ${c.casa} ${c.stag.join(' ')} ${c.occ.join(' ')} ${c.dress.join(' ')} ${c.tag.join(' ')} ${c.brand}'.toLowerCase().contains(x))) c];
+    return [for (final c in deposito ? posseduti : attivi) if (w.every((x) => '${c.nome} ${categorie[c.cat]} ${c.casa} ${c.stag.join(' ')} ${c.occ.join(' ')} ${c.dress.join(' ')} ${c.tag.join(' ')} ${c.brand}'.toLowerCase().contains(x))) c];
   }
 
   /// Owned garments closest to a scanned one: same category first, then colour distance.
-  List<(Capo, String)> simili(int cat, String hex, {String? escludi}) {
+  List<(Capo, String)> simili(int cat, String hex, {String? escludi, String? slot}) {
     double d(Capo c) => distanza(c.hex, hex) + (c.cat == cat ? 0 : 90);
-    final l = [for (final c in attivi) if (c.id != escludi && (c.cat == cat || distanza(c.hex, hex) < 60) && d(c) < 190) c]..sort((a, b) => d(a).compareTo(d(b)));
+    final l = [for (final c in posseduti) if (c.id != escludi && (slot == null || cat != 5 || c.cat != 5 || c.slot == slot) && (c.cat == cat || distanza(c.hex, hex) < 60) && d(c) < 190) c]..sort((a, b) => d(a).compareTo(d(b)));
     return [for (final c in l.take(3)) (c, c.cat == cat ? (distanza(c.hex, hex) < 70 ? 'Molto simile' : 'Stessa categoria') : 'Stesso colore')];
   }
 

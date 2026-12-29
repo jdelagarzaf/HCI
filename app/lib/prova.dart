@@ -36,6 +36,10 @@ class ScegliProva extends StatelessWidget {
     return Pagina(titolo: 'Prova virtuale', sotto: 'Come vuoi vederti addosso “${o.nome}”?', bar: false, children: [
       SizedBox(height: 250, child: Stack(alignment: Alignment.center, children: [const CustomPaint(size: Size(175, 245), painter: BlobPainter()), Padding(padding: const EdgeInsets.all(12), child: OutfitView(o))])),
       const SizedBox(height: 16),
+      if (!sim) ...[
+        Carta(pad: const EdgeInsets.all(14), child: Row(children: [const Icon(L.info, size: 20, color: C.bordeaux), const SizedBox(width: 12), Expanded(child: Text('Occhiali e specchio si provano nel simulatore 3D: apri Relook da un computer. Da telefono puoi solo vedere le opzioni.', style: t(13, 500)))])),
+        const SizedBox(height: 14),
+      ],
       card(1, L.glasses, 'Occhiali see-through', 'Il camerino nello spazio attorno a te', () => conn('occhiali')),
       card(2, L.rectangleVertical, 'Smart Mirror', 'Prova i look davanti allo specchio', () => conn('specchio')),
     ]);
@@ -57,6 +61,16 @@ class _ConnessioneState extends State<Connessione> with SingleTickerProviderStat
     super.initState();
     collegato.addListener(_su);
     collega(widget.device, widget.o);
+    suRifiuto = () {
+      suRifiuto = null;
+      indietro();
+      toast('Collegamento rifiutato. Puoi riprovare quando vuoi', icon: L.info);
+    };
+  }
+
+  void _smetti() {
+    suRifiuto = null; // leaving on purpose
+    invia({'type': 'disconnect'});
   }
 
   void _su() => mounted ? setState(() {}) : null;
@@ -75,7 +89,7 @@ class _ConnessioneState extends State<Connessione> with SingleTickerProviderStat
       sotto: ok ? 'Il look è già nel camerino. Ogni modifica dal telefono si vede subito.' : (spec ? 'Avvicinati allo specchio nel mondo 3D' : 'Passo 2/2 · Conferma l’accesso dal visore, nel mondo 3D'),
       bar: false,
       onBack: () {
-        if (!ok) invia({'type': 'disconnect'});
+        if (!ok) _smetti();
         indietro();
       },
       fondo: Column(children: [
@@ -88,7 +102,7 @@ class _ConnessioneState extends State<Connessione> with SingleTickerProviderStat
           }),
         ] else
           Btn('Annulla', tono: Tono.vuoto, onTap: () {
-            invia({'type': 'disconnect'});
+            _smetti();
             indietro();
           }),
       ]),

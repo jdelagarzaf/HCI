@@ -51,6 +51,82 @@ void main() {
     expect(app.capo('maglione_navy')!.volte, v);
     expect(app.confermato, isNull);
   });
+  test('cancelling today gives the garments back as they were', () {
+    final fermi = [for (final c in app.fermi) c.id];
+    final m = app.capo('maglione_navy')!..usi = 2;
+    final (v, u) = (m.volte, m.ultimo);
+    app.act(() => app.indossa(app.look('oggi')!));
+    expect(m.lavare, true);
+    app.load(); // also after a reload
+    app.act(() => app.annulla('oggi'));
+    final c = app.capo('maglione_navy')!;
+    expect((c.volte, c.usi, c.ultimo, c.lavare), (v, 2, u, false));
+    expect([for (final c in app.fermi) c.id], fermi);
+    expect(app.diOggi, isEmpty);
+    expect(app.confermato, isNull);
+  });
+  test('a past day added after the confirmation survives the cancel', () {
+    final ieri = DateTime.now().subtract(const Duration(days: 1)).toIso8601String().substring(0, 10);
+    final m = app.capo('maglione_navy')!, v = m.volte, u = m.ultimo;
+    app.indossa(app.look('oggi')!);
+    app.registraPassato(ieri, ['maglione_navy']);
+    app.annulla('oggi');
+    expect(m.volte, v + 1);
+    expect(m.fermoGiorni, lessThan(3));
+    app.togliPassato(ieri);
+    expect((m.volte, m.ultimo), (v, u));
+  });
+  test('second look of the day: replace or add', () {
+    final a = Outfit(id: 'a', nome: 'A', occ: 'Serata', capi: ['maglione_navy', 'denim_indaco', 'chelsea']), b = Outfit(id: 'b', nome: 'B', occ: 'Serata', capi: ['felpa_grigia', 'denim_indaco', 'chelsea']);
+    int v(String id) => app.capo(id)!.volte;
+    final p = {for (final id in ['maglione_navy', 'denim_indaco', 'felpa_grigia']) id: v(id)};
+    app.indossa(a);
+    app.indossa(a); // twice the same look: one use
+    expect(v('maglione_navy'), p['maglione_navy']! + 1);
+    app.indossa(b);
+    expect([for (final o in app.diOggi) o.id], ['b', 'a']);
+    expect(v('denim_indaco'), p['denim_indaco']! + 1);
+    app.annulla('b');
+    expect(v('felpa_grigia'), p['felpa_grigia']);
+    expect(v('denim_indaco'), p['denim_indaco']! + 1);
+    expect(app.confermato?.id, 'a');
+    app.indossa(b, sostituisci: true);
+    expect([for (final o in app.diOggi) o.id], ['b']);
+    expect(v('maglione_navy'), p['maglione_navy']);
+    expect(v('denim_indaco'), p['denim_indaco']! + 1);
+  });
+  test('a saved look without one of its garments is not proposed', () {
+    expect([for (final o in app.looks) if (app.manca(o).isNotEmpty) o.id], isEmpty);
+    final o = app.miei.firstWhere((o) => o.capi.contains('denim_indaco'));
+    app.occ = o.occ;
+    app.rimuovi('denim_indaco');
+    expect(app.manca(o), 'un sotto');
+    final l = app.proposte();
+    expect(l, isNotEmpty);
+    expect(l.every((x) => app.manca(x).isEmpty), true);
+    expect(app.miei, contains(o)); // still among the saved ones, to be completed
+  });
+  test('garments put away can be found and taken back', () {
+    final c = app.capo('maglione_navy')!..deposito = true;
+    expect(app.nelDeposito, [c]);
+    expect(app.cerca('maglione navy'), isNot(contains(c))); // pickers for outfits
+    expect(app.cerca('maglione navy', deposito: true), contains(c));
+    c.deposito = false;
+    expect(app.nelDeposito, isEmpty);
+  });
+  test('a scanned bag is not compared with hats', () {
+    final l = app.simili(5, 'f0efea', slot: 'borsa');
+    expect(l, isNotEmpty);
+    expect(l.any((x) => x.$1.slot == 'testa'), false);
+  });
+  test('proposals never share a name', () {
+    for (final o in occasioni) {
+      app.occ = o;
+      app.dress = '';
+      final n = [for (final x in app.proposte()) x.nome];
+      expect(n.toSet().length, n.length, reason: '$o $n');
+    }
+  });
   test('persists and reloads', () {
     app.act(() => app.nome = 'Prova');
     app.nome = '';
@@ -196,9 +272,9 @@ void main() {
     expect([app.inAttesa.length, app.fermi.any((c) => c.id == 'maglione_navy')], [0, true]);
   });
 
-  test('worn outfits are logged once a day and undo removes them', () {
+  test('a second look can replace the first, and undo removes both', () {
     final n = app.indossati.length, u = app.act(() => app.indossa(app.look('oggi')!));
-    app.indossa(app.look('lezione')!);
+    app.indossa(app.look('lezione')!, sostituisci: true);
     expect(app.indossati.length, n + 1);
     expect(app.indossati.first.$2.id, 'lezione');
     u();

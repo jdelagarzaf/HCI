@@ -20,7 +20,8 @@ class Oggi extends StatefulWidget {
 class _OggiState extends State<Oggi> {
   final pc = PageController();
   String _k = '';
-  String? _conf, _id; // look confirmed today, look on screen
+  Set<String> _conf = {}; // looks confirmed today
+  String? _id; // look on screen
   int i = 0;
   @override
   void dispose() {
@@ -39,16 +40,16 @@ class _OggiState extends State<Oggi> {
             final mq = MediaQuery.of(c), l = app.proposte();
             final k = '${app.occ}/${app.dress}';
             // A look confirmed anywhere (here, glasses, mirror) comes on screen; otherwise stay on the same look even if the list was reordered.
-            final conf = app.confermato?.id, nuovo = k != _k || (conf != null && conf != _conf);
+            final conf = app.confermato?.id, oggi = {for (final o in app.diOggi) o.id}, nuovo = k != _k || (conf != null && !_conf.contains(conf));
             final q = l.indexWhere((o) => o.id == (nuovo ? conf : _id)), n = q >= 0 ? q : nuovo || i >= l.length ? 0 : i;
             if (nuovo || n != i) WidgetsBinding.instance.addPostFrameCallback((_) => pc.hasClients ? pc.jumpToPage(i) : null);
             _k = k;
-            _conf = conf;
+            _conf = oggi;
             i = n;
             if (l.isEmpty) {
               return Center(child: Padding(padding: const EdgeInsets.all(40), child: Column(mainAxisSize: MainAxisSize.min, children: [Text('${app.posseduti.isEmpty ? 'Il tuo guardaroba è vuoto. ' : ''}Per proporti un outfit servono almeno un sopra e un sotto puliti${app.uomo ? '' : ', oppure un vestito'}.', textAlign: TextAlign.center, style: t(15, 500, C.testo)), const SizedBox(height: 16), Btn('Aggiungi un capo', icon: L.camera, onTap: () => go(const Aggiungi(), bar: false))])));
             }
-            final o = l[i], ok = conf == o.id;
+            final o = l[i], ok = oggi.contains(o.id);
             _id = o.id;
             mostra(o);
             final pref = app.look(o.id)?.pref ?? false;
@@ -92,7 +93,7 @@ class _OggiState extends State<Oggi> {
                   ]),
                   const SizedBox(height: 10),
                   Row(children: [
-                    Expanded(child: Btn(ok ? 'Confermato · Annulla' : 'Indosso questo!', icon: L.check, tono: ok ? Tono.verde : Tono.pieno, h: 49, onTap: () => ok ? annullaConferma() : indosso(o))),
+                    Expanded(child: Btn(ok ? 'Confermato · Annulla' : 'Indosso questo!', icon: L.check, tono: ok ? Tono.verde : Tono.pieno, h: 49, onTap: () => ok ? annullaConferma(o) : indosso(o))),
                     const SizedBox(width: 8),
                     Tondo(L.share2, label: 'Condividi', onTap: () => condividi(o)),
                   ]),
@@ -106,24 +107,35 @@ class _OggiState extends State<Oggi> {
   Widget _freccia(IconData ic, String l, VoidCallback f) => Tondo(ic, label: l, s: 40, bordo: Colors.transparent, onTap: f);
 }
 
-VoidCallback? _undoIndosso;
-void indosso(Outfit o) {
-  _undoIndosso = app.act(() => app.indossa(o));
-  toast('Outfit confermato · Capi registrati come indossati', undo: _undoIndosso);
+/// One look a day is the norm: a second one asks whether it replaces the first.
+Future<void> indosso(Outfit o, {String da = ''}) async {
+  final gia = [for (final x in app.diOggi) if (x.id != o.id) x];
+  var sostituisci = false;
+  if (gia.isNotEmpty) {
+    final r = await foglio<bool>(centro: true, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('Hai già un outfit per oggi', textAlign: TextAlign.center, style: t(20, 700)),
+          const SizedBox(height: 8),
+          Text('Oggi risult${gia.length == 1 ? 'a' : 'ano'} già ${gia.map((x) => '“${x.nome}”').join(' e ')}. Vuoi mettere “${o.nome}” al suo posto o registrarl${gia.length == 1 ? 'i entrambi' : 'i tutti'}?', textAlign: TextAlign.center, style: t(14, 400, C.testo)),
+          const SizedBox(height: 20),
+          Btn('Sostituisci', icon: L.refreshCw, onTap: () => Navigator.pop(c, true)),
+          const SizedBox(height: 10),
+          Btn('Aggiungi', icon: L.plus, tono: Tono.chiaro, onTap: () => Navigator.pop(c, false)),
+          const SizedBox(height: 10),
+          Btn('Annulla', tono: Tono.vuoto, onTap: () => Navigator.pop(c)),
+        ]));
+    if (r == null) return;
+    sostituisci = r;
+  }
+  final undo = app.act(() {
+    app.indossa(o, sostituisci: sostituisci);
+    if (occasioni.contains(o.occ)) app.occ = o.occ;
+  });
+  toast('Outfit ${sostituisci ? 'sostituito' : gia.isEmpty ? 'confermato' : 'aggiunto'}$da · Capi registrati come indossati', undo: undo);
 }
 
-void annullaConferma() {
-  // The confirmation may date from before a reload: then only the "today" mark can be taken back.
-  app.act(() {
-    for (final c in app.pezzi(app.confermato!)) {
-      c.volte = max(0, c.volte - 1);
-      c.usi = max(0, c.usi - 1);
-      if (c.usi < 3) c.lavare = false;
-    }
-    app.storia.removeWhere((x) => x[0] == app.oggiGiorno);
-    app.oggiId = app.oggiGiorno = null;
-  });
-  toast('Conferma annullata', icon: L.undo2);
+void annullaConferma(Outfit o) {
+  app.act(() => app.annulla(o.id));
+  toast('Conferma annullata · I capi tornano come prima', icon: L.undo2);
 }
 
 void preferito(Outfit o) {

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'data.dart';
+import 'home.dart';
 import 'js.dart';
 import 'ui.dart';
 
@@ -11,7 +12,7 @@ double safeTop = 0, safeBottom = 0;
 final collegato = ValueNotifier<String?>(null); // 'occhiali' | 'specchio'
 String? provaId; // look currently on the avatar
 void Function(String where)? apri;
-VoidCallback? suCollegato;
+VoidCallback? suCollegato, suRifiuto; // the second: "Non ora" on the glasses or the mirror
 
 Future<void> leggiEnv() async {
   try {
@@ -37,7 +38,7 @@ Map _look(Outfit o) => {
 List<Outfit> _camerino(Outfit primo) {
   final l = <Outfit>[primo];
   for (final o in [...app.proposte(), ...app.looks]) {
-    if (l.length < 6 && !l.any((x) => x.id == o.id) && app.pezzi(o).isNotEmpty) l.add(o);
+    if (l.length < 6 && !l.any((x) => x.id == o.id) && app.manca(o).isEmpty) l.add(o);
   }
   return l;
 }
@@ -68,18 +69,16 @@ void ascolta() => onHost((m) {
         case 'connected':
           collegato.value = m['device'];
           app.act(() => app.dispositivi.contains(m['device']) ? null : app.dispositivi.add(m['device']));
+          suRifiuto = null;
           suCollegato?.call();
         case 'disconnected':
           collegato.value = null;
+          suRifiuto?.call();
         case 'worn':
           final o = _inviati.where((x) => x.id == m['id']).firstOrNull ?? app.look(m['id']);
           if (o == null) return;
-          final undo = app.act(() {
-            app.indossa(o);
-            if (occasioni.contains(o.occ)) app.occ = o.occ;
-          });
           apri?.call('oggi');
-          toast('Outfit confermato dal camerino · Capi registrati come indossati', undo: undo);
+          indosso(o, da: ' dal camerino');
         case 'select':
           provaId = m['id'];
         case 'open':
