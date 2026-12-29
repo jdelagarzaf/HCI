@@ -9,11 +9,13 @@ if (url) {
 }
 const { default: w } = await import('./worker.js');
 let liberi = 6, rotto = false; const visto = [];
-const env = { LIMITE: { limit: async () => ({ success: liberi-- > 0 }) }, IMAGES: { input: () => ({ transform: t => (visto.push(t), { output: async () => { if (rotto) throw new Error('quota'); return { image: () => new Blob(['ok']).stream() }; } }) }) } };
-const jpg = new Uint8Array([255, 216, 255, 224]), chiama = async (body = jpg, origin = SITO) => (await w.fetch(new Request('https://x/', { method: 'POST', headers: { Origin: origin }, body }), env)).status;
+let contati = 0;
+const env = { DB: { prepare: () => ({ bind: () => ({ run: async () => { contati++; } }) }) }, LIMITE: { limit: async () => ({ success: liberi-- > 0 }) }, IMAGES: { input: () => ({ transform: t => (visto.push(t), { output: async () => { if (rotto) throw new Error('quota'); return { image: () => new Blob(['ok']).stream() }; } }) }) } };
+const jpg = new Uint8Array([255, 216, 255, 224]), chiama = async (body = jpg, origin = SITO) => (await w.fetch(new Request('https://x/', { method: 'POST', headers: { Origin: origin }, body }), env, { waitUntil() { } })).status;
 assert.equal(await chiama(jpg, 'https://evil.example'), 403); assert.equal(await chiama(jpg, SITO + '.evil.example'), 403);
 assert.equal(await chiama(), 200); assert.deepEqual(visto, [{ segment: 'foreground' }]);
 assert.equal(await chiama('<html>'), 400); assert.equal(await chiama(new Uint8Array(1500001)), 413);
 rotto = true; assert.equal(await chiama(), 503); rotto = false;
 liberi = 0; assert.equal(await chiama(), 429);
+assert.equal(contati, 1); // only the successful one
 console.log('ritaglio ok');

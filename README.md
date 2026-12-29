@@ -24,6 +24,7 @@ Servono Flutter 3.41.9 (stable) e Node 22 o più recente.
 Funziona subito, senza chiavi e senza computer acceso: l'app parla con `https://relook-ai.pages.dev`, il ponte in `ponte/_worker.js` (Cloudflare Pages + Workers AI, piano gratuito, modello Gemma 4).
 - Limiti al giorno: 450 richieste in tutto, 150 per rete. Finite quelle, l'app usa le regole sul dispositivo.
 - `/v1/stira` raddrizza e stira la foto di un capo (FLUX.2 klein 4B): 40 al giorno in tutto, 25 per rete, perché ogni foto usa circa 110 dei 10.000 neuroni gratuiti divisi con il riconoscimento. Finite quelle resta il ritaglio originale.
+- Uso e crediti rimasti oggi: https://relook-ai.pages.dev (`ponte/index.html`). Mostra solo totali, contati dal ponte: altri progetti sullo stesso account non si vedono.
 - Risponde solo al sito e a `localhost`. Per un altro indirizzo va aggiunto in `ORIGINI`.
 - Prova: `node ponte/prova.mjs`. Lo pubblica solo chi ha l'account Cloudflare: `npx wrangler pages deploy ponte --project-name relook-ai --branch main`.
 

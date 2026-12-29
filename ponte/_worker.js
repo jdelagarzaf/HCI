@@ -4,6 +4,9 @@ const MODELLO = '@cf/google/gemma-4-26b-a4b-it'; // reads text and photos
 const TETTO = 450, PERSONA = 150; // requests per day: everybody, one network address (a classroom shares one)
 // Garment photos made tidy (straight, ironed, sharp). About 110 of the 10,000 free neurons each, shared with the model above: hence the low limits.
 const PITTORE = '@cf/black-forest-labs/flux-2-klein-4b', STIRA = 40, STIRA_PERSONA = 25;
+// Free neurons of the whole account, reset at 00:00 UTC. Cost of the text model per token (Cloudflare's price list) and of one photo (measured on 50).
+const NEURONI = 10000, INGRESSO = 9091 / 1e6, USCITA = 27273 / 1e6, FOTO = 107;
+const TOTALI = "('tutti', 'stira', 'neuroni', 'ritagli')"; // rows without any network address: kept, and shown on the usage page
 const CAPI = { giacca: 'jacket', cappotto: 'coat', pantaloni: 'pair of trousers', jeans: 'pair of denim jeans, with visible denim weave, seams and rivets', gonna: 'skirt', 't-shirt': 'top', maglione: 'sweater', felpa: 'hoodie or sweatshirt', scarpe: 'shoe', borsa: 'bag', cappello: 'hat', abito: 'dress', camicia: 'shirt' };
 const ORIGINI = /^(https:\/\/jdelagarzaf\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 
@@ -36,12 +39,25 @@ export function modulo(tipo, foto, denim) {
   return f;
 }
 
-async function conta(db, giorno, chi) {
-  return (await db.prepare('INSERT INTO usi (giorno, chi, n) VALUES (?1, ?2, 1) ON CONFLICT (giorno, chi) DO UPDATE SET n = n + 1 RETURNING n').bind(giorno, chi).first()).n;
+async function conta(db, giorno, chi, quanti = 1) {
+  return (await db.prepare('INSERT INTO usi (giorno, chi, n) VALUES (?1, ?2, ?3) ON CONFLICT (giorno, chi) DO UPDATE SET n = n + ?3 RETURNING n').bind(giorno, chi, quanti).first()).n;
+}
+
+/** Totals for the usage page (index.html): today, this month's cutouts, the last 7 days. */
+async function uso(db) {
+  const giorni = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - (6 - i) * 864e5).toISOString().slice(0, 10)), oggi = giorni[6], mese = oggi.slice(0, 7);
+  const { results } = await db.prepare(`SELECT giorno, chi, n FROM usi WHERE (giorno >= ?1 OR giorno = ?2) AND chi IN ${TOTALI}`).bind(giorni[0], mese).all();
+  const n = (g, c) => results.find(r => r.giorno === g && r.chi === c)?.n ?? 0, riga = (usati, tetto) => ({ usati: Math.min(usati, tetto), tetto }); // refused requests are counted too
+  return { crediti: riga(n(oggi, 'neuroni'), NEURONI), richieste: riga(n(oggi, 'tutti'), TETTO), foto: { ...riga(n(oggi, 'stira'), STIRA), costo: FOTO }, ritagli: riga(n(mese, 'ritagli'), 5000), giorni: giorni.map(g => ({ giorno: g, crediti: n(g, 'neuroni') })) };
 }
 
 export default {
   async fetch(req, env, ctx) {
+    if (req.method === 'GET') { // the usage page: only totals, so anybody with the link may read it
+      const p = new URL(req.url).pathname;
+      if (p === '/') return env.ASSETS.fetch(req);
+      if (p === '/uso') try { return Response.json(await uso(env.DB), { headers: { 'Cache-Control': 'no-store' } }); } catch (e) { console.error(e); return new Response(null, { status: 503 }); }
+    }
     const o = req.headers.get('Origin') || '';
     if (!ORIGINI.test(o)) return new Response(null, { status: 403 });
     const h = { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Max-Age': '86400', Vary: 'Origin', 'Content-Type': 'application/json' };
@@ -54,17 +70,19 @@ export default {
     if (!messages && !form) return manda(400);
     try {
       const giorno = new Date().toISOString().slice(0, 10);
-      // The address is stored only as a hash that changes every day, and yesterday's rows are deleted.
+      // The address is stored only as a hash that changes every day, and yesterday's are deleted.
       const chi = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(giorno + env.SALE + req.headers.get('CF-Connecting-IP'))))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
       if (stira) {
         if (await conta(env.DB, giorno, 's' + chi) > STIRA_PERSONA || await conta(env.DB, giorno, 'stira') > STIRA) return manda(429);
         const c = new Response(form), x = await env.AI.run(PITTORE, { multipart: { body: c.body, contentType: c.headers.get('content-type') } });
+        if (typeof x?.image === 'string') ctx.waitUntil(conta(env.DB, giorno, 'neuroni', FOTO));
         return typeof x?.image === 'string' ? new Response(Uint8Array.from(atob(x.image), c => c.charCodeAt(0)), { headers: { ...h, 'Content-Type': x.image.startsWith('iVBOR') ? 'image/png' : 'image/jpeg', 'Cache-Control': 'no-store' } }) : manda(502);
       }
       if (await conta(env.DB, giorno, chi) > PERSONA) return manda(429);
       const tot = await conta(env.DB, giorno, 'tutti'); if (tot > TETTO) return manda(429);
-      if (tot === 1) ctx.waitUntil(env.DB.prepare('DELETE FROM usi WHERE giorno < ?').bind(giorno).run());
+      if (tot === 1) ctx.waitUntil(env.DB.prepare(`DELETE FROM usi WHERE giorno < ? AND chi NOT IN ${TOTALI}`).bind(giorno).run());
       const r = await env.AI.run(MODELLO, { messages, max_tokens: 700, temperature: .3, chat_template_kwargs: { enable_thinking: false } });
+      ctx.waitUntil(conta(env.DB, giorno, 'neuroni', Math.ceil((r?.usage?.prompt_tokens ?? 770) * INGRESSO + (r?.usage?.completion_tokens ?? 64) * USCITA)));
       const content = r?.choices?.[0]?.message?.content ?? r?.response;
       return typeof content === 'string' ? manda(200, { choices: [{ message: { role: 'assistant', content } }] }) : manda(502);
     } catch (e) { console.error(e); return manda(503); }
