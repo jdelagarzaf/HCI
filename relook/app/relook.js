@@ -144,7 +144,7 @@ async function analyze(src, multi, url) {
       const k = fit(im, 640), r = await classify(k, true), u = k.toDataURL('image/webp', .86);
       const img = u.startsWith('data:image/webp') ? u : k.toDataURL('image/png');
       last3dClean = { raw: src, clean: img };
-      return JSON.stringify({ capi: [{ img, ...colore(k), ...r, bg: true, dubbio: false }] });
+      return JSON.stringify({ capi: [{ img, ...colore(k), ...r, bg: true, dubbio: false, certo: true }] });
     } catch (e) { console.warn('3d garment asset', e); }
   }
   last3dClean = null;
