@@ -136,7 +136,18 @@ async function nuvola(big, url) {
     o.bg = true; o.r = await classify(o); return o;
   } catch (e) { console.warn('ritaglio', e); return null; }
 }
+let last3dSnap = null, last3dClean = null;
 async function analyze(src, multi, url) {
+  if (!multi && last3dSnap && last3dSnap.src === src && last3dSnap.framed?.slug) {
+    try {
+      const f = last3dSnap.framed, im = await load(new URL('assets/assets/capi/' + f.slug + '.webp', document.baseURI).href);
+      const k = fit(im, 640), r = await classify(k, true), u = k.toDataURL('image/webp', .86);
+      const img = u.startsWith('data:image/webp') ? u : k.toDataURL('image/png');
+      last3dClean = { raw: src, clean: img };
+      return JSON.stringify({ capi: [{ img, ...colore(k), ...r, bg: true, dubbio: false }] });
+    } catch (e) { console.warn('3d garment asset', e); }
+  }
+  last3dClean = null;
   const big = fit(await load(src), 1024), l = lum(big);
   const k0 = url && !multi ? await nuvola(big, url) : null;
   let cuts = k0 ? [k0] : await ritaglia(big, multi); const sicuro = k => k?.r.ai && k.r.conf >= SICURO;
@@ -172,7 +183,7 @@ async function cam(id, facing) {
   try { const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 1280 } } }); if (!v.isConnected) { s.getTracks().forEach(t => t.stop()); return 'gone'; } stream = s; v.srcObject = s; const real = s.getVideoTracks()[0].getSettings().facingMode; v.dataset.mirror = (real ? real === 'user' : facing === 'user' || SIM) ? '1' : ''; v.style.transform = v.dataset.mirror ? 'scaleX(-1)' : ''; await v.play().catch(() => {}); return 'ok'; }
   catch (e) { return e.name || 'error'; }
 }
-function snap(id) { const v = document.getElementById(id), f = host()?.relookScatto?.() || v; /* in the 3D room the video lags behind and starts black: take the picture itself */ const vw = f?.videoWidth || f?.width, vh = f?.videoHeight || f?.height; if (!v || !vw || !(f !== v || v.videoWidth)) return ''; const bw = v.clientWidth, bh = v.clientHeight, k = Math.max(bw / vw, bh / vh), sw = bw / k, sh = bh / k, s = Math.min(1, 1024 / Math.max(sw, sh)), c = cv(sw * s, sh * s), g = c.getContext('2d'); if (v.dataset.mirror) { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(f, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .9); }
+function snap(id) { const v = document.getElementById(id), f3d = host()?.relookScatto?.(), f = f3d || v; /* in the 3D room the video lags behind and starts black: take the picture itself */ const vw = f?.videoWidth || f?.width, vh = f?.videoHeight || f?.height; if (!v || !vw || !(f !== v || v.videoWidth)) return ''; const bw = v.clientWidth, bh = v.clientHeight, k = Math.max(bw / vw, bh / vh), sw = bw / k, sh = bh / k, s = Math.min(1, 1024 / Math.max(sw, sh)), c = cv(sw * s, sh * s), g = c.getContext('2d'); if (v.dataset.mirror) { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(f, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height); const out = c.toDataURL('image/jpeg', .9); last3dSnap = f3d ? { src: out, framed: host()?.relookInquadrato?.() || null } : null; return out; }
 const pick = capture => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (capture) i.capture = 'environment'; i.style.display = 'none'; document.body.append(i); const end = v => { i.remove(); ok(v); }; i.oncancel = () => end(''); i.onchange = async () => { const f = i.files[0]; if (!f) return end(''); const u = URL.createObjectURL(f); try { end(fit(await load(u), 1024).toDataURL('image/jpeg', .9)); } catch { end(''); } URL.revokeObjectURL(u); }; i.click(); });
 
 // ---------- photos in Cache Storage: localStorage is far too small for them
@@ -188,7 +199,7 @@ const api = {
   img: async u => { const r = await timeout(fetch(u), 12000); const b = await r.blob(); if (!b.type.startsWith('image/')) throw new Error('not an image'); const o = URL.createObjectURL(b); const d = fit(await load(o), 1024).toDataURL('image/jpeg', .9); URL.revokeObjectURL(o); return d; },
   // OpenAI-compatible endpoint (FreeLLMAPI). URL and key come from this device's settings, never from the build.
   llm: async (base, key, messages) => { const r = await timeout(fetch(base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model: base.includes('openrouter.ai') ? 'openrouter/free' : 'auto', messages, temperature: .4 }) }), 20000); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).choices[0].message.content; },
-  small: async (d, max) => { const c = fit(await load(d), max), o = cv(c.width, c.height), g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0); return o.toDataURL('image/jpeg', .8); },
+  small: async (d, max) => { const src = last3dClean && d === last3dClean.raw ? last3dClean.clean : d; const c = fit(await load(src), max), o = cv(c.width, c.height), g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0); return o.toDataURL('image/jpeg', .8); },
   geo: () => new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude + ',' + p.coords.longitude), e => ok(e.code === 1 ? 'denied' : ''), { timeout: 9000 }) : ok('')),
   share: async (title, text, img) => { const d = { title, text }; if (img) try { const f = new File([await (await fetch(img)).blob()], 'relook.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [f] })) d.files = [f]; } catch {} if (!navigator.share) return 'no'; try { await navigator.share(d); return 'ok'; } catch (e) { return e.name === 'AbortError' ? 'cancel' : 'no'; } },
   copy: async t => { try { await navigator.clipboard.writeText(t); return 'ok'; } catch { return ''; } },
