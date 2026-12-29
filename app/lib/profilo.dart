@@ -64,7 +64,7 @@ class Profilo extends StatelessWidget {
           voce('Notifiche', ['Outfit ${app.notMattina ? app.oraMattina : 'spento'}', 'Cambio stagione ${app.notStagione ? 'attivo' : 'spento'}'].join(' · '), () => go(const Notifiche(), bar: false)),
           voce('Impostazioni e privacy', 'Dispositivi collegati · Guardaroba privato', () => go(const Privacy(), bar: false)),
           voce('Relook AI', 'Utilizzo e crediti rimasti oggi', () => go(const UsoIa(), bar: false)),
-          voce('Dispositivi', 'Occhiali e Smart Mirror', () => go(const Dispositivi(), bar: false)),
+          voce('Dispositivi', app.dispositivi.isEmpty ? 'Aggiungi occhiali o specchio' : app.dispositivi.map((d) => d.nome).join(' · '), () => go(const Dispositivi(), bar: false)),
           voce('Salvati', 'Desideri e preferiti', () => go(const Salvati(), bar: false)),
           voce('Aiuto e supporto', 'Guide e domande frequenti', () => go(const Aiuto(), bar: false)),
           if (!standalone && !sim) voce('Installa Relook', 'Mettila nella schermata Home', installa),
@@ -339,23 +339,22 @@ Widget sliderFreddo(VoidCallback su) => Container(
       ]),
     );
 
-const fotoStile = {'Casual': 'oggi', 'Elegante': 'lezione', 'Formale': 'blazer', 'Sportivo': 'spo_sport'};
-const _stileUomo = {'Casual': 'oggi', 'Elegante': 'uomo_lezione', 'Formale': 'uomo_colloquio', 'Sportivo': 'uomo_sport'};
+/// The pictures follow sex and age.
 Widget scegliStili(List<String> sel, VoidCallback su) => LayoutBuilder(
       builder: (_, k) => Wrap(spacing: 10, runSpacing: 10, children: [
-        for (final e in fotoStile.entries)
+        for (final e in dresscode)
           SizedBox(
             width: (k.maxWidth - 10.5) / 2,
             child: SceltaCard(
               h: 252,
-              label: e.key,
+              label: e,
               pad: const EdgeInsets.fromLTRB(14, 16, 14, 14),
-              on: sel.contains(e.key),
+              on: sel.contains(e),
               onTap: () {
-                sel.contains(e.key) ? sel.remove(e.key) : sel.add(e.key);
+                sel.contains(e) ? sel.remove(e) : sel.add(e);
                 su();
               },
-              child: Column(children: [Expanded(child: app.uomo ? OutfitView(Store.lookEsempio(_stileUomo[e.key]!), capi: Store.capiDi(_stileUomo[e.key]!)) : Image.asset('assets/outfit/${e.value}.webp', fit: BoxFit.contain, filterQuality: FilterQuality.medium)), const SizedBox(height: 10), Text(e.key, style: t(14, 600))]),
+              child: Column(children: [Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 280), child: OutfitView(key: ValueKey([for (final c in app.esempioStile(e)) c.id].join()), Outfit(id: 'stile', nome: e, occ: '', capi: const []), capi: app.esempioStile(e)))), const SizedBox(height: 10), Text(e, style: t(14, 600))]),
             ),
           ),
       ]),
@@ -685,17 +684,39 @@ class SeiStagione extends StatelessWidget {
 class Dispositivi extends StatelessWidget {
   const Dispositivi({super.key});
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: collegato, builder: (_, k, _) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: Listenable.merge([app, collegato, idCollegato]), builder: (_, _) {
         final p = app.confermato ?? app.proposte().firstOrNull;
-        Widget d(String id, IconData ic, String a, String b) => Padding(padding: const EdgeInsets.only(bottom: 14), child: Carta(pad: const EdgeInsets.all(20), child: Column(children: [
-              Icon(ic, size: 42, color: C.bordeaux),
-              const SizedBox(height: 8),
-              Text(a, style: t(17, 700)),
-              Text(b, textAlign: TextAlign.center, style: t(13, 400, C.testo)),
+        Widget d(Dispositivo x) {
+          final on = collegato.value == x.tipo && idCollegato.value == x.id;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Carta(pad: const EdgeInsets.all(18), child: Column(children: [
+              Row(children: [
+                Icon(iconaDispositivo(x.tipo), size: 36, color: C.bordeaux),
+                const SizedBox(width: 14),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(x.nome, maxLines: 2, overflow: TextOverflow.ellipsis, style: t(17, 700)), Text(tipiDispositivo[x.tipo]!.$2, style: t(13, 400, C.testo))])),
+                const SizedBox(width: 8),
+                Tondo(L.trash2, label: 'Rimuovi ${x.nome}', s: 40, onTap: () async {
+                  if (!await conferma('Rimuovere il dispositivo?', '“${x.nome}” non comparirà più nella prova virtuale. Puoi aggiungerlo di nuovo quando vuoi.', 'Rimuovi')) return;
+                  if (collegato.value == x.tipo && idCollegato.value == x.id) scollega();
+                  toast('“${x.nome}” rimosso', undo: app.act(() => app.dispositivi.removeWhere((y) => y.id == x.id)), icon: L.trash2);
+                }),
+              ]),
               const SizedBox(height: 14),
-              Btn(k == id ? 'Collegato · Scollega' : 'Collega', tono: k == id ? Tono.verde : Tono.pieno, onTap: k == id ? scollega : !sim ? () => toast('Si prova nel simulatore 3D, aprendo Relook da computer', icon: L.info) : p == null ? null : () => go(Connessione(id, p), bar: false)),
-            ])));
-        return Pagina(titolo: 'Dispositivi', bar: false, children: [d('occhiali', L.glasses, 'Occhiali see-through', 'Il camerino nello spazio attorno a te'), d('specchio', L.rectangleVertical, 'Smart Mirror', 'Prova i look davanti allo specchio')]);
+              Btn(on ? 'Collegato · Scollega' : 'Collega', tono: on ? Tono.verde : Tono.pieno, onTap: on ? scollega : !sim ? () => toast('Si prova nel simulatore 3D, aprendo Relook da computer', icon: L.info) : p == null ? null : () => go(Connessione(x.tipo, p, id: x.id), bar: false)),
+            ])),
+          );
+        }
+
+        return Pagina(
+          titolo: 'Dispositivi',
+          bar: false,
+          fondo: Btn('Aggiungi dispositivo', icon: L.plus, tono: app.dispositivi.isEmpty ? Tono.pieno : Tono.chiaro, onTap: aggiungiDispositivo),
+          children: [
+            if (app.dispositivi.isEmpty) Padding(padding: const EdgeInsets.fromLTRB(30, 60, 30, 0), child: Text('Non hai dispositivi. Aggiungi occhiali o specchio per provare i look addosso.', textAlign: TextAlign.center, style: t(14, 400, C.testo))),
+            for (final x in app.dispositivi) d(x),
+          ],
+        );
       });
 }
 

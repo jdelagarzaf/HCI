@@ -7,6 +7,7 @@ import 'package:relook/home.dart';
 import 'package:relook/icons.dart';
 import 'package:relook/main.dart';
 import 'package:relook/profilo.dart';
+import 'package:relook/shopping.dart';
 import 'package:relook/ui.dart';
 
 void main() {
@@ -193,6 +194,26 @@ void main() {
     await w.pump(const Duration(seconds: 5));
   });
   for (final (nome, wd, h, su, giu) in [('simulated iPhone', 402.0, 874.0, 52.0, 18.0), ('iPhone 14', 390.0, 844.0, 47.0, 34.0), ('iPhone SE', 375.0, 667.0, 20.0, 0.0), ('phone browser', 390.0, 664.0, 0.0, 0.0)]) {
+    testWidgets('Shopping fits the screen, nothing to scroll: $nome', (w) async {
+      w.view.physicalSize = Size(wd, h);
+      w.view.devicePixelRatio = 1;
+      w.view.padding = FakeViewPadding(top: su, bottom: giu);
+      addTearDown(w.view.reset);
+      for (final s in ['Donna', 'Uomo']) {
+        app.reset();
+        app.cambiaSesso(s);
+        await w.pumpWidget(MaterialApp(navigatorKey: nav, home: Shopping(key: UniqueKey())));
+        await w.pump(const Duration(seconds: 2));
+        expect(w.takeException(), isNull);
+        expect(w.state<ScrollableState>(find.byType(Scrollable).first).position.maxScrollExtent, 0, reason: s);
+        expect(w.getBottomLeft(find.textContaining('fa fede il loro sito')).dy, lessThanOrEqualTo(h - giu - 84), reason: s);
+        for (final x in w.widgetList(find.byType(FotoProdotto)).take(3)) {
+          expect(w.getSize(find.byWidget(x)).height, greaterThan(55), reason: s);
+        }
+      }
+      await w.pumpWidget(const SizedBox());
+      await w.pump(const Duration(seconds: 5));
+    });
     testWidgets('wardrobe buttons show without scrolling: $nome', (w) async {
       w.view.physicalSize = Size(wd, h);
       w.view.devicePixelRatio = 1;

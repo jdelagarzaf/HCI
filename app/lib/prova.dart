@@ -15,6 +15,8 @@ void provaVirtuale(Outfit o) {
   go(ScegliProva(o), bar: false);
 }
 
+IconData iconaDispositivo(String tipo) => tipo == 'specchio' ? L.rectangleVertical : L.glasses;
+
 class ScegliProva extends StatelessWidget {
   final Outfit o;
   const ScegliProva(this.o, {super.key});
@@ -32,24 +34,49 @@ class ScegliProva extends StatelessWidget {
             ])),
           ),
         );
-    void conn(String d) => sim ? go(Connessione(d, o), bar: false, replace: true) : toast('Si prova nel simulatore 3D, aprendo Relook da computer', icon: L.info);
-    return Pagina(titolo: 'Prova virtuale', sotto: 'Come vuoi vederti addosso “${o.nome}”?', bar: false, children: [
+    void conn(Dispositivo d) => sim ? go(Connessione(d.tipo, o, id: d.id), bar: false, replace: true) : toast('Si prova nel simulatore 3D, aprendo Relook da computer', icon: L.info);
+    return ListenableBuilder(listenable: app, builder: (_, _) => Pagina(titolo: 'Prova virtuale', sotto: 'Come vuoi vederti addosso “${o.nome}”?', bar: false, children: [
       SizedBox(height: 250, child: Stack(alignment: Alignment.center, children: [const CustomPaint(size: Size(175, 245), painter: BlobPainter()), Padding(padding: const EdgeInsets.all(12), child: OutfitView(o))])),
       const SizedBox(height: 16),
       if (!sim) ...[
         Carta(pad: const EdgeInsets.all(14), child: Row(children: [const Icon(L.info, size: 20, color: C.bordeaux), const SizedBox(width: 12), Expanded(child: Text('Occhiali e specchio si provano nel simulatore 3D: apri Relook da un computer. Da telefono puoi solo vedere le opzioni.', style: t(13, 500)))])),
         const SizedBox(height: 14),
       ],
-      card(1, L.glasses, 'Occhiali see-through', 'Il camerino nello spazio attorno a te', () => conn('occhiali')),
-      card(2, L.rectangleVertical, 'Smart Mirror', 'Prova i look davanti allo specchio', () => conn('specchio')),
-    ]);
+      for (final (i, d) in app.dispositivi.indexed) card(i + 1, iconaDispositivo(d.tipo), d.nome, tipiDispositivo[d.tipo]!.$2, () => conn(d)),
+      if (app.dispositivi.isEmpty) ...[
+        Text('Non hai ancora un dispositivo per la prova virtuale.', textAlign: TextAlign.center, style: t(14, 400, C.testo)),
+        const SizedBox(height: 14),
+        Btn('Aggiungi dispositivo', icon: L.plus, onTap: aggiungiDispositivo),
+      ],
+    ]));
   }
+}
+
+/// Asks for the kind of device and an optional name.
+Future<void> aggiungiDispositivo() async {
+  var tipo = tipiDispositivo.keys.first;
+  final k = TextEditingController();
+  final ok = await foglio<bool>((c) => StatefulBuilder(builder: (c, set) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Aggiungi dispositivo', textAlign: TextAlign.center, style: t(20, 700)),
+        const SizedBox(height: 16),
+        for (final e in tipiDispositivo.entries) Padding(padding: const EdgeInsets.only(bottom: 10), child: Scelta(e.value.$1, icon: iconaDispositivo(e.key), h: 56, on: tipo == e.key, onTap: () => set(() => tipo = e.key))),
+        Campo(k, 'Nome, es. ${tipo == 'specchio' ? 'Specchio in camera' : 'Occhiali di casa'}', icon: L.pencil, onSubmit: (_) => Navigator.pop(c, true)),
+        const SizedBox(height: 14),
+        Btn('Aggiungi', icon: L.plus, onTap: () => Navigator.pop(c, true)),
+        const SizedBox(height: 10),
+        Btn('Annulla', tono: Tono.vuoto, onTap: () => Navigator.pop(c)),
+      ])));
+  if (ok != true) return;
+  late Dispositivo d;
+  final u = app.act(() => d = app.aggiungiDispositivo(tipo, k.text));
+  toast('“${d.nome}” aggiunto ai dispositivi', undo: u, icon: iconaDispositivo(tipo));
 }
 
 class Connessione extends StatefulWidget {
   final String device;
+  final String? id; // one of the user's devices
   final Outfit o;
-  const Connessione(this.device, this.o, {super.key});
+  const Connessione(this.device, this.o, {super.key, this.id});
   @override
   State<Connessione> createState() => _ConnessioneState();
 }
@@ -61,6 +88,7 @@ class _ConnessioneState extends State<Connessione> with SingleTickerProviderStat
     super.initState();
     collegato.addListener(_su);
     collega(widget.device, widget.o);
+    WidgetsBinding.instance.addPostFrameCallback((_) => idCollegato.value = widget.id ?? app.dispositivi.where((d) => d.tipo == widget.device).firstOrNull?.id);
     suRifiuto = () {
       suRifiuto = null;
       indietro();
