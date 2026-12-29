@@ -54,7 +54,7 @@ class Ia {
     final m = await _json([
       {
         'role': 'system',
-        'content': 'Sei Relook AI, assistente di stile. Rispondi in italiano, massimo 2 frasi, senza emoji. ${app.meteo.noto ? 'Meteo: ${app.meteo.breve}, probabilità di pioggia ${app.meteo.pioggiaOggi}%.' : 'Meteo sconosciuto: non nominarlo.'} Colori amati: ${app.colori.join(', ')}. Stagione armocromatica: ${app.stagione}.${app.eta.isEmpty ? '' : ' Fascia d’età: ${app.eta}.'}${app.sesso.isEmpty || app.sesso == 'Altro' ? '' : ' Profilo: ${app.sesso.toLowerCase()}, rivolgiti di conseguenza.'} '
+        'content': 'Sei Relook AI, assistente di stile. Rispondi in italiano, massimo 2 frasi, senza emoji. ${app.meteo.noto ? 'Meteo: ${app.meteo.breve}, probabilità di pioggia ${app.meteo.pioggiaOggi}%.' : 'Meteo sconosciuto: non nominarlo.'} Stili preferiti: ${app.stili.join(', ')}. Colori amati: ${app.colori.join(', ')}.${app.stagione.isEmpty ? '' : ' Stagione armocromatica: ${app.stagione}.'}${app.posti.isEmpty ? '' : ' Va spesso: ${app.posti.join(', ')}.'}${app.freddo == 2 ? '' : app.freddo < 2 ? ' Soffre il freddo.' : ' Ha spesso caldo.'}${app.eta.isEmpty ? '' : ' Fascia d’età: ${app.eta}.'}${app.sesso.isEmpty || app.sesso == 'Altro' ? '' : ' Profilo: ${app.sesso.toLowerCase()}, rivolgiti di conseguenza.'} '
             'Componi un outfit SOLO con gli id del guardaroba: un vestito oppure un sopra e un sotto, più scarpe, eventuale capospalla e accessori. Sotto giacca o blazer serve sempre anche un sopra. '
             'Rispondi solo con JSON: {"testo":"...","nome":"nome breve","occasione":"una tra ${occasioni.join(', ')}","dresscode":"una tra ${dresscode.join(', ')}","capi":["id"]}. Se la domanda non chiede un outfit lascia capi vuoto.\n'
             'Guardaroba (id|nome|tipo):\n${l.take(120).map((c) => '${c.id}|${c.nome}|${c.slot}').join('\n')}',
@@ -126,7 +126,7 @@ class Ia {
       {
         'role': 'user',
         'content': [
-          {'type': 'text', 'text': 'Sei l’assistente di un’app di guardaroba. Riconosci il capo principale della foto: se ce ne sono più di uno, quello più in evidenza al centro. Ignora sfondo e persone. Solo JSON: {"nome":"nome breve in italiano, tipo + colore, per esempio Top giallo o Jeans chiari","tipo":"...","stagioni":["..."],"occasioni":["..."],"dresscode":["..."]}. Metti tutte le stagioni, le occasioni e i dresscode adatti, almeno uno ciascuno. Tipo, uno solo tra: ${tipi.keys.join(', ')}; se nella foto non c’è un capo scrivi "nessuno". Stagioni: ${stagioni.join(', ')}. Occasioni: ${occasioni.join(', ')}. Dresscode: ${dresscode.join(', ')}.'},
+          {'type': 'text', 'text': 'Sei l’assistente di un’app di guardaroba. Riconosci il capo principale della foto: se ce ne sono più di uno, quello più in evidenza al centro. Ignora sfondo e persone. Una mano, un braccio, un viso, un animale, un mobile o un altro oggetto non sono capi, e non conta la manica di chi mostra la mano. Solo JSON: {"nome":"nome breve in italiano, tipo + colore, per esempio Top giallo o Jeans chiari","tipo":"...","stagioni":["..."],"occasioni":["..."],"dresscode":["..."]}. Metti tutte le stagioni, le occasioni e i dresscode adatti, almeno uno ciascuno. Tipo, uno solo tra: ${tipi.keys.join(', ')}; se il soggetto della foto non è un capo scrivi "nessuno". Stagioni: ${stagioni.join(', ')}. Occasioni: ${occasioni.join(', ')}. Dresscode: ${dresscode.join(', ')}.'},
           {
             'type': 'image_url',
             'image_url': {'url': await js('small', [img, 640])},

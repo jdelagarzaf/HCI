@@ -274,7 +274,16 @@ const tinte = {
   'Beige': (0xffcdb898, 'beige|sabbia'), 'Cammello': (0xffb88654, 'cammello|cuoio'), 'Marrone': (0xff684630, 'marron'), 'Cacao': (0xff3e281c, 'cacao'),
   'Bianco': (0xffffffff, 'bianc'), 'Panna': (0xffefe5d0, 'panna|crema'), 'Grigio': (0xff8c8e92, 'grig|antracite'), 'Nero': (0xff18181a, r'\bner[oaie]'),
 };
-bool haTinta(String capo, String tinta) => RegExp(tinte[tinta]?.$2 ?? RegExp.escape(tinta.toLowerCase())).hasMatch(capo.toLowerCase());
+final _reTinte = <String, RegExp>{};
+bool haTinta(String capo, String tinta) => (_reTinte[tinta] ??= RegExp(tinte[tinta]?.$2 ?? RegExp.escape(tinta.toLowerCase()))).hasMatch(capo.toLowerCase());
+
+/// Colours that suit each season of the colour analysis.
+const armocromie = {
+  'Primavera': ['Corallo', 'Pesca', 'Arancione', 'Vaniglia', 'Giallo', 'Menta', 'Lime', 'Beige', 'Cammello', 'Panna'],
+  'Estate': ['Azzurro', 'Denim', 'Navy', 'Lilla', 'Lavanda', 'Cipria', 'Rosa', 'Malva', 'Grigio'],
+  'Autunno': ['Mattone', 'Bordeaux', 'Terracotta', 'Ruggine', 'Senape', 'Ocra', 'Verde oliva', 'Beige', 'Cammello', 'Marrone', 'Cacao', 'Panna'],
+  'Inverno': ['Rosso', 'Verde', 'Blu', 'Navy', 'Viola', 'Prugna', 'Fucsia', 'Bianco', 'Grigio', 'Nero'],
+};
 
 class Store extends ChangeNotifier {
   String nome = '', email = '', casa = '', stagione = 'Autunno', stagioneFatta = '', occ = 'Università', dress = '', sesso = '', eta = '';
@@ -497,12 +506,28 @@ class Store extends ChangeNotifier {
   bool _adatto(Capo c) => !uomo || !(c.slot == 'abito' || c.pk == 'skirt');
   bool _ok(Outfit o) => o.capi.every((id) => capo(id) != null) && pezzi(o).every((c) => c.libero) && manca(o).isEmpty;
 
-  /// Looks for the current occasion: saved ones first, then generated so there are always three.
+  /// Temperature as this person feels it, and the season it calls for.
+  int get _gradi => meteo.ora + (freddo - 2) * 2;
+  String get _clima => _gradi < 9 ? 'Inverno' : _gradi < 16 ? 'Autunno' : _gradi < 22 ? 'Primavera' : 'Estate';
+  double _tinteAmate(Capo c) => (colori.any((k) => haTinta(c.nome, k)) ? 1.5 : 0) + ((armocromie[stagione] ?? const []).any((k) => haTinta(c.nome, k)) ? .8 : 0);
+
+  /// How well a saved look fits the answers given at sign up: style, colours, colour season, weather and feeling cold.
+  double _gusto(Outfit o) {
+    final p = pezzi(o);
+    return (stili.contains(o.dress) ? 3 : 0) + 2 * p.fold(0.0, (a, c) => a + _tinteAmate(c)) / p.length + 2 * p.where((c) => c.stag.contains(_clima)).length / p.length - (p.any((c) => c.slot == 'fuori') == _gradi < 17 ? 0 : 1.5);
+  }
+
+  /// Looks for the current occasion: saved ones first, closest to the user's taste on top, then generated so there are always three.
   List<Outfit> proposte() {
-    final r = [for (final o in looks) if (o.occ == occ && (dress.isEmpty || o.dress == dress) && _ok(o) && (o.mio || pezzi(o).every(_adatto))) o];
+    final suoi = dress.isNotEmpty ? [dress] : stili.isEmpty ? const ['Casual'] : stili;
+    final tutti = [for (final o in looks) if (o.occ == occ && (dress.isEmpty || o.dress == dress) && _ok(o) && (o.mio || pezzi(o).every(_adatto))) o];
+    final voti = {for (final (i, o) in tutti.indexed) o: _gusto(o) - i * 1e-6}; // ties keep their order
+    tutti.sort((a, b) => voti[b]!.compareTo(voti[a]!));
+    bool suo(Outfit o) => suoi.contains(o.dress) || !(_idComuni.contains(o.id) || _idUomo.contains(o.id)); // demo looks of other styles only fill the gaps
+    final r = tutti.where(suo).toList();
     if (dress.isEmpty && r.length > 3) r.removeRange(3, r.length);
     for (var i = 0; r.length < 3 && i < 6; i++) {
-      final g = genera(occ, dress.isEmpty ? (stili.firstOrNull ?? 'Casual') : dress, seed: i + 1);
+      final g = genera(occ, suoi[i % suoi.length], seed: i + 1);
       if (g != null && !r.any((o) => setEquals(o.capi.toSet(), g.capi.toSet()))) {
         final base = g.nome;
         for (var n = 2; r.any((o) => o.nome == g.nome); n++) {
@@ -511,11 +536,15 @@ class Store extends ChangeNotifier {
         r.add(look(g.id) ?? g);
       }
     }
+    r.addAll(tutti.where((o) => !suo(o)).take(max(0, 3 - r.length)).toList());
     for (final c in diOggi.reversed) {
       if (c.occ == occ && !r.any((o) => o.id == c.id)) r.insert(0, c);
     }
     return r;
   }
+
+  /// Occasions with the ones chosen at sign up in front.
+  List<String> get occasioniMie => [...occasioni.where(posti.contains), ...occasioni.where((o) => !posti.contains(o))];
 
   String stagioneOra() {
     final m = DateTime.now().month;
@@ -525,9 +554,8 @@ class Store extends ChangeNotifier {
   /// Rule-based stylist: scores garments by occasion, dresscode, weather, palette and rest time.
   Outfit? genera(String occ, String dress, {int seed = 0, List<String> con = const [], String? colore, bool cappotto = false}) {
     final r = Random(seed * 97 + occ.hashCode % 1000 + dress.hashCode % 100);
-    final t = meteo.ora + (freddo - 2) * 2;
-    final st = t < 9 ? 'Inverno' : t < 16 ? 'Autunno' : t < 22 ? 'Primavera' : 'Estate';
-    double voto(Capo c) => (c.occ.contains(occ) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (colori.any((k) => haTinta(c.nome, k)) ? .6 : 0) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
+    final t = _gradi, st = _clima;
+    double voto(Capo c) => (c.occ.contains(occ) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + _tinteAmate(c) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
     final fissi = [for (final id in con) ?capo(id)];
     Capo? best(bool Function(Capo) f) {
       final l = [for (final c in attivi) if (c.libero && _adatto(c) && f(c)) c];

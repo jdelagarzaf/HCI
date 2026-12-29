@@ -57,7 +57,7 @@ class Profilo extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Expanded(child: Text('PREFERENZE ATTIVE', style: t(10.5, 700).copyWith(letterSpacing: .7))), Text('Modifica ›', style: t(11.5, 600, C.bordeaux))]),
               const SizedBox(height: 10),
-              Wrap(spacing: 6, runSpacing: 8, children: [for (final x in app.stili) pill(x, true), pill('Armocromia: ${app.stagione}', false), if (app.colori.isNotEmpty) pill(app.colori.join(' · '), false), if (taglie.isNotEmpty) pill('Taglie: ${taglie.join(' · ')}', false)]),
+              Wrap(spacing: 6, runSpacing: 8, children: [for (final x in app.stili) pill(x, true), pill('Armocromia: ${app.stagione.isEmpty ? 'da scoprire' : app.stagione}', false), if (app.colori.isNotEmpty) pill(app.colori.join(' · '), false), if (taglie.isNotEmpty) pill('Taglie: ${taglie.join(' · ')}', false)]),
             ]),
           ),
           const SizedBox(height: 12),
@@ -570,7 +570,7 @@ class _PreferenzeState extends State<Preferenze> {
           sceltaTaglie(_s),
           const SizedBox(height: 10),
           etichetta('ARMOCROMIA'),
-          riga(L.palette, app.stagione, 'La tua stagione', () => go(const Armocromia(), bar: false).then((_) => mounted ? setState(() {}) : null)),
+          riga(L.palette, app.stagione.isEmpty ? 'Da scoprire' : app.stagione, 'La tua stagione', () => go(const Armocromia(), bar: false).then((_) => mounted ? setState(() {}) : null)),
           const SizedBox(height: 6),
           sliderFreddo(_s),
         ],
@@ -597,7 +597,7 @@ class _ArmocromiaState extends State<Armocromia> {
         titolo: 'La mia armocromia',
         bar: false,
         fondo: Column(children: [
-          Btn('Salva stagione', icon: L.check, onTap: () {
+          Btn('Salva stagione', icon: L.check, onTap: s.isEmpty ? null : () {
             app.act(() => app.stagione = s);
             indietro();
             toast('Stagione salvata: $s');

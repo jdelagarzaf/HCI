@@ -142,6 +142,7 @@ class _SetupState extends State<Setup> {
   bool get _ultimo => p == tit.length - 1;
   void _s() => setState(() {});
   void _vai(int d) {
+    if (p == 2 && app.posti.any(occasioni.contains)) app.occ = app.occasioniMie.first; // the home opens on a place they really go to
     app.save();
     if (p + d >= tit.length) return entra();
     if (p + d < 0) return indietro();
@@ -179,7 +180,10 @@ class _SetupState extends State<Setup> {
             const SizedBox(height: 6),
             Btn('Scoprila con una foto', icon: L.camera, tono: Tono.chiaro, onTap: () => go<String>(const ScopriStagione(), bar: false).then((v) => v != null && mounted ? setState(() => app.stagione = v) : null)),
             const SizedBox(height: 10),
-            Btn('Non la so, la scoprirò dopo', tono: Tono.chiaro, onTap: () => _vai(1)),
+            Btn('Non la so, la scoprirò dopo', tono: Tono.chiaro, onTap: () {
+              app.stagione = '';
+              _vai(1);
+            }),
           ]),
         6 => sceltaTaglie(_s),
         7 => ListenableBuilder(listenable: app, builder: (_, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

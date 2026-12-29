@@ -287,6 +287,15 @@ Capo bozza(Map m, Map? ia) {
   );
 }
 
+/// Null = no garment in the photo, true = ask to check it. The device only knows garments, so to it even a hand looks like one:
+/// Relook AI has the last word, and when it was asked but did not answer nothing is certain. `certo`: a catalogue garment framed in the 3D room.
+bool? daControllare(Map m, Map? ia, String? motivo, bool chiesto) {
+  if (m['certo'] == true) return false;
+  final tipo = '${ia?['tipo']}'.toLowerCase(), si = tipi.containsKey(tipo);
+  if (!si && (motivo != null || tipo == 'nessuno')) return null;
+  return m['bg'] != true || (ia == null ? chiesto || m['dubbio'] == true : !si);
+}
+
 Future<void> salvaFoto(Capo c, String img) async {
   foto[c.id] = dataUrl(img);
   await js('put', [c.id, img]).catchError((_) => '');
@@ -322,10 +331,8 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
         for (final m in j['capi'] as List)
           () async {
             final ia = await Ia.riconosci(widget.multi ? m['img'] : widget.img).timeout(const Duration(seconds: 15), onTimeout: () => null);
-            final si = tipi.containsKey('${ia?['tipo']}'.toLowerCase());
-            final nessuno = '${ia?['tipo']}'.toLowerCase() == 'nessuno' && m['dubbio'] == true;
-            if (!si && (motivo != null || nessuno)) return null; // nobody is sure there is a garment: say so
-            return (c: bozza(m, ia), img: m['img'] as String, b: dataUrl(m['img']), dubbio: m['bg'] != true || (ia == null ? m['dubbio'] == true : !si));
+            final d = daControllare(m, ia, motivo, Ia.foto && Ia.attiva);
+            return d == null ? null : (c: bozza(m, ia), img: m['img'] as String, b: dataUrl(m['img']), dubbio: d);
           }(),
       ])).nonNulls.toList();
       await attesa;

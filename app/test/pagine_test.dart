@@ -159,9 +159,14 @@ void main() {
     await tocca('Guardaroba demo');
     expect(app.capi.length, 111);
     await tocca('Parto da zero');
-    for (var i = 0; i < 7; i++) {
+    await tocca('Continua');
+    for (final x in ['Università', 'Ufficio', 'Serata']) {
+      await tocca(x);
+    }
+    for (var i = 0; i < 6; i++) {
       await tocca('Continua');
     }
+    expect([app.posti, app.occ], [['Sport'], 'Sport']); // the home opens there
     expect(find.text('Lo faccio dopo'), findsOneWidget);
     expect(app.capi, isEmpty);
     await w.pumpWidget(const SizedBox());

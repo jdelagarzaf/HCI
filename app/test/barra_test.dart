@@ -138,6 +138,8 @@ void main() {
     await w.pump(const Duration(seconds: 2));
     expect(w.takeException(), isNull);
     expect(find.text('Nessuno'), findsWidgets);
+    final voci = [for (final x in w.widgetList<Tap>(find.descendant(of: find.byType(PageView).first, matching: find.byType(Tap)))) x.label];
+    expect([voci.first, voci.where((v) => v == 'Nessuno').length], ['Nessuno', 1]);
     await w.pumpWidget(const SizedBox());
     await w.pump(const Duration(seconds: 5));
   });

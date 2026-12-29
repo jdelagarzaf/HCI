@@ -15,7 +15,7 @@ class Shopping extends StatelessWidget {
         Widget fila(double h, List<Widget> l) => SizedBox(height: h, child: ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: l.length, separatorBuilder: (_, _) => const SizedBox(width: 12), itemBuilder: (_, i) => In(i: i, child: SizedBox(width: 112, child: l[i]))));
         Widget sez(String a, String b) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 9), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a, style: t(16, 700)), const SizedBox(height: 2), Text(b, style: t(11.5, 400, C.testo))]));
         Widget carta(Widget img, String nome, VoidCallback f) => Carta(pad: const EdgeInsets.fromLTRB(8, 9, 8, 8), r: 26, onTap: f, child: Column(children: [Expanded(child: img), const SizedBox(height: 5), SizedBox(height: 30, child: Text(nome, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: t(11.5, 500).copyWith(height: 1.25)))]));
-        return Pagina(indietro_: false, children: [
+        return Pagina(titolo: 'Shopping', indietro_: false, children: [
           const SizedBox(height: 14),
           Tap(
             scala: .98,

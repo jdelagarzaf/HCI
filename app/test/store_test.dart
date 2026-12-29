@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:relook/aggiungi.dart' show bozza, conColore;
+import 'package:relook/aggiungi.dart' show bozza, conColore, daControllare;
 import 'package:relook/data.dart';
 import 'package:relook/ia.dart';
 import 'package:relook/js.dart';
@@ -177,6 +177,31 @@ void main() {
     expect([app.casa, app.case_.length], ['', 0]);
   });
 
+  test('the answers given at sign up decide the first look', () {
+    for (final s in dresscode) {
+      app.stili = [s];
+      for (final o in ['Università', 'Ufficio', 'Serata', 'Sport']) {
+        app.occ = o;
+        expect(app.proposte().every((x) => x.dress == s), true, reason: '$o $s');
+      }
+    }
+    int amati(List<String> c) {
+      app.colori = c;
+      return app.proposte().take(3).expand(app.pezzi).where((x) => haTinta(x.nome, 'Bordeaux')).length;
+    }
+    app.stili = [...dresscode];
+    app.stagione = '';
+    app.occ = 'Ufficio';
+    expect(amati(['Bordeaux']), greaterThan(amati(['Nero'])));
+    app.colori = [];
+    final primi = {for (final s in ['Autunno', 'Estate', 'Inverno']) (app..stagione = s).proposte().map((o) => o.id).join()};
+    expect(primi.length, greaterThan(1));
+    app.posti = ['Aperitivo', 'Sport'];
+    expect(app.occasioniMie.take(3), ['Sport', 'Aperitivo', 'Università']);
+    expect(app.occasioniMie.toSet(), occasioni.toSet());
+    app.reset();
+  });
+
   test('proposals follow the sex chosen at sign up', () {
     app.sesso = 'Uomo';
     for (final o in occasioni) {
@@ -308,6 +333,15 @@ void main() {
     final i = Store.capiEsempio().indexWhere((c) => c.cat == 1), e = Store.capiEsempio()[i], b = bozza({...m, 'n': i}, {'tipo': 'nessuno', 'nome': 'nessuno'});
     expect(b.nome, isNot('nessuno'));
     expect([b.pk, b.stag, b.occ, b.dress], ['pants', e.stag, e.occ, e.dress]);
+  });
+  test('a hand is not a garment, however sure the device is', () {
+    const m = {'bg': true, 'dubbio': false}, mano = {'tipo': 'nessuno'}, capo = {'tipo': 'Maglione'};
+    expect(daControllare(m, mano, null, true), null);
+    expect(daControllare(m, capo, null, true), false);
+    expect(daControllare(m, null, null, true), true); // asked, no answer
+    expect(daControllare(m, null, null, false), false); // Relook AI switched off: the device decides
+    expect(daControllare(m, null, 'buio', true), null);
+    expect(daControllare({...m, 'certo': true}, mano, null, true), false);
   });
   test('recognised garments get a name that agrees with the colour', () {
     expect(conColore('Camicia', 'azzurro'), 'Camicia azzurra');
