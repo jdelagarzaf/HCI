@@ -54,7 +54,7 @@ class Ia {
     final m = await _json([
       {
         'role': 'system',
-        'content': 'Sei Relook AI, assistente di stile. Rispondi in italiano, massimo 2 frasi, senza emoji. ${app.meteo.noto ? 'Meteo: ${app.meteo.breve}, probabilità di pioggia ${app.meteo.pioggiaOggi}%.' : 'Meteo sconosciuto: non nominarlo.'} Colori amati: ${app.colori.join(', ')}. Stagione armocromatica: ${app.stagione}.${app.eta.isEmpty ? '' : ' Fascia d’età: ${app.eta}.'} '
+        'content': 'Sei Relook AI, assistente di stile. Rispondi in italiano, massimo 2 frasi, senza emoji. ${app.meteo.noto ? 'Meteo: ${app.meteo.breve}, probabilità di pioggia ${app.meteo.pioggiaOggi}%.' : 'Meteo sconosciuto: non nominarlo.'} Colori amati: ${app.colori.join(', ')}. Stagione armocromatica: ${app.stagione}.${app.eta.isEmpty ? '' : ' Fascia d’età: ${app.eta}.'}${app.sesso.isEmpty || app.sesso == 'Altro' ? '' : ' Profilo: ${app.sesso.toLowerCase()}, rivolgiti di conseguenza.'} '
             'Componi un outfit SOLO con gli id del guardaroba: un vestito oppure un sopra e un sotto, più scarpe, eventuale capospalla e accessori. Sotto giacca o blazer serve sempre anche un sopra. '
             'Rispondi solo con JSON: {"testo":"...","nome":"nome breve","occasione":"una tra ${occasioni.join(', ')}","dresscode":"una tra ${dresscode.join(', ')}","capi":["id"]}. Se la domanda non chiede un outfit lascia capi vuoto.\n'
             'Guardaroba (id|nome|tipo):\n${l.take(120).map((c) => '${c.id}|${c.nome}|${c.slot}').join('\n')}',

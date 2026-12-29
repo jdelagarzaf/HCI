@@ -28,7 +28,7 @@ class Profilo extends StatelessWidget {
           Text(app.nome.isEmpty ? 'Ospite' : app.nome, textAlign: TextAlign.center, style: t(20, 700)),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: Statistica('${app.capi.length}', 'capi', onTap: () => vaiTab(1))),
+            Expanded(child: Statistica('${app.posseduti.length}', 'capi', onTap: () => vaiTab(1))),
             const SizedBox(width: 8),
             Expanded(child: Statistica('${app.indossati.length}', 'outfit indossati ›', onTap: () => go(const OutfitIndossati(), bar: false))),
             const SizedBox(width: 8),
@@ -340,6 +340,7 @@ Widget sliderFreddo(VoidCallback su) => Container(
     );
 
 const fotoStile = {'Casual': 'oggi', 'Elegante': 'lezione', 'Formale': 'blazer', 'Sportivo': 'spo_sport'};
+const _stileUomo = {'Casual': 'oggi', 'Elegante': 'uomo_lezione', 'Formale': 'uomo_colloquio', 'Sportivo': 'uomo_sport'};
 Widget scegliStili(List<String> sel, VoidCallback su) => LayoutBuilder(
       builder: (_, k) => Wrap(spacing: 10, runSpacing: 10, children: [
         for (final e in fotoStile.entries)
@@ -354,7 +355,7 @@ Widget scegliStili(List<String> sel, VoidCallback su) => LayoutBuilder(
                 sel.contains(e.key) ? sel.remove(e.key) : sel.add(e.key);
                 su();
               },
-              child: Column(children: [Expanded(child: Image.asset('assets/outfit/${e.value}.webp', fit: BoxFit.contain, filterQuality: FilterQuality.medium)), const SizedBox(height: 10), Text(e.key, style: t(14, 600))]),
+              child: Column(children: [Expanded(child: app.uomo ? OutfitView(Store.lookEsempio(_stileUomo[e.key]!), capi: Store.capiDi(_stileUomo[e.key]!)) : Image.asset('assets/outfit/${e.value}.webp', fit: BoxFit.contain, filterQuality: FilterQuality.medium)), const SizedBox(height: 10), Text(e.key, style: t(14, 600))]),
             ),
           ),
       ]),
@@ -392,7 +393,7 @@ Widget sceltaSesso(VoidCallback su) => Row(children: [
       for (final (i, v) in const ['Donna', 'Uomo', 'Altro'].indexed) ...[
         if (i > 0) const SizedBox(width: 10),
         Expanded(child: Scelta(v, h: 44, on: app.sesso == v, onTap: () {
-          app.sesso = app.sesso == v ? '' : v;
+          app.cambiaSesso(app.sesso == v ? '' : v);
           su();
         })),
       ],

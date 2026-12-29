@@ -46,7 +46,7 @@ class _OggiState extends State<Oggi> {
             _conf = conf;
             i = n;
             if (l.isEmpty) {
-              return Center(child: Padding(padding: const EdgeInsets.all(40), child: Column(mainAxisSize: MainAxisSize.min, children: [Text('${app.capi.isEmpty ? 'Il tuo guardaroba è vuoto. ' : ''}Per proporti un outfit servono almeno un sopra e un sotto puliti, oppure un vestito.', textAlign: TextAlign.center, style: t(15, 500, C.testo)), const SizedBox(height: 16), Btn('Aggiungi un capo', icon: L.camera, onTap: () => go(const Aggiungi(), bar: false))])));
+              return Center(child: Padding(padding: const EdgeInsets.all(40), child: Column(mainAxisSize: MainAxisSize.min, children: [Text('${app.posseduti.isEmpty ? 'Il tuo guardaroba è vuoto. ' : ''}Per proporti un outfit servono almeno un sopra e un sotto puliti${app.uomo ? '' : ', oppure un vestito'}.', textAlign: TextAlign.center, style: t(15, 500, C.testo)), const SizedBox(height: 16), Btn('Aggiungi un capo', icon: L.camera, onTap: () => go(const Aggiungi(), bar: false))])));
             }
             final o = l[i], ok = conf == o.id;
             _id = o.id;
@@ -138,7 +138,7 @@ void preferito(Outfit o) {
 Future<void> condividi(Outfit o) async {
   final testo = 'Oggi vorrei mettere "${o.nome}": ${app.pezzi(o).map((c) => c.nome.toLowerCase()).join(', ')}. Che ne dici?';
   if (!sim) {
-    final r = await js('share', ['Il mio look di oggi', testo, o.img == null ? null : 'assets/assets/outfit/${o.img}.webp']);
+    final r = await js('share', ['Il mio look di oggi', testo, o.immagine == null ? null : 'assets/assets/outfit/${o.immagine}.webp']);
     if (r != 'no') return;
   }
   foglio((c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -175,7 +175,7 @@ class _Saluto extends StatelessWidget {
     final big = t(29, 700).copyWith(height: 1.36);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(app.nome.isEmpty ? '$s,' : '$s ${app.nome.split(' ').first},', maxLines: 1, overflow: TextOverflow.ellipsis, style: t(15.5, 400, C.testo)),
-      Text('Sei pronto\nper andare', style: big),
+      Text('${switch (app.sesso) { 'Donna' => 'Sei pronta', 'Uomo' => 'Sei pronto', _ => 'Tutto pronto' }}\nper andare', style: big),
       Row(children: [
         Text(switch (app.occ) { 'Aperitivo' => 'all’', 'Festa' || 'Cerimonia' => 'a una ', _ => 'in ' }, style: big),
         Flexible(
@@ -470,10 +470,10 @@ class _ModificaManualeState extends State<ModificaManuale> {
       titolo: 'Modifica manuale',
       bar: false,
       fondo: Column(children: [
-        if (!ok) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Serve un vestito, oppure sopra e sotto, più le scarpe.', style: t(12, 500, C.testo))),
+        if (!ok) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(app.uomo ? 'Servono sopra, sotto e scarpe.' : 'Serve un vestito, oppure sopra e sotto, più le scarpe.', style: t(12, 500, C.testo))),
         Btn('Applica modifiche', icon: L.check, onTap: ok ? _applica : null),
       ]),
-      children: [for (final (s, n) in righe) _Riga(n, _voci[s]!, sel[s], prima[s], (c) => _set(s, c))],
+      children: [for (final (s, n) in righe) if (s != 'abito' || !app.uomo || _voci[s]!.nonNulls.isNotEmpty) _Riga(s == 'sotto' ? app.categoria(1) : n, _voci[s]!, sel[s], prima[s], (c) => _set(s, c))],
     );
   }
 

@@ -145,8 +145,9 @@ const wardrobeG = new THREE.Group(); scene.add(wardrobeG);
 const wardTargets = [], ALT = { coat: 1.0, dress: 1.02, pants: 0.95, skirt: 0.56, shoes: 0.2, bag: 0.3 };
 const WARD = {
   girl: ['abito_bordeaux:dress:491824:Abito midi bordeaux', 'camicia_azzurra:shirt:b2c3e2:Camicia azzurra', 'cappotto_navy:coat:22242c:Cappotto navy', 'gonna_plisse:skirt:191919:Gonna a pieghe nera', 'maglione_panna:top:e5dbca:Maglione panna'],
-  boy: ['camicia_bianca:shirt:d8d1ce:Camicia bianca', 'giacca_denim:jacket:8699aa:Giacca denim', 'jeans_scuri:pants:2a394f:Jeans scuri', 'felpa_grigia:hoodie:6d6d6f:Felpa grigia', 'cappotto_navy:coat:22242c:Cappotto navy'],
+  boy: ['camicia_oxford:shirt:9aabc5:Camicia oxford', 'giacca_denim:jacket:8699aa:Giacca denim', 'jeans_scuri:pants:2a394f:Jeans scuri', 'felpa_grigia:hoodie:6d6d6f:Felpa grigia', 'cappotto_navy:coat:22242c:Cappotto navy'],
 };
+const NEGOZIO = { girl: new THREE.Group(), boy: new THREE.Group() }; // the store hangs both lines and shows the one of the profile
 const foto = new THREE.TextureLoader();
 function capo(spec, parent, list, x, y, z, ry = 0, extra = {}) { // hung from y; shoes and bags stand on y
   const [slug, type, hex, name] = spec.split(':'), su = type === 'shoes' || type === 'bag', h = ALT[type] || 0.66, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); let pieno = null;
@@ -155,14 +156,14 @@ function capo(spec, parent, list, x, y, z, ry = 0, extra = {}) { // hung from y;
     const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(t.image, 0, 0, 64, 64); pieno = q.getImageData(0, 0, 64, 64).data.filter((_, i) => i % 4 === 3); });
   m.userData = { act: 'wear', type, slug, hex: parseInt(hex, 16), name, ...extra }; list.push(m); g.add(m);
   m.raycast = function (r, out) { // the photo's empty corners overlap the neighbours: only the visible cloth can be aimed at
-    if (!pieno) return; const hits = []; THREE.Mesh.prototype.raycast.call(this, r, hits);
+    if (!pieno || !parent.visible) return; const hits = []; THREE.Mesh.prototype.raycast.call(this, r, hits);
     for (const h of hits) if (pieno[(63 - Math.min(63, h.uv.y * 64 | 0)) * 64 + Math.min(63, h.uv.x * 64 | 0)] > 40) out.push(h);
   };
   if (!su) { box(0.3, 0.012, 0.02, mat(0xb08a5c, 0.5), 0, -0.055, -0.012, g); box(0.005, 0.06, 0.005, mat(0xb9bcc0, 0.25, 1), 0, -0.025, -0.012, g); }
   return g;
 }
 function buildWardrobe(key) {
-  wardrobeG.clear(); wardTargets.length = wardFissi;
+  wardrobeG.clear(); wardTargets.length = wardFissi; for (const k in NEGOZIO) NEGOZIO[k].visible = k === key;
   WARD[key].forEach((c, i) => capo(c, wardrobeG, wardTargets, -1.13 + i * 0.335, 2.09, -3.17 + (i % 2) * 0.05));
   (key === 'girl' ? ['decollete:shoes:111111:Décolleté', 'borsa_gialla:bag:e6b519:Borsa gialla'] : ['sneakers_bianche:shoes:d8d1c7:Sneakers bianche', 'mocassini_neri:shoes:2d2b2a:Mocassini neri']).forEach((c, i) => capo(c, wardrobeG, wardTargets, -0.2 + i * 0.36, 0.915, -3.05));
 }
@@ -728,21 +729,24 @@ const STZ = 60, stG = new THREE.Group(); stG.position.z = STZ; scene.add(stG);
   box(8.0, 0.012, 0.02, led, 0, 2.42, -2.5, g, { cast: false }); box(8.0, 0.012, 0.02, led, 0, 0.18, -2.6, g, { cast: false });
   add(new THREE.CylinderGeometry(0.014, 0.014, 7.6, 12), steel, 0, 2.05, -2.35, g).rotation.z = Math.PI / 2;
   // products of the app's Shopping page carry a price tag and open their card on the phone
-  const vendi = (spec, x, y, z, ry, id, prezzo) => { const c = capo(spec, g, extraTargets, x, y, z, ry, { act: 'capo', id }); if (!id) return;
+  g.add(NEGOZIO.girl, NEGOZIO.boy);
+  const vendi = (chi, spec, x, y, z, ry, id, prezzo) => { const c = capo(spec, NEGOZIO[chi], extraTargets, x, y, z, ry, { act: 'capo', id }); if (!id) return;
     const su = /:(shoes|bag):/.test(spec), t = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.075), new THREE.MeshBasicMaterial({ map: canvasTex(320, 120, (k, w, h) => { k.fillStyle = '#fffcf7'; k.fillRect(0, 0, w, h); k.fillStyle = '#450d1d'; k.textAlign = 'center'; k.font = '600 36px "DM Sans", sans-serif'; k.fillText(spec.split(':')[3], w / 2, 48); k.fillStyle = '#6b1937'; k.font = '700 40px "DM Sans", sans-serif'; k.fillText(prezzo, w / 2, 98); }, null) }));
     t.position.set(0, su ? -0.05 : 0.1, su ? 0.06 : 0.03); c.add(t); };
-  [['trench:coat:c9ae8c:Trench cammello', 'p_trench', '71,98 €'], ['maglione_bordeaux:top:4b1b24:Maglione bordeaux'], ['polo_verde:shirt:117444:Polo verde', 'p_polo', '89,90 €'], ['cappotto_bordeaux:coat:4f1c27:Cappotto bordeaux'], ['gonna_denim:skirt:6f849a:Gonna denim', 'p_gonna', '72,50 €'], ['giacca_pelle:jacket:4d372c:Giacca pelle'], ['gonna_bianca:skirt:ede9e4:Gonna bianca', 'p_plisse', '55,97 €'], ['felpa_gialla:hoodie:f6d154:Felpa gialla'], ['abito_rosso:dress:981b22:Abito rosso']].forEach(([c, id, p], i) => vendi(c, -3.4 + i * 0.85, 2.04, -2.3, 0, id, p));
+  [['trench:coat:c9ae8c:Trench cammello', 'p_trench', '71,98 €'], ['maglione_bordeaux:top:4b1b24:Maglione bordeaux'], ['camicia_azzurra:shirt:b2c3e2:Camicia azzurra', 'p_camicia', '99,90 €'], ['cappotto_bordeaux:coat:4f1c27:Cappotto bordeaux'], ['gonna_denim:skirt:6f849a:Gonna denim', 'p_gonna', '72,50 €'], ['giacca_pelle:jacket:4d372c:Giacca pelle'], ['gonna_bianca:skirt:ede9e4:Gonna bianca', 'p_plisse', '55,97 €'], ['felpa_gialla:hoodie:f6d154:Felpa gialla'], ['abito_rosso:dress:981b22:Abito rosso']].forEach(([c, id, p], i) => vendi('girl', c, -3.4 + i * 0.85, 2.04, -2.3, 0, id, p));
+  [['cappotto_navy:coat:22242c:Cappotto blu', 'm_giacca', '275 €'], ['maglione_bordeaux:top:4b1b24:Maglione bordeaux'], ['polo_verde:shirt:117444:Polo verde', 'p_polo', '89,90 €'], ['cappotto_marrone:coat:382d27:Cappotto marrone'], ['cargo_beige:pants:dcc7a9:Cargo tortora', 'm_cargo', '129,90 €'], ['giacca_pelle:jacket:4d372c:Giacca pelle'], ['felpa_zip_grigia:hoodie:b0b0b2:Felpa grigia', 'm_felpa', '95 €'], ['felpa_gialla:hoodie:f6d154:Felpa gialla'], ['varsity:jacket:1b1d22:Giacca varsity']].forEach(([c, id, p], i) => vendi('boy', c, -3.4 + i * 0.85, 2.04, -2.3, 0, id, p));
   for (let i = 0; i < 6; i++) rbox(0.5, 0.1, 0.35, 0.04, fabric([0x2a2a2c, 0x8a8277, 0xd9d3c6][i % 3]), -3.3 + i * 0.28 * 0 + (i % 3) * 0.6, 2.52 + Math.floor(i / 3) * 0.1, -2.7, g);
   // left display rack
   add(new THREE.CylinderGeometry(0.014, 0.014, 4.4, 12), steel, -3.9, 1.9, 0.6, g).rotation.x = Math.PI / 2;
-  ['jeans_blu:pants:596574:Jeans blu', 'blazer_antracite:jacket:282725:Blazer antracite', 'camicia_bianca:shirt:d8d1ce:Camicia bianca', 'cappotto_marrone:coat:382d27:Cappotto marrone', 'giacca_denim:jacket:8699aa:Giacca denim', 'pantaloni_grigi:pants:3c3c3c:Pantaloni grigi'].forEach((c, i) => vendi(c, -3.85, 1.9, -1.4 + i * 0.7, Math.PI / 2));
+  ['jeans_blu:pants:596574:Jeans blu', 'blazer_antracite:jacket:282725:Blazer antracite', 'camicia_bianca:shirt:d8d1ce:Camicia bianca', 'cappotto_marrone:coat:382d27:Cappotto marrone', 'giacca_denim:jacket:8699aa:Giacca denim', 'pantaloni_grigi:pants:3c3c3c:Pantaloni grigi'].forEach((c, i) => { for (const k in NEGOZIO) vendi(k, k === 'boy' ? c.replace('camicia_bianca:shirt:d8d1ce:Camicia bianca', 'camicia_oxford:shirt:9aabc5:Camicia oxford') : c, -3.85, 1.9, -1.4 + i * 0.7, Math.PI / 2); });
   // central island + folded knit
   const topM = mat(0xc6c9cc, 0.25, 1); rbox(2.4, 0.06, 1.0, 0.01, topM, 0, 0.9, 0.9, g); box(2.3, 0.84, 0.9, mat(0x55504a, 0.5, 0.6), 0, 0.45, 0.9, g);
   for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) rbox(0.5, 0.07, 0.38, 0.03, fabric(k % 2 ? 0x161618 : 0x2a2a2d), -0.7 + i * 0.7 - 0.0, 0.97 + k * 0.07, 0.9, g);
   [[0.8, 0x15110e], [0.95, 0x6e5f52]].forEach(([x, c], i) => { rbox(0.06, 0.12, 0.05, 0.01, mat(c, 0.2, 0.6), 0.65 + x * 0.3 + i * 0.1, 1.0, 0.7, g); });
   lamp(g, 1.0, 1.05, 1.0, 0xffd49a, 0.1);
   add(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 20), mat(0xb08850, 0.3, 1), 1.0, 0.96, 1.0, g);
-  [['sneakers_rosa:shoes:e6d3d0:Sneakers rosa', 'p_sneakers', '75 €'], ['anfibi:shoes:131312:Anfibi'], ['decollete:shoes:111111:Décolleté'], ['borsa_gialla:bag:e6b519:Borsa gialla', 'p_borsa', '245 €']].forEach(([c, id, p], i) => vendi(c, -0.9 + i * 0.6, 0.935, 1.36, 0, id, p));
+  [['sneakers_rosa:shoes:e6d3d0:Sneakers rosa', 'p_sneakers', '75 €'], ['anfibi:shoes:131312:Anfibi'], ['decollete:shoes:111111:Décolleté'], ['borsa_gialla:bag:e6b519:Borsa gialla', 'p_borsa', '245 €']].forEach(([c, id, p], i) => vendi('girl', c, -0.9 + i * 0.6, 0.935, 1.36, 0, id, p));
+  [['sneakers_blu:shoes:d8d4cf:Sneakers blu', 'm_sneakers', '75 €'], ['chelsea:shoes:302e2b:Chelsea'], ['mocassini_neri:shoes:2d2b2a:Mocassini neri'], ['sneakers_running:shoes:d1d0ce:Sneakers running']].forEach(([c, id, p], i) => vendi('boy', c, -0.9 + i * 0.6, 0.935, 1.36, 0, id, p));
   // trees
   for (const x of [-3.4, 3.4]) { add(new THREE.CylinderGeometry(0.03, 0.04, 2.6, 8), mat(0x4a3b2e, 1), x, 1.4, 3.6, g); add(new THREE.CylinderGeometry(0.28, 0.22, 0.4, 20), steel, x, 0.2, 3.6, g);
     for (let i = 0; i < 40; i++) { const r = 0.9 * Math.cbrt(Math.random()), a = Math.random() * 6.28; add(new THREE.IcosahedronGeometry(0.17 + Math.random() * 0.1, 1), leafM[i % 3], x + Math.cos(a) * r, 2.5 + (Math.random() - 0.3) * 0.9, 3.6 + Math.sin(a) * r, g); } }

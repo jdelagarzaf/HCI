@@ -64,12 +64,14 @@ void main() {
     await w.tap(find.text('Cambio di stagione'));
     await attendi();
     expect(find.byType(CambioStagione), findsOneWidget);
-    final via = {for (final c in app.capi) if (c.stag.isNotEmpty && !c.stag.contains(app.stagioneOra())) c.id};
+    final fermi = {for (final c in app.fermi) c.id}, via = {for (final c in app.capi) if (!fermi.contains(c.id) && c.stag.isNotEmpty && !c.stag.contains(app.stagioneOra())) c.id};
     expect(via, isNotEmpty);
     await w.tapAt(w.getCenter(find.text('Conferma')));
     await attendi();
     expect(find.byType(CambioStagione), findsNothing);
-    expect({for (final c in app.capi) if (c.deposito) c.id}, via);
+    expect({for (final c in app.capi) if (c.deposito) c.id}, via); // the undecided ones stay in the wardrobe
+    expect(fermi, isNotEmpty);
+    expect({for (final c in app.fermi) c.id}, fermi);
     await w.pumpWidget(const SizedBox());
     await w.pump(const Duration(seconds: 5));
   });

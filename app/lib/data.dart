@@ -10,6 +10,15 @@ const stagioni = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
 const occasioni = ['Università', 'Ufficio', 'Serata', 'Sport', 'Aperitivo', 'Festa', 'Viaggio', 'Cerimonia'];
 const fasceEta = ['Meno di 18', '18-24', '25-34', '35-44', '45-54', '55 o più'];
 const dresscode = ['Casual', 'Elegante', 'Formale', 'Sportivo'];
+/// Women's garments of the demo wardrobe: a man's profile never sees them. Garments added by the user are never filtered.
+const _soloDonna = {
+  'trench_corto', 'blazer_bordeaux', 'cappotto_bordeaux', 'pelliccia', 'pantaloni_panna', 'pantaloni_rosa', 'gonna_nera', 'gonna_plisse', 'gonna_bordeaux', 'gonna_bianca', 'gonna_denim', 'gonna_leo', 'gonna_rossa',
+  'tshirt_lilla', 'top_giallo', 'top_rosa', 'blusa_azzurra', 'blusa_panna', 'camicia_bianca', 'dolcevita_lilla', 'zip_lime', 'cardigan_rosa', 'cardigan_verde', 'cardigan_antracite',
+  'sneakers_rosa', 'stivaletti_cuoio', 'stivali_neri', 'anfibi', 'sandali', 'decollete', 'texani', 'basco_verde', 'bucket_rosa', 'borsa_gialla', 'borsa_fucsia', 'borsa_azzurra', 'borsa_verde', 'borsa_rossa', 'borsa_arancio', 'borsa_lilla',
+  'abito_rosso', 'abito_fiori', 'abito_azzurro', 'abito_verde', 'abito_fucsia', 'abito_nero', 'abito_panna', 'abito_portafoglio', 'abito_bordeaux', 'abito_eden',
+};
+/// Preset photos without women's garments or bags in them: for a man the other looks are drawn from their pieces.
+const _fotoUomo = {'oggi', 'bordeaux', 'felpa'};
 const _occK = 'UOSPAFVC', _drK = 'cefs', _stK = 'PEAI';
 const giorno = 86400000;
 
@@ -22,6 +31,7 @@ class Capo {
       : stag = stag ?? [], occ = occ ?? [], dress = dress ?? [], tag = tag ?? [];
   factory Capo.from(Map m) => Capo(id: m['id'], nome: m['n'], cat: m['c'], pk: m['pk'], hex: m['hx'], casa: m['ca'], taglia: m['t'], brand: m['b'] ?? '', volte: m['v'], usi: m['u'], ultimo: m['l'], stag: [...m['s']], occ: [...m['o']], dress: [...m['d']], tag: [...m['tg']], salvato: m['sv'], lavare: m['lv'], deposito: m['dp'], foto: m['f']);
   Map toJson() => {'id': id, 'n': nome, 'c': cat, 'pk': pk, 'hx': hex, 'ca': casa, 't': taglia, 'b': brand, 'v': volte, 'u': usi, 'l': ultimo, 's': stag, 'o': occ, 'd': dress, 'tg': tag, 'sv': salvato, 'lv': lavare, 'dp': deposito, 'f': foto};
+  bool get desiderato => tag.contains('Desiderio'); // wished, not owned
   int get fermoGiorni => ultimo == 0 ? 0 : (DateTime.now().millisecondsSinceEpoch - ultimo) ~/ giorno;
   String get slot => switch (cat) { 0 => 'fuori', 1 => 'sotto', 4 => 'scarpe', 6 => 'abito', 5 => pk == 'hat' ? 'testa' : 'borsa', _ => 'sopra' };
   String get ultimoTxt {
@@ -53,6 +63,7 @@ class Outfit {
   Outfit({required this.id, required this.nome, required this.occ, this.dress = 'Casual', this.img, required this.capi, List<String>? tag, this.mio = false, this.pref = false}) : tag = tag ?? [];
   factory Outfit.from(Map m) => Outfit(id: m['id'], nome: m['n'], occ: m['o'], dress: m['d'], img: _fotoDiverse.contains(m['i']) ? null : m['i'], capi: [...m['c']], tag: [...m['tg']], mio: m['m'], pref: m['p']);
   Map toJson() => {'id': id, 'n': nome, 'o': occ, 'd': dress, 'i': img, 'c': capi, 'tg': tag, 'm': mio, 'p': pref};
+  String? get immagine => app.uomo && !_fotoUomo.contains(img) ? null : img;
   Outfit copy({String? id}) => Outfit.from(jsonDecode(jsonEncode(toJson())))..id = id ?? this.id;
 }
 
@@ -81,21 +92,21 @@ class Prodotto {
 const negozio = [
   Prodotto('p_trench', 'Trench cammello', 'Laagam', 71.98, 'trench', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/2-PRAGUE-CAMEL-TRENCH_jpg.jpg?width=500', url: 'https://laagam.com/products/prague-camel-trench'),
   Prodotto('p_borsa', 'Borsa gialla', 'Alohas', 245, 'borsa_gialla', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/vera-studs-patent-pale-yellow-leather-bag-6.jpg?width=500', url: 'https://alohas.com/products/vera-studs-patent-pale-yellow-leather-bag'),
-  Prodotto('p_polo', 'Polo verde', 'Ecoalf', 89.9, 'polo_verde', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAPOPATRI0845W25-424_10325.jpg?width=500', url: 'https://ecoalf.com/products/patrick-polo-man-asteroid-aw25'),
+  Prodotto('p_camicia', 'Camicia azzurra', 'Ecoalf', 99.9, 'camicia_azzurra', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCWGASRCRESP0175W26-147_1.jpg?width=500', url: 'https://ecoalf.com/products/crespo-camisa-mujer-celeste-azul-aw26'),
   Prodotto('p_sneakers', 'Sneakers rosa', 'Superga', 75, 'sneakers_rosa', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS000010___AX5_46ae50ef-3434-49c5-bfc3-c61c3f303e85.jpg?width=500', url: 'https://www.superga.com/products/le-superga-unisex-2750-cotu-classic-pink-lilac-favorio-s000010-ax5'),
   Prodotto('p_gonna', 'Gonna denim', 'Alohas', 72.5, 'gonna_denim', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/Carmina-Light-Blue-Denim-Skirt-1.jpg?width=500', url: 'https://alohas.com/products/carmina-light-blue-denim-skirt'),
   Prodotto('p_plisse', 'Gonna lunga bianca', 'Laagam', 55.97, 'gonna_bianca', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/LILA-WHITE-MIDI-SKIRT-4M.jpg?width=500', url: 'https://laagam.com/products/lila-white-midi-skirt'),
 ];
 const negozioLook = [
-  Prodotto('l_trench', 'Trench e denim', 'Laagam · Colorful Standard · Alohas', 354.98, '', img: 'lezione', pezzi: ['trench_corto', 'maglione_panna', 'denim_indaco', 'stivaletti_cuoio'], articoli: [
+  Prodotto('l_trench', 'Trench e denim', 'Laagam · Colorful Standard · Alohas', 369.98, '', img: 'lezione', pezzi: ['trench_corto', 'maglione_panna', 'denim_indaco', 'stivaletti_cuoio'], articoli: [
     Prodotto('l_trench_0', 'Trench cammello', 'Laagam', 71.98, '', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/2-PRAGUE-CAMEL-TRENCH_jpg.jpg?width=500', url: 'https://laagam.com/products/prague-camel-trench'),
-    Prodotto('l_trench_1', 'Maglione merino', 'Colorful Standard', 105, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS5083_Male_ClassicMerinoWoolCrew-IvoryWhite_2_22f80f87-3a05-4eba-8085-df5ed024d828.jpg?width=500', url: 'https://colorfulstandard.com/products/merino-wool-crew-crewneck-ivory-white-male'),
+    Prodotto('l_trench_1', 'Maglione avorio', 'Colorful Standard', 120, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS5088_Female_OversizedMerinoWoolCrew-IvoryWhite_2_8ff804c9-7c43-497c-8fe7-e40edc00d323.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/oversized-merino-wool-crew-ivory-white-female'),
     Prodotto('l_trench_2', 'Jeans indaco', 'Alohas', 62.5, '', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/E-COM-5-7_0849fbda-20ef-48a3-8028-dd7ca55298e0.jpg?width=500', url: 'https://alohas.com/products/magda-indigo-denim-trousers'),
     Prodotto('l_trench_3', 'Mocassini marroni', 'Alohas', 115.5, '', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/aven-patent-brown-leather-loafers-6.jpg?width=500', url: 'https://alohas.com/products/aven-patent-brown-leather-loafers'),
   ]),
-  Prodotto('l_oliva', 'Giacca verde e crema', 'Laagam · Colorful Standard · Alohas', 460.15, '', img: 'weekend', pezzi: ['piumino_verde', 'maglione_panna', 'pantaloni_neri', 'mocassini_neri'], articoli: [
+  Prodotto('l_oliva', 'Giacca verde e crema', 'Laagam · Colorful Standard · Alohas', 445.15, '', img: 'weekend', pezzi: ['piumino_verde', 'maglione_panna', 'pantaloni_neri', 'mocassini_neri'], articoli: [
     Prodotto('l_oliva_0', 'Giacca verde', 'Laagam', 149.95, '', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/IMG_8530_2.png?width=500', url: 'https://laagam.com/products/lorette-khaki-serge-jacket'),
-    Prodotto('l_oliva_1', 'T-shirt bianca', 'Colorful Standard', 50, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS1021_Heavy-Organic-Boxy-Tee_OpticalWhite_1.jpg?width=500', url: 'https://colorfulstandard.com/products/heavy-organic-boxy-tee-optical-white-male'),
+    Prodotto('l_oliva_1', 'T-shirt bianca', 'Colorful Standard', 35, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS2056_Female_OversizedOrganicT-Shirt-OpticalWhite_2_8fd1bf33-9a94-4849-b164-6f590b10e950.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/women-oversized-organic-t-shirt-women-oversized-t-shirt-optical-white-female'),
     Prodotto('l_oliva_2', 'Pantaloni crema', 'Laagam', 119.95, '', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/FW26_Laagam_ecomm_00017.jpg?width=500', url: 'https://laagam.com/products/noosa-ecru-pants'),
     Prodotto('l_oliva_3', 'Mocassini neri', 'Alohas', 140.25, '', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/aven-nappa-black-leather-loafers-2.jpg?width=500', url: 'https://alohas.com/products/aven-nappa-black-leather-loafers'),
   ]),
@@ -104,9 +115,9 @@ const negozioLook = [
     Prodotto('l_cardigan_1', 'Gonna midi bianca', 'Laagam', 55.97, '', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/LILA-WHITE-MIDI-SKIRT-4M.jpg?width=500', url: 'https://laagam.com/products/lila-white-midi-skirt'),
     Prodotto('l_cardigan_2', 'Mocassini marroni', 'Alohas', 115.5, '', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/aven-patent-brown-leather-loafers-6.jpg?width=500', url: 'https://alohas.com/products/aven-patent-brown-leather-loafers'),
   ]),
-  Prodotto('l_denim', 'Denim e pantaloni écru', 'Laagam · Colorful Standard · Thinking Mu · Superga', 384.85, '', img: 'denim', pezzi: ['giacca_denim', 'tshirt_bianca', 'pantaloni_bianchi', 'mocassini_marroni'], articoli: [
+  Prodotto('l_denim', 'Denim e pantaloni écru', 'Laagam · Colorful Standard · Thinking Mu · Superga', 369.85, '', img: 'denim', pezzi: ['giacca_denim', 'tshirt_bianca', 'pantaloni_bianchi', 'mocassini_marroni'], articoli: [
     Prodotto('l_denim_0', 'Giacca di jeans', 'Laagam', 139.95, '', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/DALSTON_INDIGO_DENIM_JACKET_M3.jpg?width=500', url: 'https://laagam.com/products/dalston-indigo-denim-jacket'),
-    Prodotto('l_denim_1', 'T-shirt bianca', 'Colorful Standard', 50, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS1021_Heavy-Organic-Boxy-Tee_OpticalWhite_1.jpg?width=500', url: 'https://colorfulstandard.com/products/heavy-organic-boxy-tee-optical-white-male'),
+    Prodotto('l_denim_1', 'T-shirt bianca', 'Colorful Standard', 35, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS2056_Female_OversizedOrganicT-Shirt-OpticalWhite_2_8fd1bf33-9a94-4849-b164-6f590b10e950.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/women-oversized-organic-t-shirt-women-oversized-t-shirt-optical-white-female'),
     Prodotto('l_denim_2', 'Pantaloni écru', 'Thinking Mu', 64.9, '', foto: 'https://cdn.shopify.com/s/files/1/0578/8001/8989/files/WPT00139-1.jpg?width=500', url: 'https://thinkingmu.com/products/pantalon-crudo-theresa'),
     Prodotto('l_denim_3', 'Mocassini camoscio', 'Superga', 130, '', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS7144NW___APP_25cff57d-98f9-4e07-98f9-d28a8a56336f.jpg?width=500', url: 'https://www.superga.com/products/moc-woman-3110-mocassino-suede-total-dk-chocolate-s7144nw-no-team-app'),
   ]),
@@ -122,8 +133,50 @@ const negozioLook = [
   ]),
 ];
 
+/// The men's line. Same rules as above.
+const negozioUomo = [
+  Prodotto('m_giacca', 'Cappotto blu', 'Ecoalf', 275, 'cappotto_navy', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAJKPASU00774W26-161_2.jpg?width=500', url: 'https://ecoalf.com/products/pasu-chaqueta-hombre-azul-marino-aw26'),
+  Prodotto('p_polo', 'Polo verde', 'Ecoalf', 89.9, 'polo_verde', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAPOPATRI0845W26-500_1.jpg?width=500', url: 'https://ecoalf.com/products/patrick-polo-hombre-cipres-aw26'),
+  Prodotto('m_sneakers', 'Sneakers blu', 'Superga', 75, 'sneakers_blu', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS000010___933_23bfa48a-2cd9-4a9c-861e-1b55303c53c4.jpg?width=500', url: 'https://www.superga.com/it/products/le-superga-unisex-2750-cotu-classic-blue-navy-s000010-933'),
+  Prodotto('m_cargo', 'Cargo tortora', 'Ecoalf', 129.9, 'cargo_beige', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAPAETHIC0755W26-357_1.jpg?width=500', url: 'https://ecoalf.com/products/ethicargo-pantalon-hombre-duna-aw26'),
+  Prodotto('m_felpa', 'Felpa grigia', 'Colorful Standard', 95, 'felpa_zip_grigia', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS1016_Male_OrganicOversizedZipHood-HeatherGrey_2___new.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/organic-oversized-zip-hood-heather-grey-male'),
+  Prodotto('m_zaino', 'Zaino blu', 'Ecoalf', 99.9, 'shopper_panna', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMACBPBERGE0261W26-161_1.jpg?width=500', url: 'https://ecoalf.com/products/bergen-mochila-hombre-azul-marino-aw26'),
+];
+const negozioLookUomo = [
+  Prodotto('lm_cappotto', 'Cappotto blu e avorio', 'Ecoalf · Colorful Standard · Armedangels · Superga', 554.9, '', pezzi: ['cappotto_navy', 'maglione_panna', 'denim_indaco', 'sneakers_blu'], articoli: [
+    Prodotto('lm_cappotto_0', 'Cappotto blu', 'Ecoalf', 275, '', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAJKPASU00774W26-161_2.jpg?width=500', url: 'https://ecoalf.com/products/pasu-chaqueta-hombre-azul-marino-aw26'),
+    Prodotto('lm_cappotto_1', 'Maglione avorio', 'Colorful Standard', 105, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS5083_Male_ClassicMerinoWoolCrew-IvoryWhite_2_22f80f87-3a05-4eba-8085-df5ed024d828.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/merino-wool-crew-crewneck-ivory-white-male'),
+    Prodotto('lm_cappotto_2', 'Chino blu', 'Armedangels', 99.9, '', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30006964-1237_101.jpg?width=500', url: 'https://www.armedangels.com/products/aaster-night-sky'),
+    Prodotto('lm_cappotto_3', 'Sneakers blu', 'Superga', 75, '', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS000010___933_23bfa48a-2cd9-4a9c-861e-1b55303c53c4.jpg?width=500', url: 'https://www.superga.com/it/products/le-superga-unisex-2750-cotu-classic-blue-navy-s000010-933'),
+  ]),
+  Prodotto('lm_giacca', 'Giacca marrone e jeans', 'Colorful Standard · Armedangels · Superga', 489.9, '', pezzi: ['giacca_scamosciata', 'maglione_panna', 'jeans_blu', 'chelsea'], articoli: [
+    Prodotto('lm_giacca_0', 'Giacca marrone', 'Colorful Standard', 135, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS4008_Male_WorkwearJacket-CedarBrown_2_eae25bb5-946d-4903-ab73-bba153fef370.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/organic-workwear-jacket-cedar-brown'),
+    Prodotto('lm_giacca_1', 'Maglione avorio', 'Colorful Standard', 105, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS5083_Male_ClassicMerinoWoolCrew-IvoryWhite_2_22f80f87-3a05-4eba-8085-df5ed024d828.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/merino-wool-crew-crewneck-ivory-white-male'),
+    Prodotto('lm_giacca_2', 'Jeans blu', 'Armedangels', 109.9, '', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30008780-3672_101.jpg?width=500', url: 'https://www.armedangels.com/products/maadox-classic-straight-jeans-ligure'),
+    Prodotto('lm_giacca_3', 'Scarponcini marroni', 'Superga', 140, '', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS11C18W___APP_c0efe6f5-d0fd-4922-993f-b3c99c2b120d.jpg?width=500', url: 'https://www.superga.com/it/products/ankle-boots-unisex-2341-alpina-suede-total-dk-chocolate-s11c18w-no-team-app'),
+  ]),
+  Prodotto('lm_denim', 'Denim e écru', 'Armedangels · Colorful Standard · Ecoalf · Superga', 359.8, '', pezzi: ['giacca_denim', 'tshirt_bianca', 'pantaloni_bianchi', 'sneakers_bianche'], articoli: [
+    Prodotto('lm_denim_0', 'Giacca di jeans', 'Armedangels', 119.9, '', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30008779-3672_101.jpg?width=500', url: 'https://www.armedangels.com/products/aashton-jeansjacke-ligure'),
+    Prodotto('lm_denim_1', 'T-shirt bianca', 'Colorful Standard', 35, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS1001_Male_ClassicOrganicTee-OpticalWhite_2_9c415287-e5c1-4a31-9405-b524ab40a4ba.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/classic-organic-tee-t-shirt-optical-white-male'),
+    Prodotto('lm_denim_2', 'Jeans écru', 'Ecoalf', 129.9, '', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/ARIZONAALF-PANTS-MAN-725_1.jpg?width=500', url: 'https://ecoalf.com/products/arizonaalf-pants-man-off-white-denim-ss26'),
+    Prodotto('lm_denim_3', 'Sneakers bianche', 'Superga', 75, '', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS000010___901_37c50af0-c975-49a5-b932-1d187c2d91ba.jpg?width=500', url: 'https://www.superga.com/it/products/le-superga-unisex-2750-cotu-classic-white-s000010-901'),
+  ]),
+  Prodotto('lm_chino', 'Giacca blu e chino', 'Colorful Standard · Armedangels · Superga', 474.9, '', pezzi: ['cappotto_navy', 'camicia_azzurra', 'chino_beige', 'sneakers_bianche'], articoli: [
+    Prodotto('lm_chino_0', 'Giacca blu', 'Colorful Standard', 135, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS4008_Male_WorkwearJacket-NavyBlue_2_ae68ad87-673b-4b07-aab6-6bbec85c9c60.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/organic-workwear-jacket-navy-blue'),
+    Prodotto('lm_chino_1', 'Camicia azzurra', 'Colorful Standard', 100, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS4006_Male_OrganicFlannelShirt-PolarBlue_2.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/organic-flannel-shirt-polar-blue-male'),
+    Prodotto('lm_chino_2', 'Chino beige', 'Armedangels', 99.9, '', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30006964-2248_101.jpg?width=500', url: 'https://www.armedangels.com/products/aaster-sand-stone'),
+    Prodotto('lm_chino_3', 'Sneakers camoscio', 'Superga', 140, '', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS3148NW___AOA_2ee84cd5-89cb-46df-8be5-4a3b1fd828c8.jpg?width=500', url: 'https://www.superga.com/it/products/sneakers-unisex-2432-works-suede-flesh-out-brown-brique-off-white-s3148nw-aoa'),
+  ]),
+  Prodotto('lm_felpa', 'Felpa e cargo', 'Colorful Standard · Ecoalf', 349.8, '', pezzi: ['felpa_zip_grigia', 'tshirt_bianca', 'cargo_verde', 'sneakers_bianche'], articoli: [
+    Prodotto('lm_felpa_0', 'Felpa grigia', 'Colorful Standard', 95, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS1016_Male_OrganicOversizedZipHood-HeatherGrey_2___new.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/organic-oversized-zip-hood-heather-grey-male'),
+    Prodotto('lm_felpa_1', 'T-shirt bianca', 'Colorful Standard', 35, '', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS1001_Male_ClassicOrganicTee-OpticalWhite_2_9c415287-e5c1-4a31-9405-b524ab40a4ba.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/classic-organic-tee-t-shirt-optical-white-male'),
+    Prodotto('lm_felpa_2', 'Cargo verdi', 'Ecoalf', 129.9, '', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAPAETHIC0755W26-500_1_98910513-b8d4-42fc-8f9c-7cbd5e903f56.jpg?width=500', url: 'https://ecoalf.com/products/ethicargo-pantalon-hombre-cipres-aw26'),
+    Prodotto('lm_felpa_3', 'Sneakers bianche', 'Ecoalf', 89.9, '', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMSHSNSTREN0072W26-000_1_4b74309c-fc5a-42a4-b676-1ca9482e51c0.jpg?width=500', url: 'https://ecoalf.com/products/strenk-zapatilla-hombre-blanco-aw26'),
+  ]),
+];
+
 Outfit _o(String id, String nome, String occ, String dress, String capi, {bool mio = false, bool pref = false}) =>
-    Outfit(id: id, nome: nome, occ: occ, dress: dress, img: _fotoDiverse.contains(id) ? null : id, capi: capi.split(' '), mio: mio, pref: pref, tag: [occ, dress]);
+    Outfit(id: id, nome: nome, occ: occ, dress: dress, img: _fotoDiverse.contains(id) || id.startsWith('uomo_') ? null : id, capi: capi.split(' '), mio: mio, pref: pref, tag: [occ, dress]);
 
 List<Outfit> _seedOutfit() => [
       _o('oggi', 'Piumino e pantaloni', 'Università', 'Casual', 'piumino_crema maglione_navy pantaloni_marroni mocassini_neri berretto_panna'),
@@ -149,6 +202,21 @@ List<Outfit> _seedOutfit() => [
       _o('look2', 'Look per te 2', 'Look', 'Casual', 'giacca_scamosciata maglione_panna pantaloni_marroni sneakers_bianche'),
       _o('look4', 'Look per te 3', 'Look', 'Elegante', 'cappotto_bordeaux maglione_panna pantaloni_marroni mocassini_neri'),
     ];
+
+/// Looks for a man's profile where the ones above need women's garments. The others are shared.
+List<Outfit> _seedUomo() => [
+      _o('uomo_lezione', 'Cappotto e denim', 'Università', 'Elegante', 'cappotto_navy maglione_panna denim_indaco chelsea', mio: true, pref: true),
+      _o('uomo_formale', 'Blazer e camicia', 'Università', 'Formale', 'blazer_antracite camicia_azzurra pantaloni_grigi mocassini_bordeaux', mio: true),
+      _o('uomo_sport', 'Varsity', 'Università', 'Sportivo', 'varsity felpa_grigia jeans_chiari sneakers_running'),
+      _o('uomo_colloquio', 'Colloquio', 'Ufficio', 'Elegante', 'blazer_antracite camicia_oxford chino_beige mocassini_bordeaux', mio: true),
+      _o('uomo_completo', 'Completo grigio', 'Ufficio', 'Formale', 'blazer_antracite dolcevita_nero pantaloni_grigi mocassini_neri'),
+      _o('uomo_scamosciata', 'Giacca scamosciata', 'Ufficio', 'Casual', 'giacca_scamosciata dolcevita_nero pantaloni_neri chelsea', mio: true, pref: true),
+      _o('uomo_aperitivo', 'Aperitivo del venerdì', 'Serata', 'Elegante', 'cappotto_marrone dolcevita_nero pantaloni_neri mocassini_neri', mio: true, pref: true),
+      _o('uomo_serata', 'Serata formale', 'Serata', 'Formale', 'blazer_antracite camicia_oxford pantaloni_neri mocassini_neri'),
+      _o('uomo_corsa', 'Allenamento', 'Sport', 'Sportivo', 'tshirt_bianca cargo_verde sneakers_running'),
+      _o('uomo_look', 'Look per te 3', 'Look', 'Elegante', 'cappotto_navy maglione_panna pantaloni_marroni mocassini_neri'),
+    ];
+final _idUomo = {for (final o in _seedUomo()) o.id}, _idComuni = {for (final o in _seedOutfit()) o.id};
 
 /// Forecast for one place. `noto` is false until real data has arrived at least once; `vero` says it is fresh.
 class Meteo {
@@ -240,11 +308,40 @@ class Store extends ChangeNotifier {
   void caricaEsempio() {
     togliEsempio();
     capi.addAll([for (final c in capiEsempio()) c..casa = casa]);
-    outfit.insertAll(0, _seedOutfit());
-    desideri = ['p_trench', 'l_trench'];
+    outfit.insertAll(0, [..._seedUomo(), ..._seedOutfit()]);
+    desideri = ['p_trench', 'l_trench', 'm_giacca', 'lm_cappotto'];
     if (storia.isEmpty) storia = [for (final (i, id) in const ['lezione', 'weekend', 'denim', 'softblue', 'colloquio', 'aperitivo'].indexed) [DateTime.now().subtract(Duration(days: 1 + i * 2)).toIso8601String().substring(0, 10), id]];
+    // The same days for a man: each profile sees only its own looks in the history.
+    const suoi = {'lezione': 'uomo_lezione', 'softblue': 'uomo_formale', 'colloquio': 'uomo_colloquio', 'aperitivo': 'uomo_aperitivo'};
+    storia = [for (final x in storia) ...[x, if (suoi[x[1]] case final id?) if (!storia.any((y) => y[1] == id)) [x[0], id]]];
     esempio = true;
+    if (uomo) _taglie();
   }
+
+  /// Wardrobe, looks and shopping follow the profile. Nothing is deleted: going back shows everything again.
+  void cambiaSesso(String v) {
+    final era = uomo;
+    sesso = v;
+    if (era != uomo) _taglie();
+  }
+
+  /// Default sizes (never a choice made by the user), and those of the demo garments.
+  void _taglie() {
+    final (pd, sd) = uomo ? ('42', '39') : ('48', '43');
+    final (pa, sa) = uomo ? ('48', '43') : ('42', '39');
+    if (tagliePant == pd && taglieScarpe == sd) {
+      tagliePant = pa;
+      taglieScarpe = sa;
+    }
+    for (final c in capi) {
+      if (_idCapi.contains(c.id) && c.taglia == (c.cat == 1 ? pd : c.cat == 4 ? sd : '')) c.taglia = c.cat == 1 ? pa : sa;
+    }
+  }
+  /// A preset look with its garments, also when the demo wardrobe is out.
+  static Outfit lookEsempio(String id) => [..._seedOutfit(), ..._seedUomo()].firstWhere((o) => o.id == id);
+  static List<Capo> capiDi(String id) => [for (final c in _demo) if (lookEsempio(id).capi.contains(c.id)) c];
+  static final _demo = capiEsempio();
+  static final _idCapi = {for (final c in capiEsempio()) c.id};
 
   void reset() {
     capi = [];
@@ -259,12 +356,14 @@ class Store extends ChangeNotifier {
     chat = [];
     oggiId = oggiGiorno = null;
     nome = email = sesso = eta = '';
+    tagliePant = '42';
+    taglieScarpe = '39';
     occ = 'Università';
     dress = '';
     avviato = casaAuto = false;
   }
 
-  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'email': email, 'casa': casa, 'stagione': stagione, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'chat': chat, 'nv': viste};
+  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'email': email, 'casa': casa, 'stagione': stagione, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'chat': chat, 'nv': viste, 'mu': true};
   void _from(Map m) {
     sesso = m['sesso'] ?? ''; eta = m['eta'] ?? ''; storia = [for (final x in m['storia'] ?? const []) [...x]];
     nome = m['nome']; email = m['email']; casa = m['casa']; stagione = m['stagione']; occ = m['occ']; dress = m['dress'];
@@ -282,6 +381,15 @@ class Store extends ChangeNotifier {
     viste = [...?m['nv']];
     oggiId = m['oi']; oggiGiorno = m['og'];
     chat = [for (final x in m['chat']) [...x]];
+    // Older saves: no looks for a man, and wished garments kept as if they were favourites.
+    if (esempio && m['mu'] != true) {
+      outfit.insertAll(0, [for (final o in _seedUomo()) if (look(o.id) == null && o.capi.every((id) => capo(id) != null)) o]);
+      desideri.addAll([for (final id in ['m_giacca', 'lm_cappotto']) if (!desideri.contains(id)) id]);
+      if (uomo) _taglie();
+    }
+    for (final c in capi) {
+      if (c.desiderato) c..deposito = true..salvato = false;
+    }
   }
 
   void save() {
@@ -306,7 +414,7 @@ class Store extends ChangeNotifier {
   Outfit? look(String? id) => outfit.where((o) => o.id == id).firstOrNull;
   /// Notices for the bell, following the switches in Notifiche. The key changes with the content, so news counts as unread again.
   List<({String tipo, String chiave, String titolo, String testo})> get notifiche {
-    final lav = daLavare.length, fer = fermi, st = stagioneOra(), fuori = attivi.where((c) => c.stag.isNotEmpty && !c.stag.contains(st)).length;
+    final lav = daLavare.length, fer = fermi, st = stagioneOra(), fuori = attivi.where((c) => !fer.contains(c) && c.stag.isNotEmpty && !c.stag.contains(st)).length;
     String capi(int n) => n == 1 ? '1 capo' : '$n capi';
     return [
       if (notMattina && attivi.isNotEmpty) (tipo: 'oggi', chiave: 'oggi ${DateTime.now().toIso8601String().substring(0, 10)}', titolo: 'Outfit del giorno', testo: 'Il tuo look di oggi è pronto.'),
@@ -319,24 +427,35 @@ class Store extends ChangeNotifier {
   List<String> viste = []; // keys of the notices already read
   List<String> get nuove => [for (final n in notifiche) if (!viste.contains(n.chiave)) n.chiave];
 
-  List<Capo> get attivi => [for (final c in capi) if (!c.deposito) c];
-  List<Capo> get daLavare => [for (final c in capi) if (c.lavare) c];
+  bool get uomo => sesso == 'Uomo';
+  bool _nascosto(Capo c) => uomo && !c.foto && _soloDonna.contains(c.id);
+  bool _nascosta(Outfit o) => uomo ? _idComuni.contains(o.id) && pezzi(o).any(_nascosto) : _idUomo.contains(o.id);
+  /// The user's garments, stored ones included: no wishes, no demo garments of the other profile.
+  List<Capo> get posseduti => [for (final c in capi) if (!c.desiderato && !_nascosto(c)) c];
+  List<Capo> get desiderati => [for (final c in capi) if (c.desiderato) c];
+  List<Outfit> get looks => [for (final o in outfit) if (!_nascosta(o)) o];
+  /// Shop products for the profile; without a choice, or with "Altro", both lines.
+  List<Prodotto> get capiShop => [if (!uomo) ...negozio, if (sesso != 'Donna') ...negozioUomo];
+  List<Prodotto> get lookShop => [if (!uomo) ...negozioLook, if (sesso != 'Donna') ...negozioLookUomo];
+  String categoria(int i) => uomo && i == 1 ? 'Pantaloni' : categorie[i];
+  List<Capo> get attivi => [for (final c in posseduti) if (!c.deposito) c];
+  List<Capo> get daLavare => [for (final c in posseduti) if (c.lavare) c];
   List<Capo> get fermi => [for (final c in attivi) if (c.fermoGiorni > 90) c]..sort((a, b) => b.fermoGiorni - a.fermoGiorni);
-  List<Outfit> get miei => [for (final o in outfit) if (o.mio) o];
-  List<(String, Outfit)> get indossati => [for (final [g, id] in storia) if (look(id) case final o?) (g, o)];
+  List<Outfit> get miei => [for (final o in looks) if (o.mio) o];
+  List<(String, Outfit)> get indossati => [for (final [g, id] in storia) if (look(id) case final o?) if (!_nascosta(o)) (g, o)];
   int get usatiPct => attivi.isEmpty ? 0 : (100 * attivi.where((c) => c.fermoGiorni <= 90).length / attivi.length).round();
-  int inCasa(String n) => capi.where((c) => c.casa == n && !c.deposito).length;
+  int inCasa(String n) => attivi.where((c) => c.casa == n).length;
   List<Capo> pezzi(Outfit o) => [for (final id in o.capi) ?capo(id)];
   static String get _oggi => DateTime.now().toIso8601String().substring(0, 10);
-  Outfit? get confermato => oggiGiorno == _oggi ? look(oggiId) : null;
+  Outfit? get confermato => switch (oggiGiorno == _oggi ? look(oggiId) : null) { final o? when !_nascosta(o) => o, _ => null };
 
   /// Automatic proposals only: whatever the user picks by hand is never filtered.
-  bool _adatto(Capo c) => sesso != 'Uomo' || !(c.slot == 'abito' || c.pk == 'skirt' || const ['decollete', 'sandali'].contains(c.id));
+  bool _adatto(Capo c) => !uomo || !(c.slot == 'abito' || c.pk == 'skirt');
   bool _ok(Outfit o) => o.capi.every((id) => capo(id) != null) && !pezzi(o).any((c) => c.lavare || c.deposito);
 
   /// Looks for the current occasion: saved ones first, then generated so there are always three.
   List<Outfit> proposte() {
-    final r = [for (final o in outfit) if (o.occ == occ && (dress.isEmpty || o.dress == dress) && _ok(o) && (o.mio || pezzi(o).every(_adatto))) o];
+    final r = [for (final o in looks) if (o.occ == occ && (dress.isEmpty || o.dress == dress) && _ok(o) && (o.mio || pezzi(o).every(_adatto))) o];
     if (dress.isEmpty && r.length > 3) r.removeRange(3, r.length);
     for (var i = 0; r.length < 3 && i < 6; i++) {
       final g = genera(occ, dress.isEmpty ? (stili.firstOrNull ?? 'Casual') : dress, seed: i + 1);
@@ -366,7 +485,7 @@ class Store extends ChangeNotifier {
       return l.reduce((a, b) => v[a]! >= v[b]! ? a : b);
     }
     Capo? s(String slot, [bool Function(Capo)? f]) => fissi.where((c) => c.slot == slot).firstOrNull ?? best((c) => c.slot == slot && (f == null || f(c)));
-    final abito = fissi.any((c) => c.slot == 'abito') || (!fissi.any((c) => c.slot == 'sopra' || c.slot == 'sotto') && dress != 'Sportivo' && sesso != 'Uomo' && ['Serata', 'Cerimonia', 'Festa'].contains(occ) && r.nextBool());
+    final abito = fissi.any((c) => c.slot == 'abito') || (!fissi.any((c) => c.slot == 'sopra' || c.slot == 'sotto') && dress != 'Sportivo' && !uomo && ['Serata', 'Cerimonia', 'Festa'].contains(occ) && r.nextBool());
     final out = <Capo?>[
       if (t < 17 || cappotto || fissi.any((c) => c.slot == 'fuori')) s('fuori', cappotto ? (c) => c.pk == 'coat' : null),
       if (abito) s('abito') else ...[s('sopra'), s('sotto')],

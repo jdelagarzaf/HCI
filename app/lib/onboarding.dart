@@ -155,7 +155,7 @@ class _SetupState extends State<Setup> {
   Widget _passo() => switch (p) {
         0 => sceltaEta(_s),
         1 => Column(children: [
-            for (final (v, ic, a, b) in const [(true, L.shirt, 'Guardaroba demo', 'Più di 100 capi già pronti, per provare subito outfit e 3D'), (false, L.camera, 'Parto da zero', 'Armadio vuoto: aggiungi solo i tuoi capi')])
+            for (final (v, ic, a, b) in [(true, L.shirt, 'Guardaroba demo', 'Più di ${app.uomo ? 60 : 100} capi già pronti, per provare subito outfit e 3D'), (false, L.camera, 'Parto da zero', 'Armadio vuoto: aggiungi solo i tuoi capi')])
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: SceltaCard(

@@ -12,10 +12,14 @@ void main() {
       expect(app.pezzi(o).length, o.capi.length, reason: o.id);
       expect(app.pezzi(o).any((c) => c.slot == 'scarpe'), true, reason: o.id);
     }
-    for (final x in [...negozio, for (final l in negozioLook) ...l.articoli]) {
+    for (final x in [...negozio, ...negozioUomo, for (final l in [...negozioLook, ...negozioLookUomo]) ...l.articoli]) {
       expect(x.url.startsWith('https://') && x.foto.startsWith('https://'), true, reason: x.id);
     }
-    for (final p in negozio) {
+    for (final l in [...negozioLook, ...negozioLookUomo]) {
+      expect(l.articoli.fold(0.0, (a, x) => a + x.prezzo), closeTo(l.prezzo, .01), reason: l.id);
+      expect(l.pezzi.every((id) => app.capo(id) != null), true, reason: l.id);
+    }
+    for (final p in [...negozio, ...negozioUomo]) {
       expect(app.capo(p.capo), isNotNull, reason: p.id);
     }
   });
@@ -105,6 +109,53 @@ void main() {
       expect(l.expand(app.pezzi).any((c) => c.slot == 'abito' || c.pk == 'skirt'), false, reason: o);
     }
     app.sesso = '';
+  });
+
+  test('a man never meets the demo garments of the other profile, and nothing is lost going back', () {
+    final prima = app.posseduti.length;
+    app.capi.insert(0, Capo(id: 'u1', nome: 'Gonna mia', cat: 1, pk: 'skirt', foto: true));
+    app.outfit.add(Outfit(id: 'm1', nome: 'Mio', occ: 'Festa', capi: ['abito_verde', 'sandali'], mio: true));
+    app.act(() => app.cambiaSesso('Uomo'));
+    const no = ['abito_verde', 'gonna_nera', 'decollete', 'borsa_gialla', 'top_rosa', 'blusa_panna'];
+    expect([app.capo('u1') != null, app.posseduti.any((c) => c.id == 'u1'), app.looks.any((o) => o.id == 'm1')], [true, true, true]);
+    expect(app.posseduti.where((c) => no.contains(c.id) || (c.cat == 6)), isEmpty);
+    expect([for (final o in app.looks) if (o.id != 'm1' && app.pezzi(o).any((c) => !app.posseduti.contains(c))) o.id], isEmpty);
+    for (final o in occasioni) {
+      for (final d in ['', ...dresscode]) {
+        app.occ = o;
+        app.dress = d;
+        final l = [for (final x in app.proposte()) if (x.id != 'm1') x];
+        expect(l, isNotEmpty, reason: '$o $d');
+        expect(l.expand(app.pezzi).every(app.posseduti.contains), true, reason: '$o $d');
+      }
+    }
+    expect(app.indossati, isNotEmpty);
+    expect(app.indossati.expand((x) => app.pezzi(x.$2)).every(app.posseduti.contains), true);
+    expect(app.capiShop.any((p) => negozio.contains(p)) || app.lookShop.any((p) => negozioLook.contains(p)), false);
+    expect([app.tagliePant, app.taglieScarpe, app.capo('chelsea')!.taglia, app.capo('jeans_blu')!.taglia], ['48', '43', '43', '48']);
+    app.load(); // the choice survives a restart
+    expect(app.posseduti.any((c) => c.id == 'abito_verde'), false);
+    app.cambiaSesso('Donna');
+    expect([app.posseduti.length, app.tagliePant, app.capo('chelsea')!.taglia], [prima + 1, '42', '39']);
+    expect(app.looks.any((o) => o.id.startsWith('uomo_')) || app.capiShop.any(negozioUomo.contains), false);
+  });
+  test('a save from before the men looks gets them once', () {
+    app.act(() => app.sesso = 'Uomo');
+    final v = jsonDecode(lsGet('relook.v1')!) as Map..remove('mu')..['outfit'] = [for (final o in app.outfit) if (!o.id.startsWith('uomo_')) o.toJson()];
+    lsSet('relook.v1', jsonEncode(v));
+    app.load();
+    expect(app.looks.where((o) => o.id.startsWith('uomo_')).length, 10);
+    app.act(() => app.outfit.removeWhere((o) => o.id.startsWith('uomo_')));
+    app.load();
+    expect(app.looks.where((o) => o.id.startsWith('uomo_')), isEmpty);
+  });
+  test('a wished garment is not owned, also when an older save kept it as a favourite', () {
+    final n = app.posseduti.length, a = app.attivi.length, p = app.usatiPct;
+    app.act(() => app.capi.add(Capo(id: 'u9', nome: 'Desiderato', cat: 0, foto: true, salvato: true, tag: ['Desiderio'])));
+    app.load();
+    expect([app.posseduti.length, app.attivi.length, app.usatiPct], [n, a, p]);
+    expect(app.desiderati.map((c) => c.id), ['u9']);
+    expect([app.desiderati.first.salvato, app.desiderati.first.deposito], [false, true]);
   });
 
   test('worn outfits are logged once a day and undo removes them', () {

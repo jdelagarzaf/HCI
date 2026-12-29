@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'aggiungi.dart';
 import 'crea.dart';
@@ -6,7 +7,7 @@ import 'icons.dart';
 import 'js.dart';
 import 'seconda_vita.dart';
 import 'profilo.dart';
-import 'shopping.dart' show apriProdotto;
+import 'shopping.dart' show Abbinamenti, apriProdotto;
 import 'ui.dart';
 
 class Guardaroba extends StatefulWidget {
@@ -47,7 +48,7 @@ class _GuardarobaState extends State<Guardaroba> {
           ] else ...[
             griglia([
               for (final (i, n) in categorie.indexed)
-                In(
+                if (i != 6 || !app.uomo || di(i).isNotEmpty) In(
                   i: i,
                   child: Carta(
                     pad: EdgeInsets.zero,
@@ -58,7 +59,7 @@ class _GuardarobaState extends State<Guardaroba> {
                         const SizedBox(height: 6),
                         Expanded(child: di(i).isEmpty ? const Icon(L.plus, color: C.bordo) : Center(child: CapoImg(di(i).firstWhere((c) => c.id == catCover[i], orElse: () => di(i).first)))),
                         const SizedBox(height: 4),
-                        Text(n, style: t(11, 600)),
+                        Text(app.uomo ? app.categoria(i) : n, style: t(11, 600)),
                         const SizedBox(height: 5),
                       ]),
                     ),
@@ -135,7 +136,7 @@ class _CategoriaState extends State<Categoria> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
         final l = [for (final c in app.attivi) if (c.cat == widget.cat && (widget.casa == null || c.casa == widget.casa) && switch (f) { 1 => c.salvato, 2 => c.lavare, 3 => c.fermoGiorni > 90, _ => true }) c];
-        return Pagina(titolo: categorie[widget.cat], children: [
+        return Pagina(titolo: app.categoria(widget.cat), children: [
           SizedBox(height: 32, child: ListView(scrollDirection: Axis.horizontal, children: [for (final (i, n) in const ['Tutti', 'Salvati', 'Da lavare', 'Fermi'].indexed) Padding(padding: const EdgeInsets.only(right: 8), child: ChipX(n, pieno: true, on: f == i, onTap: () => setState(() => f = i)))])),
           const SizedBox(height: 16),
           l.isEmpty ? vuoto('Nessun capo qui', 'Aggiungine uno con una foto.', 'Aggiungi un capo', () => go(const Aggiungi(), bar: false)) : GrigliaCapi(l, key: ValueKey(f)),
@@ -160,16 +161,29 @@ class DettaglioCapo extends StatelessWidget {
               height: 310,
               child: Stack(alignment: Alignment.center, children: [
                 Padding(padding: const EdgeInsets.all(30), child: In(da: .8, child: CapoImg(c))),
-                Positioned(right: 14, top: 14, child: Tondo(L.heart, label: 'Salva', s: 44, bg: c.salvato ? C.bordeaux : C.crema, fg: c.salvato ? Colors.white : C.bordeaux, onTap: () => app.act(() => c.salvato = !c.salvato))),
+                if (!c.desiderato) Positioned(right: 14, top: 14, child: Tondo(L.heart, label: 'Salva', s: 44, bg: c.salvato ? C.bordeaux : C.crema, fg: c.salvato ? Colors.white : C.bordeaux, onTap: () => app.act(() => c.salvato = !c.salvato))),
               ]),
             ),
           ),
           const SizedBox(height: 16),
           Text(c.nome, style: t(25, 700)),
-          Text('${categorie[c.cat]} · Taglia ${c.taglia}${c.brand.isEmpty ? '' : ' · ${c.brand}'}', style: t(13, 400, C.testo)),
+          Text('${app.categoria(c.cat)} · Taglia ${c.taglia}${c.brand.isEmpty ? '' : ' · ${c.brand}'}', style: t(13, 400, C.testo)),
           const SizedBox(height: 10),
           Wrap(spacing: 7, runSpacing: 7, children: [for (final x in [...c.stag, ...c.occ, ...c.dress, ...c.tag]) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(14)), child: Text(x, style: t(11.5, 600)))]),
           const SizedBox(height: 16),
+          if (c.desiderato) ...[
+            Text('È nei Desideri: non fa parte del tuo guardaroba finché non lo compri.', style: t(13, 400, C.testo)),
+            const SizedBox(height: 14),
+            if (foto[c.id] case final b?) ...[
+              Btn('Abbinamenti e acquisto', icon: L.layers, onTap: () => go(Abbinamenti(c, 'data:image/webp;base64,${base64Encode(b)}'), bar: false)),
+              const SizedBox(height: 10),
+            ],
+            Btn('Togli dai Desideri', icon: L.trash2, tono: Tono.chiaro, onTap: () {
+              final u = app.act(() => app.rimuovi(c.id));
+              nav.currentState!.pop();
+              toast('Tolto dai desideri', undo: u, icon: L.heart);
+            }),
+          ] else ...[
           Row(children: [stat('${c.volte}', 'volte indossato'), const SizedBox(width: 8), stat(c.ultimoTxt, 'ultimo uso'), const SizedBox(width: 8), stat(c.casa.isEmpty ? '—' : c.casa, 'dove si trova')]),
           const SizedBox(height: 10),
           Row(children: [
@@ -196,6 +210,7 @@ class DettaglioCapo extends StatelessWidget {
             final l = abbinamenti(c);
             l.isEmpty ? toast('Servono altri capi puliti per un abbinamento', icon: L.info) : go(IlTuoOutfit(l.first, con: [c.id]), bar: false);
           }),
+          ],
         ]);
       });
 }
@@ -292,10 +307,11 @@ class CambioStagione extends StatefulWidget {
 
 class _CambioStagioneState extends State<CambioStagione> {
   late final st = app.stagioneOra();
-  late final Set<String> via = {for (final c in app.capi) if (c.stag.isNotEmpty && !c.stag.contains(st)) c.id};
+  late final Set<String> via = {for (final c in app.posseduti) if (c.stag.isNotEmpty && !c.stag.contains(st)) c.id};
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
-        final tieni = [for (final c in app.capi) if (!via.contains(c.id)) c], metti = [for (final c in app.capi) if (via.contains(c.id)) c], fer = app.fermi;
+        final fer = app.fermi, l = [for (final c in app.posseduti) if (!fer.contains(c)) c]; // undecided garments stay out of both lists
+        final tieni = [for (final c in l) if (!via.contains(c.id)) c], metti = [for (final c in l) if (via.contains(c.id)) c];
         Widget fila(List<Capo> l) => SizedBox(height: 130, child: ListView.builder(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: l.length, itemBuilder: (_, i) => Padding(padding: const EdgeInsets.only(right: 9), child: CapoCard(l[i], onTap: () => setState(() => via.contains(l[i].id) ? via.remove(l[i].id) : via.add(l[i].id))))));
         Widget sez(String a, String b, List<Capo> l) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$a · ${l.length}', style: t(16, 700)), Text(b, style: t(12, 400, C.testo)), const SizedBox(height: 10), l.isEmpty ? Text('Niente qui', style: t(13, 400, C.testo)) : fila(l), const SizedBox(height: 14)]);
         return Pagina(
@@ -304,7 +320,7 @@ class _CambioStagioneState extends State<CambioStagione> {
           bar: false,
           fondo: Btn('Conferma', icon: L.check, onTap: () {
             final u = app.act(() {
-              for (final c in app.capi) {
+              for (final c in l) {
                 c.deposito = via.contains(c.id);
               }
             });
@@ -314,7 +330,7 @@ class _CambioStagioneState extends State<CambioStagione> {
           children: [
             sez('Tieni', 'restano nell’armadio', tieni),
             sez('Metti via', 'vanno nel deposito', metti),
-            if (fer.isNotEmpty) riga(L.recycle, 'Da decidere', '${fer.length} capi fermi da oltre 3 mesi', () => go(const CapiFermi())),
+            if (fer.isNotEmpty) riga(L.recycle, 'Da decidere', '${fer.length == 1 ? '1 capo fermo' : '${fer.length} capi fermi'} da oltre 3 mesi: ${fer.length == 1 ? 'resta' : 'restano'} nell’armadio finché non decidi', () => go(const CapiFermi())),
           ],
         );
       });
@@ -430,10 +446,15 @@ class _SalvatiState extends State<Salvati> {
   late int a = widget.sez, b = 0;
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
-        final capi = [for (final c in app.capi) if (c.salvato) c], look = [for (final o in app.outfit) if (o.pref) o];
-        final des = [for (final p in b == 0 ? negozio : negozioLook) if (app.desideri.contains(p.id)) p];
+        final capi = [for (final c in app.posseduti) if (c.salvato) c], look = [for (final o in app.looks) if (o.pref) o];
+        final visti = app.desiderati;
+        final des = [for (final p in b == 0 ? app.capiShop : app.lookShop) if (app.desideri.contains(p.id)) p];
         final w = a == 0
-            ? (des.isEmpty ? vuoto('Nessun desiderio', 'Salva ciò che ti piace dallo Shopping.', 'Continua', indietro) : griglia([for (final p in des) CartaProdotto(p)]))
+            ? (des.isEmpty && (b == 1 || visti.isEmpty) ? vuoto('Nessun desiderio', 'Salva ciò che ti piace dallo Shopping.', 'Continua', indietro) : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (b == 0 && visti.isNotEmpty) ...[etichetta('FOTOGRAFATI DA TE'), GrigliaCapi(visti), const SizedBox(height: 18)],
+                if (b == 0 && visti.isNotEmpty && des.isNotEmpty) etichetta('DALLO SHOPPING'),
+                griglia([for (final p in des) CartaProdotto(p)]),
+              ]))
             : b == 0
                 ? (capi.isEmpty ? vuoto('Nessun capo preferito', 'Tocca il cuore su un capo.', 'Continua', indietro) : GrigliaCapi(capi))
                 : (look.isEmpty ? vuoto('Nessun outfit preferito', 'Tocca il cuore su un outfit.', 'Continua', indietro) : griglia([for (final o in look) CartaOutfit(o)]));
@@ -460,7 +481,7 @@ class FotoProdotto extends StatelessWidget {
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: Image.network(p.foto, fit: BoxFit.cover, alignment: RegExp('^(Borsa|Mocassini|Sneakers)').hasMatch(p.nome) ? const Alignment(0, .5) : Alignment.topCenter, width: double.infinity, height: double.infinity, semanticLabel: p.nome, errorBuilder: (_, _, _) => p.capo.isEmpty ? const ColoredBox(color: C.crema, child: Icon(L.shirt, color: C.bordo)) : Image.asset('assets/capi/${p.capo}.webp', fit: BoxFit.contain)),
+      child: Image.network(p.foto, fit: BoxFit.cover, alignment: RegExp('^(Borsa|Mocassini|Sneakers|Scarponcini|Zaino)').hasMatch(p.nome) ? const Alignment(0, .5) : Alignment.topCenter, width: double.infinity, height: double.infinity, semanticLabel: p.nome, errorBuilder: (_, _, _) => p.capo.isEmpty ? const ColoredBox(color: C.crema, child: Icon(L.shirt, color: C.bordo)) : Image.asset('assets/capi/${p.capo}.webp', fit: BoxFit.contain)),
     );
   }
 }

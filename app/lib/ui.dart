@@ -357,15 +357,16 @@ class CapoImg extends StatelessWidget {
 /// Preset photo, or a flat lay composed from the real garments.
 class OutfitView extends StatelessWidget {
   final Outfit o;
-  const OutfitView(this.o, {super.key});
+  final List<Capo>? capi; // garments that are not in the wardrobe
+  const OutfitView(this.o, {super.key, this.capi});
   static const _pos = {
     'fs': {'sopra': [.47, .05, .5, .37], 'fuori': [.0, .0, .66, .46]},
     's': {'sopra': [.15, .0, .7, .44]},
   };
   @override
   Widget build(BuildContext context) {
-    if (o.img != null) return Image.asset('assets/outfit/${o.img}.webp', fit: BoxFit.contain, filterQuality: FilterQuality.medium);
-    final m = {for (final c in app.pezzi(o)) c.slot: c};
+    if (o.immagine != null) return Image.asset('assets/outfit/${o.immagine}.webp', fit: BoxFit.contain, filterQuality: FilterQuality.medium);
+    final m = {for (final c in capi ?? app.pezzi(o)) c.slot: c};
     final f = m.containsKey('fuori'), a = m.containsKey('abito');
     final p = <String, List<double>>{
       if (a) 'abito': f ? [.4, .02, .58, .8] : [.17, .0, .66, .82],

@@ -76,7 +76,7 @@ class _RelookAppState extends State<RelookApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     apri = (w) {
       if (!app.avviato) return;
-      final p = negozio.where((x) => x.id == w).firstOrNull; // a garment touched in the 3D store
+      final p = [...negozio, ...negozioUomo].where((x) => x.id == w).firstOrNull; // a garment touched in the 3D store
       if (p != null) {
         vaiTab(2);
         return apriProdotto(p);

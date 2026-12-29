@@ -30,13 +30,13 @@ String _img(Capo c) => foto[c.id] != null ? 'data:image/webp;base64,${base64Enco
 Map _look(Outfit o) => {
       'id': o.id,
       'nome': o.nome,
-      'img': o.img == null ? null : 'app/assets/assets/outfit/${o.img}.webp',
+      'img': o.immagine == null ? null : 'app/assets/assets/outfit/${o.immagine}.webp',
       'pezzi': [for (final c in app.pezzi(o)) {'id': c.id, 'nome': c.nome, 'slot': c.slot, 'pk': c.pk, 'hex': c.hex, 'img': _img(c)}],
     };
 
 List<Outfit> _camerino(Outfit primo) {
   final l = <Outfit>[primo];
-  for (final o in [...app.proposte(), ...app.outfit]) {
+  for (final o in [...app.proposte(), ...app.looks]) {
     if (l.length < 6 && !l.any((x) => x.id == o.id) && app.pezzi(o).isNotEmpty) l.add(o);
   }
   return l;

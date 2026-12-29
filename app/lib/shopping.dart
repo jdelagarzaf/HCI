@@ -34,9 +34,9 @@ class Shopping extends StatelessWidget {
           const SizedBox(height: 18),
           Text('I tuoi capi all’ultima moda', style: t(20, 700)),
           sez('Nuovi capi da abbinare', 'Prodotti veri: dalla scheda apri la pagina del negozio.'),
-          fila(140, [for (final p in negozio) if (!app.scartati.contains(p.id)) carta(FotoProdotto(p), '${p.nome} · ${p.brand}', () => apriProdotto(p))]),
+          fila(140, [for (final p in app.capiShop) if (!app.scartati.contains(p.id)) carta(FotoProdotto(p), '${p.nome} · ${p.brand}', () => apriProdotto(p))]),
           sez('Outfit completi da acquistare', 'Tutti i capi sono da comprare, scelti per il tuo stile.'),
-          fila(140, [for (final p in negozioLook) carta(FotoProdotto(p), p.nome, () => apriProdotto(p))]),
+          fila(140, [for (final p in app.lookShop) carta(FotoProdotto(p), p.nome, () => apriProdotto(p))]),
           Padding(padding: const EdgeInsets.only(top: 14), child: Text('Foto e prezzi dei negozi, letti il 29/12/2026: fa fede il loro sito. Relook non è affiliata.', textAlign: TextAlign.center, style: t(11.5, 400, C.testo))),
         ]);
       });
@@ -55,7 +55,7 @@ void apriProdotto(Prodotto p) => foglio((c) => ListenableBuilder(listenable: app
             child: Carta(pad: const EdgeInsets.all(8), onTap: () => js('open', [x.url]).ignore(), child: Row(children: [SizedBox(width: 54, height: 66, child: FotoProdotto(x)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(x.nome, style: t(14, 600)), Text('${x.euro} · ${x.brand}', style: t(12, 400, C.testo))])), const Icon(L.chevronRight, size: 18, color: C.bordeaux)])),
           ),
       ],
-      if (p.img != null) ...[
+      if (p.pezzi.isNotEmpty) ...[
         const SizedBox(height: 10),
         Btn('Prova un look simile', icon: L.scanFace, tono: Tono.chiaro, onTap: () {
           Navigator.pop(c);
@@ -98,12 +98,11 @@ class Simili extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(child: Btn('Alla wishlist', icon: L.heart, tono: Tono.chiaro, fs: 13, onTap: () {
             salvaFoto(c, img).ignore();
-            c.deposito = true; // wished, not owned: out of outfits, visible in Salvati
-            c.salvato = true;
+            c.deposito = true; // wished, not owned: out of outfits and counts, visible in Salvati > Desideri
             if (!c.tag.contains('Desiderio')) c.tag.add('Desiderio');
             final u = app.act(() => app.capi.any((x) => x.id == c.id) ? null : app.capi.add(c));
             casaBase();
-            toast('Aggiunto alla wishlist', undo: u, icon: L.heart);
+            toast('Salvato in Desideri', undo: u, icon: L.heart);
           })),
         ]),
       ]),
@@ -214,7 +213,7 @@ class _AbbinamentiState extends State<Abbinamenti> {
           const SizedBox(height: 8),
           Text('Possibili acquisti da abbinare', style: t(16, 700)),
           const SizedBox(height: 10),
-          ListenableBuilder(listenable: app, builder: (_, _) => griglia([for (final p in negozio.where((p) => !app.scartati.contains(p.id)).take(4)) CartaProdotto(p)])),
+          ListenableBuilder(listenable: app, builder: (_, _) => griglia([for (final p in app.capiShop.where((p) => !app.scartati.contains(p.id)).take(4)) CartaProdotto(p)])),
         ],
       );
 }

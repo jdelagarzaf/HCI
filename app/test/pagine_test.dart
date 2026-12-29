@@ -34,7 +34,7 @@ void main() {
   final pagine = <String, Widget Function()>{
     'Oggi': () => const Oggi(), 'Guardaroba': () => const Guardaroba(), 'Shopping': () => const Shopping(),
     'Composto': () => Composto(app.proposte().first), 'ModificaManuale': () => ModificaManuale(app.proposte().first),
-    'IlTuoOutfit': () => IlTuoOutfit(app.proposte().first), 'DettaglioOutfit': () => DettaglioOutfit(app.outfit.first.id),
+    'IlTuoOutfit': () => IlTuoOutfit(app.proposte().first), 'DettaglioOutfit': () => DettaglioOutfit(app.looks.first.id),
     'ScegliCapi': () => const ScegliCapi('Serata', 'Casual'), 'CreaOccasione': () => const CreaOccasione(), 'MieiOutfit': () => const MieiOutfit(), 'ChatAI': () => const ChatAI(),
     'ScegliProva': () => ScegliProva(app.proposte().first), 'Categoria': () => const Categoria(0),
     'DettaglioCapo': () => DettaglioCapo(app.capo('trench')!), 'ModificaCapo': () => ModificaCapo(app.capo('trench')!), 'CapoAggiunto': () => CapoAggiunto(app.capo('trench')!, () {}),
@@ -106,7 +106,7 @@ void main() {
     await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Material(child: Oggi())));
     await w.pump(const Duration(seconds: 1));
     String visto() => w.widgetList<OutfitView>(find.byType(OutfitView).hitTestable()).single.o.id;
-    final prima = visto(), stessa = app.proposte().last, altra = app.outfit.firstWhere((o) => o.occ != app.occ);
+    final prima = visto(), stessa = app.proposte().last, altra = app.looks.firstWhere((o) => o.occ != app.occ);
     for (final o in [stessa, app.proposte()[1], altra]) { // same occasion twice, then another one
       app.act(() {
         app.indossa(o);

@@ -65,7 +65,7 @@ class _ScegliCapiState extends State<ScegliCapi> {
     final ok = sel['scarpe'] != null && (sel['abito'] != null || (sel['sopra'] != null && sel['sotto'] != null));
     return Pagina(
       titolo: 'Scegli i capi',
-      sotto: '${sel.length} capi selezionati${ok ? '' : ' · servono sopra e sotto (o un vestito) e scarpe'}',
+      sotto: '${sel.length} capi selezionati${ok ? '' : ' · servono ${app.uomo ? 'sopra, sotto' : 'sopra e sotto (o un vestito)'} e scarpe'}',
       bar: false,
       fondo: Row(children: [
         Expanded(child: Btn('Annulla', tono: Tono.chiaro, onTap: indietro)),
@@ -75,7 +75,7 @@ class _ScegliCapiState extends State<ScegliCapi> {
       children: [
         for (final (s, n) in sez)
           if (app.attivi.any((c) => c.slot == s && !c.lavare)) ...[
-            Padding(padding: const EdgeInsets.fromLTRB(4, 12, 0, 8), child: Text(n, style: t(14, 700))),
+            Padding(padding: const EdgeInsets.fromLTRB(4, 12, 0, 8), child: Text(s == 'sotto' ? app.categoria(1) : n, style: t(14, 700))),
             SizedBox(
               height: 128,
               child: Builder(builder: (_) {
