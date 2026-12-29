@@ -19,6 +19,13 @@ void main() {
       expect(app.capo(p.capo), isNotNull, reason: p.id);
     }
   });
+  test('a preset whose photo shows other garments is drawn from its pieces, old saves included', () {
+    final o = app.look('ser_eleg')!;
+    expect(o.img, isNull);
+    expect(Outfit.from({...o.toJson(), 'i': 'ser_eleg'}).img, isNull);
+    expect(app.look('oggi')!.img, 'oggi');
+    expect(Outfit(id: 'l_cardigan', nome: '', occ: 'Look', img: 'softblue', capi: []).img, 'softblue'); // shop looks may have no owned piece to draw
+  });
   test('each occasion and dresscode has clean proposals', () {
     for (final o in occasioni) {
       for (final d in ['', ...dresscode]) {

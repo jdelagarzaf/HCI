@@ -41,6 +41,9 @@ class Capo {
   }
 }
 
+/// Presets whose photo shows other garments than the listed ones: they are drawn from their pieces, also when already saved on the device.
+const _fotoDiverse = {'weekend', 'softblue', 'denim', 'uni_sport', 'blazer', 'cognac', 'uff_eleg', 'uff_form', 'aperitivo', 'ser_eleg', 'ser_form', 'spo_eleg', 'spo_sport', 'look1', 'look4'};
+
 class Outfit {
   String id, nome, occ, dress;
   String? img; // photo of the untouched preset; null = drawn from its pieces
@@ -48,7 +51,7 @@ class Outfit {
   List<String> tag;
   bool mio, pref;
   Outfit({required this.id, required this.nome, required this.occ, this.dress = 'Casual', this.img, required this.capi, List<String>? tag, this.mio = false, this.pref = false}) : tag = tag ?? [];
-  factory Outfit.from(Map m) => Outfit(id: m['id'], nome: m['n'], occ: m['o'], dress: m['d'], img: m['i'], capi: [...m['c']], tag: [...m['tg']], mio: m['m'], pref: m['p']);
+  factory Outfit.from(Map m) => Outfit(id: m['id'], nome: m['n'], occ: m['o'], dress: m['d'], img: _fotoDiverse.contains(m['i']) ? null : m['i'], capi: [...m['c']], tag: [...m['tg']], mio: m['m'], pref: m['p']);
   Map toJson() => {'id': id, 'n': nome, 'o': occ, 'd': dress, 'i': img, 'c': capi, 'tg': tag, 'm': mio, 'p': pref};
   Outfit copy({String? id}) => Outfit.from(jsonDecode(jsonEncode(toJson())))..id = id ?? this.id;
 }
@@ -120,7 +123,7 @@ const negozioLook = [
 ];
 
 Outfit _o(String id, String nome, String occ, String dress, String capi, {bool mio = false, bool pref = false}) =>
-    Outfit(id: id, nome: nome, occ: occ, dress: dress, img: id, capi: capi.split(' '), mio: mio, pref: pref, tag: [occ, dress]);
+    Outfit(id: id, nome: nome, occ: occ, dress: dress, img: _fotoDiverse.contains(id) ? null : id, capi: capi.split(' '), mio: mio, pref: pref, tag: [occ, dress]);
 
 List<Outfit> _seedOutfit() => [
       _o('oggi', 'Piumino e pantaloni', 'Università', 'Casual', 'piumino_crema maglione_navy pantaloni_marroni mocassini_neri berretto_panna'),
@@ -128,10 +131,10 @@ List<Outfit> _seedOutfit() => [
       _o('weekend', 'Weekend', 'Università', 'Casual', 'piumino_verde maglione_panna pantaloni_neri mocassini_neri', mio: true),
       _o('softblue', 'Soft blue', 'Università', 'Formale', 'camicia_azzurra gonna_plisse mocassini_bordeaux', mio: true),
       _o('denim', 'Denim layer', 'Università', 'Casual', 'giacca_denim tshirt_bianca pantaloni_bianchi mocassini_marroni', mio: true),
-      _o('uni_sport', 'Felpa rosa', 'Università', 'Sportivo', 'cardigan_rosa pantaloni_neri sneakers_running'),
+      _o('uni_sport', 'Cardigan rosa', 'Università', 'Sportivo', 'cardigan_rosa pantaloni_neri sneakers_running'),
       _o('colloquio', 'Colloquio', 'Ufficio', 'Elegante', 'blazer_bordeaux tshirt_bianca pantaloni_panna mocassini_bordeaux', mio: true),
       _o('blazer', 'Blazer antracite', 'Ufficio', 'Formale', 'blazer_antracite maglione_bordeaux cargo_verde sneakers_bianche', mio: true),
-      _o('cognac', 'Giacca cognac', 'Ufficio', 'Casual', 'giacca_scamosciata dolcevita_nero gonna_nera stivali_neri', mio: true, pref: true),
+      _o('cognac', 'Giacca scamosciata', 'Ufficio', 'Casual', 'giacca_scamosciata dolcevita_nero gonna_nera stivali_neri', mio: true, pref: true),
       _o('uff_eleg', 'Blusa e tubino', 'Ufficio', 'Elegante', 'blusa_panna gonna_bordeaux decollete'),
       _o('uff_form', 'Completo grigio', 'Ufficio', 'Formale', 'blazer_antracite dolcevita_nero pantaloni_grigi decollete'),
       _o('bordeaux', 'Bordeaux chic', 'Serata', 'Casual', 'maglione_bordeaux pantaloni_grigi sneakers_bianche', mio: true),
