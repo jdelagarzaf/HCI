@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
-import 'dart:ui' show PointerDeviceKind;
+import 'dart:ui' show ImageFilter, PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'data.dart';
 import 'guardaroba.dart';
@@ -125,6 +125,7 @@ class _RelookAppState extends State<RelookApp> with WidgetsBindingObserver {
                         data: mq.copyWith(size: size, padding: pad, viewPadding: pad, viewInsets: EdgeInsets.only(bottom: kb), textScaler: mq.textScaler.clamp(maxScaleFactor: 1.15)),
                         child: Material(type: MaterialType.transparency, child: Stack(children: [
                           Positioned.fill(child: child!),
+                          if (kb == 0) Sfuma(h: max(pad.bottom + 3, 12) + 57),
                           if (kb == 0) TabBarV(bottom: pad.bottom),
                           ValueListenableBuilder(valueListenable: _barra, builder: (_, b, _) => AvvisoView(bottom: (b ? 76 : 20) + pad.bottom + kb)),
                         ])),
@@ -163,6 +164,40 @@ class Radice extends StatelessWidget {
               ),
             ),
         ]),
+      );
+}
+
+/// The page melts away behind the tab bar: blur and page colour grow towards the bottom edge.
+/// Real phones get the colour only, for the same reason as [Vetro].
+class Sfuma extends StatelessWidget {
+  final double h;
+  const Sfuma({super.key, required this.h});
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: h,
+        child: IgnorePointer(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([_barra, _menu]),
+            builder: (_, _) {
+              final on = _barra.value && _menu.value == null;
+              return Stack(children: [
+                if (sim && on)
+                  for (final (k, s) in const [(0.0, .8), (.16, 1.2), (.32, 1.8), (.48, 2.6), (.64, 3.6), (.8, 5.0)]) // each strip blurs again what the ones above it already blurred
+                    Positioned(left: 0, right: 0, bottom: 0, top: h * k, child: ClipRect(child: BackdropFilter(filter: ImageFilter.blur(sigmaX: s, sigmaY: s), child: const SizedBox.expand()))),
+                Positioned.fill(
+                  child: AnimatedOpacity(
+                    opacity: on ? 1 : 0,
+                    duration: const Duration(milliseconds: 260),
+                    child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [for (final o in const [0.0, .35, .75, .96]) C.bg.withValues(alpha: o)]))),
+                  ),
+                ),
+              ]);
+            },
+          ),
+        ),
       );
 }
 
