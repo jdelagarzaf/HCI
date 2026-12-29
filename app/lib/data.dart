@@ -85,13 +85,20 @@ class Prodotto {
   final List<String> pezzi;
   final String foto, url; // photo and page on the shop's site
   final List<Prodotto> articoli; // a complete look: the single products to buy
-  const Prodotto(this.id, this.nome, this.brand, this.prezzo, this.capo, {this.img, this.pezzi = const [], this.foto = '', this.url = '', this.articoli = const []});
+  final bool nuovo; // `capo` is only a stand-in for the 3D: the demo wardrobe has nothing like it
+  const Prodotto(this.id, this.nome, this.brand, this.prezzo, this.capo, {this.img, this.pezzi = const [], this.foto = '', this.url = '', this.articoli = const [], this.nuovo = false});
   String get euro => '€${prezzo.toStringAsFixed(prezzo % 1 == 0 ? 0 : 2).replaceAll('.', ',')}';
 }
 
 /// Real products from the public catalogues of the shops (photos stay on their servers). Prices read on 29/12/2026.
 /// `capo` and `pezzi` are the closest demo garments: the 3D room and the try-on use those.
 const negozio = [
+  Prodotto('p_gilet', 'Gilet grigio', 'Ecoalf', 179.9, 'piumino_verde', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCWGAHYSINT00642W26-338_1.jpg?width=500', url: 'https://ecoalf.com/products/sintre-chaleco-reversible-hybrid-mujer-gris-oscuro-melange-aw26', nuovo: true),
+  Prodotto('p_righe', 'Maglia a righe', 'Armedangels', 69.9, 'maglione_panna', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30009279-1716_101.jpg?width=500', url: 'https://www.armedangels.com/en-eu/products/iconic-a-bold-stripe-ls-undyed-black', nuovo: true),
+  Prodotto('p_jeans', 'Jeans neri', 'Armedangels', 99.9, 'pantaloni_neri', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30008709-105_101.jpg?width=500', url: 'https://www.armedangels.com/en-eu/products/mairaa-mom-jean-black', nuovo: true),
+  Prodotto('p_ballerine', 'Ballerine nere', 'Superga', 75, 'mocassini_neri', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS5141IW___917_973dd540-5838-416b-869d-a61a6214a060.jpg?width=500', url: 'https://www.superga.com/it/products/ballerine-woman-2441-velvet-ballerina-total-black-s5141iw-917', nuovo: true),
+  Prodotto('p_baguette', 'Borsa marrone', 'Ecoalf', 79.9, 'shopper_panna', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCWACHBTIKBAYR07W26-939_1.jpg?width=500', url: 'https://ecoalf.com/products/tika-baguette-ajustable-otto-bolso-mujer-oscuro-marron-aw26', nuovo: true),
+  Prodotto('p_sciarpa', 'Sciarpa bordeaux', 'Armedangels', 79.9, 'maglione_bordeaux', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30006522-3639_101.jpg?width=500', url: 'https://www.armedangels.com/en-eu/products/iconic-a-claasas-cotton-velvet-red', nuovo: true),
   Prodotto('p_trench', 'Trench cammello', 'Laagam', 71.98, 'trench', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/2-PRAGUE-CAMEL-TRENCH_jpg.jpg?width=500', url: 'https://laagam.com/products/prague-camel-trench'),
   Prodotto('p_borsa', 'Borsa gialla', 'Alohas', 245, 'borsa_gialla', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/vera-studs-patent-pale-yellow-leather-bag-6.jpg?width=500', url: 'https://alohas.com/products/vera-studs-patent-pale-yellow-leather-bag'),
   Prodotto('p_camicia', 'Camicia azzurra', 'Ecoalf', 99.9, 'camicia_azzurra', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCWGASRCRESP0175W26-147_1.jpg?width=500', url: 'https://ecoalf.com/products/crespo-camisa-mujer-celeste-azul-aw26'),
@@ -137,12 +144,16 @@ const negozioLook = [
 
 /// The men's line. Same rules as above.
 const negozioUomo = [
+  Prodotto('m_righe', 'Camicia a righe', 'Ecoalf', 99.9, 'camicia_azzurra', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGASRALFRS0712W26-020_1.jpg?width=500', url: 'https://ecoalf.com/products/alfredo-rayas-camisa-hombre-blanco-marino-rayas-aw26', nuovo: true),
+  Prodotto('m_jeans', 'Jeans neri', 'Armedangels', 99.9, 'pantaloni_neri', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30007716-105_101.jpg?width=500', url: 'https://www.armedangels.com/en-eu/products/dylaano-black', nuovo: true),
+  Prodotto('m_gilet', 'Gilet verde', 'Ecoalf', 159.9, 'piumino_verde', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAJKSANTO0775W26-500_1.jpg?width=500', url: 'https://ecoalf.com/products/santono-chaleco-hombre-cipres-aw26', nuovo: true),
+  Prodotto('m_sciarpa', 'Sciarpa marrone', 'Ecoalf', 85, 'maglione_bordeaux', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCUACSFSIERS0680W26-378_1.jpg?width=500', url: 'https://ecoalf.com/products/sierra-lana-bufanda-unisex-marron-melange-aw26', nuovo: true),
   Prodotto('m_giacca', 'Cappotto blu', 'Ecoalf', 275, 'cappotto_navy', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAJKPASU00774W26-161_2.jpg?width=500', url: 'https://ecoalf.com/products/pasu-chaqueta-hombre-azul-marino-aw26'),
   Prodotto('p_polo', 'Polo verde', 'Ecoalf', 89.9, 'polo_verde', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAPOPATRI0845W26-500_1.jpg?width=500', url: 'https://ecoalf.com/products/patrick-polo-hombre-cipres-aw26'),
   Prodotto('m_sneakers', 'Sneakers blu', 'Superga', 75, 'sneakers_blu', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS000010___933_23bfa48a-2cd9-4a9c-861e-1b55303c53c4.jpg?width=500', url: 'https://www.superga.com/it/products/le-superga-unisex-2750-cotu-classic-blue-navy-s000010-933'),
   Prodotto('m_cargo', 'Cargo tortora', 'Ecoalf', 129.9, 'cargo_beige', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAPAETHIC0755W26-357_1.jpg?width=500', url: 'https://ecoalf.com/products/ethicargo-pantalon-hombre-duna-aw26'),
   Prodotto('m_felpa', 'Felpa grigia', 'Colorful Standard', 95, 'felpa_zip_grigia', foto: 'https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS1016_Male_OrganicOversizedZipHood-HeatherGrey_2___new.jpg?width=500', url: 'https://colorfulstandard.com/en-it/products/organic-oversized-zip-hood-heather-grey-male'),
-  Prodotto('m_zaino', 'Zaino blu', 'Ecoalf', 99.9, 'shopper_panna', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMACBPBERGE0261W26-161_1.jpg?width=500', url: 'https://ecoalf.com/products/bergen-mochila-hombre-azul-marino-aw26'),
+  Prodotto('m_zaino', 'Zaino blu', 'Ecoalf', 99.9, 'shopper_panna', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMACBPBERGE0261W26-161_1.jpg?width=500', url: 'https://ecoalf.com/products/bergen-mochila-hombre-azul-marino-aw26', nuovo: true),
 ];
 const negozioLookUomo = [
   Prodotto('lm_cappotto', 'Cappotto blu e avorio', 'Ecoalf · Colorful Standard · Armedangels · Superga', 554.9, '', pezzi: ['cappotto_navy', 'maglione_panna', 'denim_indaco', 'sneakers_blu'], articoli: [
@@ -439,6 +450,8 @@ class Store extends ChangeNotifier {
   List<Outfit> get looks => [for (final o in outfit) if (!_nascosta(o)) o];
   /// Shop products for the profile; without a choice, or with "Altro", both lines.
   List<Prodotto> get capiShop => [if (!uomo) ...negozio, if (sesso != 'Donna') ...negozioUomo];
+  /// What Shopping proposes: nothing that looks like a garment already owned.
+  List<Prodotto> get nuoviShop => [for (final p in capiShop) if (!scartati.contains(p.id) && (p.nuovo || !posseduti.any((c) => c.id == p.capo))) p];
   List<Prodotto> get lookShop => [if (!uomo) ...negozioLook, if (sesso != 'Donna') ...negozioLookUomo];
   String categoria(int i) => uomo && i == 1 ? 'Pantaloni' : categorie[i];
   List<Capo> get attivi => [for (final c in posseduti) if (!c.deposito) c];

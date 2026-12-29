@@ -39,7 +39,7 @@ class _GuardarobaState extends State<Guardaroba> {
             })),
           ]),
           const SizedBox(height: 12),
-          Campo(q, 'Cerca un capo, colore, stagione, casa…', icon: L.search, onChanged: (_) => setState(() {}), coda: q.text.isEmpty ? null : Tap(label: 'Cancella ricerca', onTap: () => setState(q.clear), child: const Icon(L.x, size: 18, color: C.bordeaux))),
+          campoCerca(q, () => setState(() {})),
           const SizedBox(height: 16),
           if (trovati != null) ...[
             Text(trovati.isEmpty ? 'Nessun capo trovato' : '${trovati.length} capi trovati', style: t(13, 600, C.testo)),
@@ -79,6 +79,8 @@ class _GuardarobaState extends State<Guardaroba> {
         ]);
       });
 }
+
+final nessuno = Padding(padding: const EdgeInsets.all(24), child: Text('Nessun capo trovato', textAlign: TextAlign.center, style: t(14, 600, C.testo)));
 
 Widget griglia(List<Widget> l) => Column(children: [
       for (var i = 0; i < l.length; i += 2) Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: l[i]), const SizedBox(width: 12), Expanded(child: i + 1 < l.length ? l[i + 1] : const SizedBox())])),
@@ -170,7 +172,11 @@ class DettaglioCapo extends StatelessWidget {
           Text(c.nome, style: t(25, 700)),
           Text('${app.categoria(c.cat)} · Taglia ${c.taglia}${c.brand.isEmpty ? '' : ' · ${c.brand}'}', style: t(13, 400, C.testo)),
           const SizedBox(height: 10),
-          Wrap(spacing: 7, runSpacing: 7, children: [for (final x in [...c.stag, ...c.occ, ...c.dress, ...c.tag]) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(14)), child: Text(x, style: t(11.5, 600)))]),
+          for (final (n, l) in [('Stagione', c.stag), ('Occasione', c.occ), ('Dresscode', c.dress), ('Altri tag', c.tag)])
+            if (l.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 7), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: 78, child: Padding(padding: const EdgeInsets.only(top: 5), child: Text(n, style: t(12, 500, C.testo)))),
+              Expanded(child: Wrap(spacing: 7, runSpacing: 7, children: [for (final x in l) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(14)), child: Text(x, style: t(11.5, 600)))])),
+            ])),
           const SizedBox(height: 16),
           if (c.desiderato) ...[
             Text('È nei Desideri: non fa parte del tuo guardaroba finché non lo compri.', style: t(13, 400, C.testo)),
@@ -182,7 +188,7 @@ class DettaglioCapo extends StatelessWidget {
             Btn('Togli dai Desideri', icon: L.trash2, tono: Tono.chiaro, onTap: () {
               final u = app.act(() => app.rimuovi(c.id));
               nav.currentState!.pop();
-              toast('Tolto dai desideri', undo: u, icon: L.heart);
+              toast('“${c.nome}” tolto dai Desideri', undo: u, icon: L.heart);
             }),
           ] else ...[
           if (c.attesa.isNotEmpty) ...[CartaAttesa(c, onVia: () => nav.currentState!.pop()), const SizedBox(height: 10)],
@@ -197,14 +203,14 @@ class DettaglioCapo extends StatelessWidget {
           Row(children: [
             Expanded(child: Btn(c.lavare ? 'È pulito' : 'Da lavare', icon: L.washingMachine, tono: Tono.chiaro, onTap: () {
               final era = c.lavare, u = app.act(() => era ? app.pulisci([c.id]) : c.lavare = true);
-              toast(era ? 'Capo segnato come pulito' : 'Capo segnato come a lavare', undo: u);
+              toast('“${c.nome}” segnato come ${era ? 'pulito' : 'da lavare'}', undo: u);
             })),
             const SizedBox(width: 10),
             Expanded(child: Btn('Rimuovi capo', icon: L.trash2, tono: Tono.chiaro, fs: 13, onTap: () async {
               if (!await conferma('Rimuovere il capo?', 'Sei sicuro di voler rimuovere il capo dal tuo guardaroba?', 'Rimuovi capo')) return;
               final u = app.act(() => app.rimuovi(c.id));
               nav.currentState!.pop();
-              toast('Capo rimosso dal guardaroba', undo: u);
+              toast('“${c.nome}” rimosso dal guardaroba', undo: u);
             })),
           ]),
           const SizedBox(height: 10),
@@ -354,8 +360,8 @@ class _DaLavareState extends State<DaLavare> {
           titolo: 'Capi da lavare',
           sotto: 'Esclusi dalle proposte di Oggi finché non li segni puliti. Entrano in lista dopo 3 utilizzi.',
           fondo: Btn(sel.isEmpty ? 'Segna come puliti' : 'Segna come puliti (${sel.length})', icon: L.sparkles, onTap: sel.isEmpty ? null : () {
-            final n = sel.length, u = app.act(() => app.pulisci(sel.toList()));
-            toast('$n capi segnati come puliti!', undo: u);
+            final n = sel.length, nome = app.capo(sel.first)?.nome, u = app.act(() => app.pulisci(sel.toList()));
+            toast(n == 1 ? '“$nome” segnato come pulito' : '$n capi segnati come puliti', undo: u);
           }),
           children: [
             for (final (i, c) in l.indexed)
@@ -387,8 +393,11 @@ class ScegliDaLavare extends StatefulWidget {
 
 class _ScegliDaLavareState extends State<ScegliDaLavare> {
   final sel = <String>{};
+  final q = TextEditingController();
   @override
-  Widget build(BuildContext context) => Pagina(
+  Widget build(BuildContext context) {
+    final l = [for (final c in q.text.trim().isEmpty ? app.attivi : app.cerca(q.text)) if (!c.lavare && c.cat != 5) c]..sort((a, b) => b.ultimo - a.ultimo);
+    return Pagina(
         titolo: 'Scegli capi da lavare',
         bar: false,
         fondo: Btn(sel.isEmpty ? 'Conferma' : 'Conferma (${sel.length})', onTap: sel.isEmpty ? null : () {
@@ -398,17 +407,28 @@ class _ScegliDaLavareState extends State<ScegliDaLavare> {
             }
           });
           indietro();
-          toast(sel.length == 1 ? 'Capo segnato come a lavare' : '${sel.length} capi segnati come a lavare', undo: u);
+          toast(sel.length == 1 ? '“${app.capo(sel.first)?.nome}” segnato come da lavare' : '${sel.length} capi segnati come da lavare', undo: u);
         }),
-        children: [GrigliaCapi([for (final c in app.attivi) if (!c.lavare && c.cat != 5) c]..sort((a, b) => b.ultimo - a.ultimo), sel: sel, onTap: (c) => setState(() => sel.contains(c.id) ? sel.remove(c.id) : sel.add(c.id)))],
+        children: [
+          campoCerca(q, () => setState(() {})),
+          const SizedBox(height: 14),
+          if (l.isEmpty) nessuno else GrigliaCapi(l, sel: sel, onTap: (c) => setState(() => sel.contains(c.id) ? sel.remove(c.id) : sel.add(c.id))),
+        ],
       );
+  }
 }
 
-class CapiFermi extends StatelessWidget {
+class CapiFermi extends StatefulWidget {
   const CapiFermi({super.key});
   @override
+  State<CapiFermi> createState() => _CapiFermiState();
+}
+
+class _CapiFermiState extends State<CapiFermi> {
+  final q = TextEditingController();
+  @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
-        final l = app.fermi, anno = [for (final c in l) if (c.fermoGiorni >= 365) c], mesi = [for (final c in l) if (c.fermoGiorni < 365) c];
+        final tutti = app.fermi, trovati = q.text.trim().isEmpty ? null : app.cerca(q.text).toSet(), l = [for (final c in tutti) if (trovati?.contains(c) ?? true) c], anno = [for (final c in l) if (c.fermoGiorni >= 365) c], mesi = [for (final c in l) if (c.fermoGiorni < 365) c];
         List<Widget> sez(String n, List<Capo> l) => l.isEmpty ? [] : [
               Padding(padding: const EdgeInsets.fromLTRB(4, 8, 0, 10), child: Text(n, style: t(13.5, 500, C.testo))),
               griglia([
@@ -430,9 +450,11 @@ class CapiFermi extends StatelessWidget {
               ]),
             ];
         return Pagina(titolo: 'Capi che non usi più', children: [
+          if (tutti.isNotEmpty) ...[campoCerca(q, () => setState(() {})), const SizedBox(height: 8)],
           ...sez('Da 1 anno e più', anno),
           ...sez('Da più di 3 mesi', mesi),
-          if (l.isEmpty) Padding(padding: const EdgeInsets.all(40), child: Text('Nessun capo fermo.', textAlign: TextAlign.center, style: t(15, 600))),
+          if (tutti.isNotEmpty && l.isEmpty) nessuno,
+          if (tutti.isEmpty) Padding(padding: const EdgeInsets.all(40), child: Text('Nessun capo fermo.', textAlign: TextAlign.center, style: t(15, 600))),
         ]);
       });
 }
@@ -483,7 +505,7 @@ class FotoProdotto extends StatelessWidget {
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: Image.network(p.foto, fit: BoxFit.cover, alignment: RegExp('^(Borsa|Mocassini|Sneakers|Scarponcini|Zaino)').hasMatch(p.nome) ? const Alignment(0, .5) : Alignment.topCenter, width: double.infinity, height: double.infinity, semanticLabel: p.nome, errorBuilder: (_, _, _) => p.capo.isEmpty ? const ColoredBox(color: C.crema, child: Icon(L.shirt, color: C.bordo)) : Image.asset('assets/capi/${p.capo}.webp', fit: BoxFit.contain)),
+      child: Image.network(p.foto, fit: BoxFit.cover, alignment: RegExp('^(Borsa|Ballerine|Mocassini|Sneakers|Scarponcini|Zaino)').hasMatch(p.nome) ? const Alignment(0, .5) : Alignment.topCenter, width: double.infinity, height: double.infinity, semanticLabel: p.nome, errorBuilder: (_, _, _) => p.capo.isEmpty ? const ColoredBox(color: C.crema, child: Icon(L.shirt, color: C.bordo)) : Image.asset('assets/capi/${p.capo}.webp', fit: BoxFit.contain)),
     );
   }
 }
@@ -504,7 +526,7 @@ class CartaProdotto extends StatelessWidget {
               FotoProdotto(p),
               Positioned(right: 0, top: 0, child: Tondo(L.heart, label: 'Desideri', s: 34, bg: app.desideri.contains(p.id) ? C.bordeaux : C.crema, fg: app.desideri.contains(p.id) ? Colors.white : C.bordeaux, onTap: () {
                 final era = app.desideri.contains(p.id), u = app.act(() => era ? app.desideri.remove(p.id) : app.desideri.add(p.id));
-                toast(era ? 'Tolto dai desideri' : 'Aggiunto ai desideri', undo: u, icon: L.heart);
+                toast('“${p.nome}” ${era ? 'tolto dai' : 'aggiunto ai'} Desideri', undo: u, icon: L.heart);
               })),
             ]),
           ),

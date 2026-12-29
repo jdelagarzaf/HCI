@@ -59,10 +59,12 @@ class ScegliCapi extends StatefulWidget {
 
 class _ScegliCapiState extends State<ScegliCapi> {
   final sel = <String, Capo>{};
-  static const sez = [('sopra', 'Sopra'), ('sotto', 'Pantaloni e Gonne'), ('abito', 'Vestiti'), ('scarpe', 'Scarpe'), ('fuori', 'Capispalla'), ('testa', 'Cappelli'), ('borsa', 'Borse')];
+  final q = TextEditingController();
+  static const sez = [('sopra', 'Maglie, camicie e felpe'), ('sotto', 'Pantaloni e Gonne'), ('abito', 'Vestiti'), ('scarpe', 'Calzature'), ('fuori', 'Giacche e Cappotti'), ('testa', 'Cappelli'), ('borsa', 'Borse')];
   @override
   Widget build(BuildContext context) {
     final ok = sel['scarpe'] != null && (sel['abito'] != null || (sel['sopra'] != null && sel['sotto'] != null));
+    final visti = [for (final c in q.text.trim().isEmpty ? app.attivi : app.cerca(q.text)) if (!c.lavare) c];
     return Pagina(
       titolo: 'Scegli i capi',
       sotto: '${sel.length} capi selezionati${ok ? '' : ' · servono ${app.uomo ? 'sopra, sotto' : 'sopra e sotto (o un vestito)'} e scarpe'}',
@@ -73,13 +75,15 @@ class _ScegliCapiState extends State<ScegliCapi> {
         Expanded(flex: 2, child: Btn('Vedi anteprima', onTap: !ok ? null : () => go(IlTuoOutfit(Outfit(id: 'm${DateTime.now().millisecondsSinceEpoch}', nome: '${widget.occ} ${widget.dr.toLowerCase()}', occ: widget.occ, dress: widget.dr, tag: [widget.occ, widget.dr], capi: [for (final c in sel.values) c.id])), bar: false))),
       ]),
       children: [
+        campoCerca(q, () => setState(() {})),
+        if (visti.isEmpty) nessuno,
         for (final (s, n) in sez)
-          if (app.attivi.any((c) => c.slot == s && !c.lavare)) ...[
+          if (visti.any((c) => c.slot == s)) ...[
             Padding(padding: const EdgeInsets.fromLTRB(4, 12, 0, 8), child: Text(s == 'sotto' ? app.categoria(1) : n, style: t(14, 700))),
             SizedBox(
               height: 128,
               child: Builder(builder: (_) {
-                final l = [for (final c in app.attivi) if (c.slot == s && !c.lavare) c]..sort((a, b) => (b.occ.contains(widget.occ) ? 1 : 0) - (a.occ.contains(widget.occ) ? 1 : 0));
+                final l = [for (final c in visti) if (c.slot == s) c]..sort((a, b) => (b.occ.contains(widget.occ) ? 1 : 0) - (a.occ.contains(widget.occ) ? 1 : 0));
                 return ListView.builder(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: l.length, itemBuilder: (_, i) => Padding(padding: const EdgeInsets.only(right: 9), child: CapoCard(l[i], box: true, on: sel[s]?.id == l[i].id, onTap: () => setState(() {
                       if (sel[s]?.id == l[i].id) {
                         sel.remove(s);
@@ -328,7 +332,7 @@ class _ChatAIState extends State<ChatAI> {
           ]),
         ),
         SizedBox(height: 34, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 18), children: [for (final c in const ['Più elegante', 'Con il cappotto', 'Cambia colori', 'Per una serata']) Padding(padding: const EdgeInsets.only(right: 8), child: ChipX(c, onTap: () => _chiedi(c)))])),
-        Padding(padding: EdgeInsets.fromLTRB(18, 10, 18, (mq.viewInsets.bottom > 0 ? mq.viewInsets.bottom : mq.padding.bottom) + 12), child: Campo(k, 'Scrivi qui…', h: 56, invio: true, onSubmit: _chiedi, coda: Invio(k, 'Invia', _chiedi))),
+        Padding(padding: EdgeInsets.fromLTRB(18, 10, 18, (mq.viewInsets.bottom > 0 ? mq.viewInsets.bottom : mq.padding.bottom) + 12), child: Campo(k, 'Chiedi a Relook AI…', h: 56, invio: true, onSubmit: _chiedi, coda: Invio(k, 'Invia', _chiedi))),
       ]),
     );
   }

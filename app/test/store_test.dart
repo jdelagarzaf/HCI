@@ -139,6 +139,16 @@ void main() {
     expect([app.posseduti.length, app.tagliePant, app.capo('chelsea')!.taglia], [prima + 1, '42', '39']);
     expect(app.looks.any((o) => o.id.startsWith('uomo_')) || app.capiShop.any(negozioUomo.contains), false);
   });
+  test('Shopping proposes nothing already in the wardrobe, and is never empty', () {
+    for (final (s, n) in [('Donna', 6), ('Uomo', 5), ('Altro', 11)]) {
+      app.cambiaSesso(s);
+      expect(app.nuoviShop.length, n, reason: s);
+      expect(app.nuoviShop.every((p) => p.nuovo), true, reason: s);
+    }
+    app.cambiaSesso('Donna');
+    app.act(() => app.capi.removeWhere((c) => c.id == 'borsa_gialla'));
+    expect(app.nuoviShop.map((p) => p.id), contains('p_borsa')); // no longer owned: worth proposing again
+  });
   test('a save from before the men looks gets them once', () {
     app.act(() => app.sesso = 'Uomo');
     final v = jsonDecode(lsGet('relook.v1')!) as Map..remove('mu')..['outfit'] = [for (final o in app.outfit) if (!o.id.startsWith('uomo_')) o.toJson()];

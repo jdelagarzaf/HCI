@@ -149,4 +149,21 @@ void main() {
     await w.pumpWidget(const SizedBox());
     await w.pump(const Duration(seconds: 20));
   });
+  testWidgets('search narrows the wash list and the outfit builder, and says when nothing matches', (w) async {
+    app.reset();
+    for (final p in [const ScegliDaLavare(), const ScegliCapi('Serata', 'Casual')]) {
+      await w.pumpWidget(MaterialApp(home: Scaffold(body: p)));
+      await w.pump(const Duration(seconds: 1));
+      expect(find.byType(CapoCard), findsWidgets);
+      await w.enterText(find.byType(TextField), 'trench');
+      await w.pump(const Duration(seconds: 1));
+      final nomi = [for (final c in w.widgetList<CapoCard>(find.byType(CapoCard))) c.c.nome];
+      expect(nomi, isNotEmpty);
+      expect(nomi.every((n) => n.toLowerCase().contains('trench')), true, reason: '$nomi');
+      await w.enterText(find.byType(TextField), 'zzz');
+      await w.pump(const Duration(seconds: 1));
+      expect(find.text('Nessun capo trovato'), findsOneWidget);
+      await w.pumpWidget(const SizedBox());
+    }
+  });
 }

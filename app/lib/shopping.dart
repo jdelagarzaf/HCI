@@ -34,9 +34,9 @@ class Shopping extends StatelessWidget {
           const SizedBox(height: 14),
           riga(L.heart, 'Desideri', switch (app.quantiDesideri) { 0 => 'Qui trovi ciò che salvi', 1 => '1 salvato', final n => '$n salvati' }, () => go(const Salvati(sez: 0))),
           const SizedBox(height: 6),
-          Text('I tuoi capi all’ultima moda', style: t(20, 700)),
-          sez('Nuovi capi da abbinare', 'Prodotti veri: dalla scheda apri la pagina del negozio.'),
-          fila(140, [for (final p in app.capiShop) if (!app.scartati.contains(p.id)) carta(FotoProdotto(p), '${p.nome} · ${p.brand}', () => apriProdotto(p))]),
+          Text('Idee per il tuo guardaroba', style: t(20, 700)),
+          sez('Nuovi capi da abbinare', 'Diversi da quelli che hai già. Dalla scheda apri la pagina del negozio.'),
+          fila(140, [for (final p in app.nuoviShop) carta(FotoProdotto(p), '${p.nome} · ${p.brand}', () => apriProdotto(p))]),
           sez('Outfit completi da acquistare', 'Tutti i capi sono da comprare, scelti per il tuo stile.'),
           fila(140, [for (final p in app.lookShop) carta(FotoProdotto(p), p.nome, () => apriProdotto(p))]),
           Padding(padding: const EdgeInsets.only(top: 14), child: Text('Foto e prezzi dei negozi, letti il 29/12/2026: fa fede il loro sito. Relook non è affiliata.', textAlign: TextAlign.center, style: t(11.5, 400, C.testo))),
@@ -74,8 +74,11 @@ class Verifica extends StatelessWidget {
   Widget build(BuildContext context) => PaginaCamera(
         'Verifica se il tuo prossimo acquisto è quello giusto per te',
         'Inquadra il capo intero.',
-        onFoto: (s) => go(Riconosco(s, onFatto: (l) => go(Simili(l.first.$1, l.first.$2), bar: false, replace: true)), bar: false, replace: true),
+        onFoto: _analizza,
+        coda: const VoceCamera(L.link, 'Incolla un link', _link),
       );
+  static void _analizza(String s) => go(Riconosco(s, onFatto: (l) => go(Simili(l.first.$1, l.first.$2), bar: false, replace: true)), bar: false, replace: true);
+  static void _link() => incollaLink(_analizza);
 }
 
 class Simili extends StatelessWidget {
@@ -95,7 +98,7 @@ class Simili extends StatelessWidget {
         Row(children: [
           Expanded(child: Btn('Non lo compro', tono: Tono.chiaro, fs: 13, onTap: () {
             casaBase();
-            toast('Capo scartato · tolto dai suggerimenti');
+            toast('“${c.nome}” scartato', undo: () => go(Simili(c, img), bar: false));
           })),
           const SizedBox(width: 8),
           Expanded(child: Btn('Nei Desideri', icon: L.heart, tono: Tono.chiaro, fs: 13, onTap: () {
@@ -104,7 +107,7 @@ class Simili extends StatelessWidget {
             if (!c.tag.contains('Desiderio')) c.tag.add('Desiderio');
             final u = app.act(() => app.capi.any((x) => x.id == c.id) ? null : app.capi.add(c));
             casaBase();
-            toast('Salvato in Desideri', undo: u, icon: L.heart);
+            toast('“${c.nome}” salvato nei Desideri', undo: u, icon: L.heart);
           })),
         ]),
       ]),
@@ -215,7 +218,7 @@ class _AbbinamentiState extends State<Abbinamenti> {
           const SizedBox(height: 8),
           Text('Possibili acquisti da abbinare', style: t(16, 700)),
           const SizedBox(height: 10),
-          ListenableBuilder(listenable: app, builder: (_, _) => griglia([for (final p in app.capiShop.where((p) => !app.scartati.contains(p.id)).take(4)) CartaProdotto(p)])),
+          ListenableBuilder(listenable: app, builder: (_, _) => griglia([for (final p in app.nuoviShop.take(4)) CartaProdotto(p)])),
         ],
       );
 }

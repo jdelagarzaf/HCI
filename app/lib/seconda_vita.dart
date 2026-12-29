@@ -26,7 +26,7 @@ void secondaVita(Capo c) {
               Navigator.pop(k);
               if (s == 4) {
                 final u = app.act(() => c.ultimo = DateTime.now().millisecondsSinceEpoch);
-                return toast('Tenuto: lo riproporremo nei prossimi outfit', undo: u);
+                return toast('“${c.nome}” tenuto: lo riproporremo nei prossimi outfit', undo: u);
               }
               go([Riuso(c), Vendi(c), Regala(c), Dona(c)][s], bar: false);
             })),
@@ -118,7 +118,7 @@ class _RiusoState extends State<Riuso> {
         titolo: 'Come riusarlo',
         sotto: 'Idee per ${widget.c.nome.toLowerCase()}',
         bar: false,
-        fondo: Btn('Ho trasformato il capo', icon: L.scissors, onTap: () => _via(widget.c, 'Capo trasformato e tolto dal guardaroba attivo')),
+        fondo: Btn('Ho trasformato il capo', icon: L.scissors, onTap: () => _via(widget.c, '“${widget.c.nome}” trasformato e tolto dal guardaroba')),
         children: [
           for (final (i, x) in _idee.indexed)
             In(
@@ -145,7 +145,7 @@ class _RiusoState extends State<Riuso> {
                 ),
               ),
             ),
-          Carta(bg: C.giallino, onTap: () => _via(widget.c, 'Capo tolto dal guardaroba: portalo a un contenitore tessile'), child: Row(children: [const Icon(L.recycle, color: C.bordeaux), const SizedBox(width: 12), Expanded(child: Text('Capo rovinato? Ricicla o smaltisci', style: t(14, 600)))])),
+          Carta(bg: C.giallino, onTap: () => _via(widget.c, '“${widget.c.nome}” tolto dal guardaroba: portalo a un contenitore tessile'), child: Row(children: [const Icon(L.recycle, color: C.bordeaux), const SizedBox(width: 12), Expanded(child: Text('Capo rovinato? Ricicla o smaltisci', style: t(14, 600)))])),
         ],
       );
 }
@@ -180,7 +180,7 @@ class _VendiState extends State<Vendi> {
             js('open', ['https://www.vinted.it/items/new']).ignore();
           }),
           const SizedBox(height: 10),
-          Btn('Venduto ad amici', tono: Tono.chiaro, onTap: () => _via(widget.c, 'Capo segnato come venduto ad amici e rimosso dal guardaroba attivo')),
+          Btn('Venduto ad amici', tono: Tono.chiaro, onTap: () => _via(widget.c, '“${widget.c.nome}” venduto ad amici e tolto dal guardaroba')),
         ]),
         children: [
           SizedBox(height: 210, child: CapoImg(widget.c)),
@@ -238,11 +238,12 @@ class Dona extends StatefulWidget {
 
 class _DonaState extends State<Dona> {
   int s = 0;
-  static const enti = [('Croce Rossa Italiana', 'Cerca la sede più vicina'), ('Caritas', 'Cerca la sede più vicina'), ('Humana People to People', 'Cerca il contenitore più vicino')];
+  // Sample data, and the page says so: the map has the real places.
+  static const enti = [('Croce Rossa Italiana', 'Via Garibaldi 12', 'Lun–Ven 9:00–17:00', '0,8 km'), ('Caritas', 'Piazza San Marco 3', 'Mar e Gio 15:00–18:00', '1,2 km'), ('Humana People to People', 'Contenitore in Via Verdi 40', 'Sempre aperto', '450 m')];
   @override
   Widget build(BuildContext context) => Pagina(
         titolo: 'Dona',
-        sotto: 'Scegli dove portarlo. Distanze di esempio: verifica gli orari sulla mappa.',
+        sotto: 'Scegli dove portarlo. Indirizzi, orari e distanze sono di esempio: verificali sulla mappa.',
         bar: false,
         fondo: Column(children: [
           Btn('Dona a questo ente', icon: L.handHeart, onTap: () => _aspetta(widget.c, 'dono', 'a ${enti[s].$1}')),
@@ -252,7 +253,7 @@ class _DonaState extends State<Dona> {
         children: [
           SizedBox(height: 180, child: CapoImg(widget.c)),
           const SizedBox(height: 14),
-          for (final (i, e) in enti.indexed) Padding(padding: const EdgeInsets.only(bottom: 10), child: Carta(on: s == i, onTap: () => setState(() => s = i), child: Row(children: [const Icon(L.mapPin, color: C.bordeaux, size: 20), const SizedBox(width: 12), Expanded(child: Text(e.$1, style: t(14, 600))), Text(e.$2, style: t(12, 400, C.testo))]))),
+          for (final (i, e) in enti.indexed) Padding(padding: const EdgeInsets.only(bottom: 10), child: Carta(on: s == i, onTap: () => setState(() => s = i), child: Row(children: [const Icon(L.mapPin, color: C.bordeaux, size: 20), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(e.$1, style: t(14, 600)), Text(e.$2, style: t(12, 400, C.testo)), Text(e.$3, style: t(12, 400, C.testo))])), const SizedBox(width: 8), Text(e.$4, style: t(12, 600))]))),
         ],
       );
 }

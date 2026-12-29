@@ -114,16 +114,33 @@ class _MirinoState extends State<Mirino> with SingleTickerProviderStateMixin, Wi
         ),
         const SizedBox(height: 16),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          Tondo(L.images, label: 'Galleria', s: 52, onTap: _scegli),
+          VoceCamera(L.images, 'Galleria', _scegli),
           Tap(
             scala: .86,
             label: 'Scatta',
             onTap: _scatta,
             child: Container(width: 76, height: 76, padding: const EdgeInsets.all(5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.bordeaux, width: 3)), child: const DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: C.bordeaux), child: Icon(L.camera, color: Colors.white, size: 26))),
           ),
-          widget.coda ?? const SizedBox(width: 52),
+          widget.coda ?? const SizedBox(width: 92),
         ]),
       ]);
+}
+
+/// A round camera action with its name underneath.
+class VoceCamera extends StatelessWidget {
+  final IconData icon;
+  final String nome;
+  final VoidCallback onTap;
+  const VoceCamera(this.icon, this.nome, this.onTap, {super.key});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 92,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Tondo(icon, label: nome, s: 52, onTap: onTap),
+          const SizedBox(height: 4),
+          ExcludeSemantics(child: Text(nome, textAlign: TextAlign.center, style: t(11.5, 600))),
+        ]),
+      );
 }
 
 class _Angoli extends CustomPainter {
@@ -186,7 +203,7 @@ class _AggiungiState extends State<Aggiungi> {
         multi ? 'Stendi i capi ben separati, senza sovrapporli.' : 'Inquadra il capo intero: riconosciamo categoria, colore e stagione.',
         sopra: quanti(multi, (v) => setState(() => multi = v)),
         onFoto: (s) => go(multi ? Riconosco(s, multi: true, onFatto: aggiuntiTutti) : Riconosco(s), bar: false, replace: true),
-        coda: const Tondo(L.link, label: 'Incolla un link', s: 52, onTap: incollaLink),
+        coda: const VoceCamera(L.link, 'Incolla un link', incollaLink),
       );
 }
 
@@ -205,21 +222,23 @@ void aggiuntiTutti(List<(Capo, String)> l) {
   toast(l.length == 1 ? '1 capo aggiunto' : '${l.length} capi aggiunti', undo: u);
 }
 
-Future<void> daGalleria() async {
+void _riconosci(String s) => go(Riconosco(s), bar: false);
+
+Future<void> daGalleria([ValueChanged<String> su = _riconosci]) async {
   final s = await js('pick', [false]);
-  if (s.isNotEmpty) go(Riconosco(s), bar: false);
+  if (s.isNotEmpty) su(s);
 }
 
-Future<void> incollaLink() async {
-  final u = await chiedi('Incolla un link', 'https://…', ok: 'Aggiungi', icon: L.link);
+Future<void> incollaLink([ValueChanged<String> su = _riconosci]) async {
+  final u = await chiedi('Incolla un link', 'Link alla foto del capo', ok: 'Continua', icon: L.link);
   if (u == null || u.isEmpty) return;
   if (!u.startsWith('https://')) return toast('Serve un link che inizia con https://', icon: L.triangleAlert);
   try {
     final s = await js('img', [u]);
-    go(Riconosco(s), bar: false);
+    su(s);
   } catch (_) {
     // Shops block cross-site reads and a static site has no proxy.
-    if (await conferma('Il negozio non condivide la foto', 'Questo sito non permette ad altre app di leggere l’immagine. Salva la foto o fai uno screenshot e sceglila dalla galleria.', 'Scegli dalla galleria')) daGalleria();
+    if (await conferma('Il negozio non condivide la foto', 'Questo sito non permette ad altre app di leggere l’immagine. Salva la foto o fai uno screenshot e sceglila dalla galleria.', 'Scegli dalla galleria')) daGalleria(su);
   }
 }
 

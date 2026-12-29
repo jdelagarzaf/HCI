@@ -224,7 +224,7 @@ void scegliOccasione(Rect da) {
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [for (final d in dresscode) ChipX(d, h: 36, on: d == dr, onTap: () => set(() => dr = dr == d ? '' : d))]),
           const SizedBox(height: 18),
-          Campo(k, 'Scrivi qui…', icon: L.sparkles, h: 56, invio: true, onSubmit: chat, coda: Invio(k, 'Chiedi a Relook AI', chat)),
+          Campo(k, 'Chiedi a Relook AI…', icon: L.sparkles, h: 56, invio: true, onSubmit: chat, coda: Invio(k, 'Chiedi a Relook AI', chat)),
           const SizedBox(height: 14),
           Row(children: [
             Expanded(child: Btn('Annulla', tono: Tono.chiaro, onTap: () => Navigator.pop(c))),
