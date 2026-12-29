@@ -2,6 +2,7 @@
 :root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);--soft:cubic-bezier(.22,1,.36,1);--s:1}
 html,body{margin:0;height:100%;overflow:hidden;background:#fffcf7;font-family:'DM Sans',system-ui,sans-serif;color:#450d1d}
 body>canvas{position:fixed;inset:0;display:none}body.r3>canvas:not(#mano){display:block;cursor:grab}body.r3>canvas:active{cursor:grabbing}
+body:not(.r3)>canvas{display:none!important} /* leaving the room also hides the last frame of room and hand (three.js sets an inline display) */
 [hidden]{display:none!important}
 #land{position:fixed;inset:0 auto 0 0;width:min(44vw,560px);padding-left:max(6vw,48px);display:flex;flex-direction:column;justify-content:center;gap:20px;transition:opacity .4s,transform .6s var(--soft)}
 #land .logo{width:190px}#land h1{margin:0;font-size:clamp(34px,4vw,58px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}#land p{margin:0;font-size:17px;line-height:1.55;color:#6b5458;max-width:46ch}
