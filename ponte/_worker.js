@@ -1,0 +1,54 @@
+// Always-on AI bridge for Relook: Cloudflare Pages + Workers AI. No key exists, so none can leak.
+// The Origin check only stops other sites' pages (a script can fake it): the daily limits in D1 are what protects the free quota.
+const MODELLO = '@cf/google/gemma-4-26b-a4b-it'; // reads text and photos
+const TETTO = 450, PERSONA = 150; // requests per day: everybody, one network address (a classroom shares one)
+const ORIGINI = /^(https:\/\/jdelagarzaf\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+
+/** Only what the app sends: 1-2 short messages, at most one small photo inside the request. Returns null for anything else. */
+export function pulisci(messages) {
+  if (!Array.isArray(messages) || !messages.length || messages.length > 2) return null;
+  let testo = 0, foto = 0; const out = [];
+  for (const m of messages) {
+    if (m?.role !== 'system' && m?.role !== 'user') return null;
+    if (typeof m.content === 'string') { testo += m.content.length; out.push({ role: m.role, content: m.content }); continue; }
+    if (!Array.isArray(m.content) || m.content.length > 2) return null;
+    const parti = [];
+    for (const p of m.content) {
+      const u = p?.image_url?.url;
+      if (p?.type === 'text' && typeof p.text === 'string') { testo += p.text.length; parti.push({ type: 'text', text: p.text }); }
+      else if (p?.type === 'image_url' && typeof u === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u) && u.length < 400000) { foto++; parti.push({ type: 'image_url', image_url: { url: u } }); }
+      else return null;
+    }
+    out.push({ role: m.role, content: parti });
+  }
+  return testo && testo < 14000 && foto < 2 ? out : null;
+}
+
+async function conta(db, giorno, chi) {
+  return (await db.prepare('INSERT INTO usi (giorno, chi, n) VALUES (?1, ?2, 1) ON CONFLICT (giorno, chi) DO UPDATE SET n = n + 1 RETURNING n').bind(giorno, chi).first()).n;
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const o = req.headers.get('Origin') || '';
+    if (!ORIGINI.test(o)) return new Response(null, { status: 403 });
+    const h = { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Max-Age': '86400', Vary: 'Origin', 'Content-Type': 'application/json' };
+    const manda = (status, corpo = null) => new Response(corpo && JSON.stringify(corpo), { status, headers: h });
+    if (req.method === 'OPTIONS') return manda(204);
+    if (req.method !== 'POST' || new URL(req.url).pathname !== '/v1/chat/completions') return manda(404);
+    if (+(req.headers.get('Content-Length') || 0) > 500000) return manda(413);
+    let messages; try { messages = pulisci(JSON.parse(await req.text()).messages); } catch { }
+    if (!messages) return manda(400);
+    try {
+      const giorno = new Date().toISOString().slice(0, 10);
+      // The address is stored only as a hash that changes every day, and yesterday's rows are deleted.
+      const chi = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(giorno + env.SALE + req.headers.get('CF-Connecting-IP'))))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+      if (await conta(env.DB, giorno, chi) > PERSONA) return manda(429);
+      const tot = await conta(env.DB, giorno, 'tutti'); if (tot > TETTO) return manda(429);
+      if (tot === 1) ctx.waitUntil(env.DB.prepare('DELETE FROM usi WHERE giorno < ?').bind(giorno).run());
+      const r = await env.AI.run(MODELLO, { messages, max_tokens: 700, temperature: .3, chat_template_kwargs: { enable_thinking: false } });
+      const content = r?.choices?.[0]?.message?.content ?? r?.response;
+      return typeof content === 'string' ? manda(200, { choices: [{ message: { role: 'assistant', content } }] }) : manda(502);
+    } catch (e) { console.error(e); return manda(503); }
+  },
+};

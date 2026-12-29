@@ -53,6 +53,9 @@ void main() {
     final o = Ia.outfitDa({'capi': ['maglione_panna', 'pantaloni_neri', 'mocassini_neri', 'inventato', 'jeans_scuri'], 'occasione': 'Boh'})!;
     expect(o.capi, ['maglione_panna', 'pantaloni_neri', 'mocassini_neri']);
     expect(occasioni, contains(o.occ));
+    final b = Ia.outfitDa({'capi': ['blazer_bordeaux', 'pantaloni_panna', 'mocassini_marroni'], 'occasione': 'Ufficio'})!; // no shirt from the model
+    expect(b.capi.length, 4);
+    expect(b.capi.map((id) => app.capo(id)!.slot).toSet(), {'fuori', 'sopra', 'sotto', 'scarpe'});
   });
 
   test('forecast starts from the place\'s current hour', () {

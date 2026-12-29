@@ -63,7 +63,7 @@ class Profilo extends StatelessWidget {
           const SizedBox(height: 12),
           voce('Notifiche', ['Outfit ${app.notMattina ? app.oraMattina : 'spento'}', 'Cambio stagione ${app.notStagione ? 'attivo' : 'spento'}'].join(' · '), () => go(const Notifiche(), bar: false)),
           voce('Impostazioni e privacy', 'Dispositivi collegati · Guardaroba privato', () => go(const Privacy(), bar: false)),
-          voce('Relook AI', Ia.attiva ? 'Collegata' : 'Sul dispositivo · collega OpenRouter gratis', () => go(const ImpostaIa(), bar: false)),
+          voce('Relook AI', Ia.attiva ? 'Collegata' : 'Spenta · regole sul dispositivo', () => go(const ImpostaIa(), bar: false)),
           voce('Dispositivi', 'Occhiali e Smart Mirror', () => go(const Dispositivi(), bar: false)),
           voce('Salvati', 'Desideri e preferiti', () => go(const Salvati(), bar: false)),
           voce('Aiuto e supporto', 'Guide e domande frequenti', () => go(const Aiuto(), bar: false)),
@@ -592,7 +592,7 @@ class Privacy extends StatelessWidget {
   const Privacy({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) => Pagina(titolo: 'Impostazioni e privacy', bar: false, children: [
-        Carta(child: Text('Guardaroba, foto e preferenze restano su questo dispositivo. Il riconoscimento gira nel browser. Le foto dello Shopping arrivano dai siti dei negozi. Escono solo: coordinate della casa verso Open-Meteo per il meteo e, se lo colleghi, richieste al servizio AI scelto in Relook AI (con la fascia d’età, se l’hai indicata).', style: t(13.5))),
+        Carta(child: Text('Guardaroba, foto e preferenze restano su questo dispositivo. Il riconoscimento gira nel browser. Le foto dello Shopping arrivano dai siti dei negozi. Escono solo: coordinate della casa verso Open-Meteo per il meteo e, quando scrivi a Relook AI, la richiesta con i nomi dei capi e la fascia d’età, se l’hai indicata. Le foto vanno all’AI solo se lo attivi. Puoi scollegarla da Profilo › Relook AI.', style: t(13.5))),
         const SizedBox(height: 14),
         riga(L.userRound, 'Il mio nome', app.nome, () async {
           final v = await chiedi('Il tuo nome', 'Nome', iniziale: app.nome);

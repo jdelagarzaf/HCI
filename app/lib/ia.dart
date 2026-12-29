@@ -8,12 +8,10 @@ import 'ui.dart';
 /// Garment types the photo model may answer with -> category and preset. Anything else is ignored.
 const tipi = {'giacca': (0, 'jacket'), 'cappotto': (0, 'coat'), 'pantaloni': (1, 'pants'), 'gonna': (1, 'skirt'), 't-shirt': (2, 'tee'), 'maglione': (3, 'tee'), 'felpa': (3, 'hoodie'), 'scarpe': (4, 'shoes'), 'borsa': (5, 'bag'), 'cappello': (5, 'hat'), 'abito': (6, 'dress'), 'camicia': (7, 'shirt')};
 
-/// True while testing on the Mac: ponte_ia.py then holds the NVIDIA key, the app only knows its address.
-final locale = const ['localhost', '127.0.0.1'].contains(Uri.base.host);
+/// Relook's own bridge (ponte/_worker.js), always on. It needs no key: the second value only fills the field.
+const ponte = ('https://relook-ai.pages.dev/v1', 'relook');
 
-const _ponte = ('http://127.0.0.1:8124/v1', 'ponte-locale');
-
-/// OpenRouter (free models) or any OpenAI-compatible server such as FreeLLMAPI. Everything has a local fallback, so null simply means "use the built-in rules".
+/// Relook's bridge, OpenRouter or any OpenAI-compatible server. Everything has a local fallback, so null simply means "use the built-in rules".
 class Ia {
   static const _k = 'relook.ia'; // kept apart from the wardrobe save: it holds the key
   static String url = '', key = '';
@@ -21,8 +19,9 @@ class Ia {
   static void load() {
     try {
       final m = jsonDecode(lsGet(_k) ?? '{}');
-      url = m['url'] ?? (locale ? _ponte.$1 : ''); // on the Mac it works at once; after "Scollega" the saved value is empty, not missing
-      key = m['key'] ?? (locale ? _ponte.$2 : '');
+      final nuovo = m['url'] == null || '${m['url']}'.contains(':8124'); // never set, or the old bridge on the Mac; after "Scollega" it is empty, not missing
+      url = nuovo ? ponte.$1 : m['url'];
+      key = nuovo ? ponte.$2 : m['key'] ?? '';
       foto = m['foto'] ?? false;
     } catch (_) {}
   }
@@ -53,7 +52,7 @@ class Ia {
       {
         'role': 'system',
         'content': 'Sei Relook AI, assistente di stile. Rispondi in italiano, massimo 2 frasi, senza emoji. ${app.meteo.noto ? 'Meteo: ${app.meteo.breve}, probabilità di pioggia ${app.meteo.pioggiaOggi}%.' : 'Meteo sconosciuto: non nominarlo.'} Colori amati: ${app.colori.join(', ')}. Stagione armocromatica: ${app.stagione}.${app.eta.isEmpty ? '' : ' Fascia d’età: ${app.eta}.'} '
-            'Componi un outfit SOLO con gli id del guardaroba: un vestito oppure un sopra e un sotto, più scarpe, eventuale capospalla e accessori. '
+            'Componi un outfit SOLO con gli id del guardaroba: un vestito oppure un sopra e un sotto, più scarpe, eventuale capospalla e accessori. Sotto giacca o blazer serve sempre anche un sopra. '
             'Rispondi solo con JSON: {"testo":"...","nome":"nome breve","occasione":"una tra ${occasioni.join(', ')}","dresscode":"una tra ${dresscode.join(', ')}","capi":["id"]}. Se la domanda non chiede un outfit lascia capi vuoto.\n'
             'Guardaroba (id|nome|tipo):\n${l.take(120).map((c) => '${c.id}|${c.nome}|${c.slot}').join('\n')}',
       },
@@ -85,8 +84,15 @@ class Ia {
       visti.remove('sopra');
       visti.remove('sotto');
     }
-    if (!visti.containsKey('scarpe') || !(visti.containsKey('abito') || (visti.containsKey('sopra') && visti.containsKey('sotto')))) return null;
     final String occ = occasioni.contains(m['occasione']) ? m['occasione'] : app.occ, dr = dresscode.contains(m['dresscode']) ? m['dresscode'] : 'Casual';
+    final serve = visti.containsKey('abito') ? const ['abito', 'scarpe'] : const ['sopra', 'sotto', 'scarpe'];
+    final manca = [for (final s in serve) if (!visti.containsKey(s)) s];
+    if (manca.length > 1) return null;
+    if (manca.isNotEmpty) { // models forget the shirt under a blazer: the built-in rules pick that one piece
+      final c = app.genera(occ, dr, con: [for (final c in visti.values) c.id])?.capi.map(app.capo).nonNulls.where((c) => c.slot == manca.first).firstOrNull;
+      if (c == null) return null;
+      visti[manca.first] = c;
+    }
     final ids = [for (final c in visti.values) c.id];
     return Outfit(id: 'g${ids.join('-').hashCode.toRadixString(36)}', nome: m['nome'] is String && m['nome'] != '' ? m['nome'] : '$occ ${dr.toLowerCase()}', occ: occ, dress: dr, capi: ids, tag: [occ, dr]);
   }
@@ -127,7 +133,7 @@ class ImpostaIa extends StatefulWidget {
 }
 
 class _ImpostaIaState extends State<ImpostaIa> {
-  final u = TextEditingController(text: Ia.url.isNotEmpty ? Ia.url : locale ? _ponte.$1 : 'https://openrouter.ai/api/v1'), k = TextEditingController(text: Ia.key.isEmpty && locale ? _ponte.$2 : Ia.key);
+  final u = TextEditingController(text: Ia.attiva ? Ia.url : ponte.$1), k = TextEditingController(text: Ia.attiva ? Ia.key : ponte.$2);
   bool foto = Ia.foto, prova = false;
   String esito = '';
 
@@ -168,7 +174,7 @@ class _ImpostaIaState extends State<ImpostaIa> {
   @override
   Widget build(BuildContext context) => Pagina(
         titolo: 'Relook AI',
-        sotto: locale ? 'Sul Mac usa NVIDIA attraverso ponte_ia.py, che deve restare acceso. “Verifica e collega” controlla che risponda.' : 'Crea una chiave gratuita su openrouter.ai/keys e incollala qui. Senza, Relook usa le regole sul dispositivo.',
+        sotto: 'Già pronta e gratuita, senza chiave. Finite le richieste del giorno, o se la scolleghi, Relook usa le regole sul dispositivo.',
         bar: false,
         fondo: Column(children: [
           Btn(prova ? 'Verifico…' : 'Verifica e collega', icon: L.sparkles, onTap: prova ? null : _salva),
@@ -184,7 +190,7 @@ class _ImpostaIaState extends State<ImpostaIa> {
             ),
         ]),
         children: [
-          etichetta('SERVIZIO (OpenRouter o server compatibile)'),
+          etichetta('SERVIZIO (Relook, OpenRouter o server compatibile)'),
           Campo(u, 'https://…/v1', icon: L.link, tipo: TextInputType.url),
           etichetta('CHIAVE'),
           Campo(k, 'sk-or-…', icon: L.lock, pwd: true),
@@ -194,11 +200,11 @@ class _ImpostaIaState extends State<ImpostaIa> {
             child: Row(children: [
               Spunta(foto),
               const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Usala anche per le foto dei capi', style: t(14, 600)), Text('Le foto ritagliate vengono inviate al servizio AI. I modelli gratuiti possono conservarle.', style: t(12, 400, C.testo))])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Usala anche per le foto dei capi', style: t(14, 600)), Text('Le foto ritagliate vengono inviate al servizio AI. Altri servizi gratuiti possono conservarle.', style: t(12, 400, C.testo))])),
             ]),
           ),
           if (esito.isNotEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(esito, textAlign: TextAlign.center, style: t(13, 600, C.bordeaux))),
-          Padding(padding: const EdgeInsets.all(8), child: Text('La chiave resta solo su questo dispositivo. Le richieste e i nomi dei capi vengono inviati al servizio AI.', textAlign: TextAlign.center, style: t(12, 400, C.testo))),
+          Padding(padding: const EdgeInsets.all(8), child: Text('Quando scrivi a Relook AI, la richiesta, i nomi dei capi e la fascia d’età vengono inviati al servizio (quello di Relook gira su Cloudflare). Una tua eventuale chiave resta su questo dispositivo.', textAlign: TextAlign.center, style: t(12, 400, C.testo))),
         ],
       );
 }

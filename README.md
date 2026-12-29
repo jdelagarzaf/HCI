@@ -21,9 +21,12 @@ Servono Flutter 3.41.9 (stable) e Node 22 o più recente.
 5. `./pubblica.sh`: rifà i test, compila e aggiorna il sito (solo la cartella `relook/` del ramo `web`).
 
 ## AI
-Profilo › Relook AI: ognuno incolla la propria chiave di openrouter.ai (modello `openrouter/free`) o l'indirizzo di un server compatibile. Mai mettere una chiave nel codice: il repo è pubblico. Senza chiave funzionano le regole sul dispositivo.
+Funziona subito, senza chiavi e senza computer acceso: l'app parla con `https://relook-ai.pages.dev`, il ponte in `ponte/_worker.js` (Cloudflare Pages + Workers AI, piano gratuito, modello Gemma 4).
+- Limiti al giorno: 450 richieste in tutto, 150 per rete. Finite quelle, l'app usa le regole sul dispositivo.
+- Risponde solo al sito e a `localhost`. Per un altro indirizzo va aggiunto in `ORIGINI`.
+- Prova: `node ponte/prova.mjs`. Lo pubblica solo chi ha l'account Cloudflare: `npx wrangler pages deploy ponte --project-name relook-ai --branch main`.
 
-NVIDIA non accetta richieste dal browser: `python3 ponte_ia.py` fa da ponte, solo su questo computer. Legge la chiave da `~/.config/relook/nvidia.env` (`NVIDIA_API_KEY=...`) e risponde solo all'app aperta su `localhost:8123`.
+Da Profilo › Relook AI si può scollegare o usare un altro servizio con la propria chiave. Mai mettere una chiave nel codice: il repo è pubblico.
 
 ## Limiti noti
 - Account locale: nessun server, la password non viene salvata.
