@@ -160,9 +160,8 @@ void main() {
     expect(app.capi.length, 111);
     await tocca('Parto da zero');
     await tocca('Continua');
-    for (final x in ['Università', 'Ufficio', 'Serata']) {
-      await tocca(x);
-    }
+    expect(app.posti, isEmpty); // nothing is chosen beforehand
+    await tocca('Sport');
     for (var i = 0; i < 6; i++) {
       await tocca('Continua');
     }

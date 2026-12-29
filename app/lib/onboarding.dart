@@ -138,11 +138,11 @@ class _SetupState extends State<Setup> {
   int p = 0;
   bool avanti = true;
   static const tit = ['Quanti anni hai?', 'Da quale guardaroba parti?', 'Dove vai di solito?', 'Che stile ti somiglia?', 'I colori che ami', 'La tua stagione', 'Le tue taglie', 'Casa, meteo e avvisi', 'Carica i tuoi capi'];
-  static const sot = ['Facoltativo: aiuta Relook AI a darti consigli adatti.', 'Puoi cambiare idea in ogni momento dalle Impostazioni.', 'Scegli tutte le occasioni per cui ti vesti.', 'Puoi sceglierne più di uno.', 'Li useremo più spesso nei tuoi outfit.', 'Se la conosci, i consigli seguiranno la tua palette.', 'Scegline anche più di una per categoria.', 'Decidi tu cosa può usare Relook.', 'Comincia da 5 o 6 capi che usi spesso.\nCategoria, colore e stagione li riconosciamo noi.'];
+  static const sot = ['Facoltativo: aiuta Relook AI a darti consigli adatti.', 'Puoi cambiare idea in ogni momento dalle Impostazioni.', 'Scegline quante vuoi: la prima apre la tua Home.', 'Puoi sceglierne più di uno: il primo conta di più.', 'Li useremo più spesso nei tuoi outfit.', 'Se la conosci, i consigli seguiranno la tua palette.', 'Scegline anche più di una per categoria.', 'Decidi tu cosa può usare Relook.', 'Comincia da 5 o 6 capi che usi spesso.\nCategoria, colore e stagione li riconosciamo noi.'];
   bool get _ultimo => p == tit.length - 1;
   void _s() => setState(() {});
   void _vai(int d) {
-    if (p == 2 && app.posti.any(occasioni.contains)) app.occ = app.occasioniMie.first; // the home opens on a place they really go to
+    if (d > 0 && p + d == tit.length - 1) app.applicaQuestionario(); // before the last step, which has two ways out
     app.save();
     if (p + d >= tit.length) return entra();
     if (p + d < 0) return indietro();
@@ -152,7 +152,6 @@ class _SetupState extends State<Setup> {
     });
   }
 
-  static const _posti = [('Università', 'Università', L.graduationCap), ('Ufficio', 'Ufficio', L.briefcase), ('Serata', 'Serata', L.moon), ('Sport', 'Sport', L.dumbbell), ('Aperitivo', 'Aperitivo', L.martini), ('Viaggi', 'Viaggio', L.luggage), ('Cerimonie', 'Cerimonia', L.sparkles), ('Casa', 'Casa', L.house)];
   Widget _passo() => switch (p) {
         0 => sceltaEta(_s),
         1 => Column(children: [
@@ -168,11 +167,7 @@ class _SetupState extends State<Setup> {
                 ),
               ),
           ]),
-        2 => LayoutBuilder(
-            builder: (_, k) => Wrap(spacing: 10, runSpacing: 12, children: [
-              for (final (i, (n, id, ic)) in _posti.indexed) SizedBox(width: (k.maxWidth - 10.5) / 2, child: In(i: i, child: Scelta(n, icon: ic, on: app.posti.contains(id), onTap: () => setState(() => app.posti.contains(id) ? app.posti.remove(id) : app.posti.add(id))))),
-            ]),
-          ),
+        2 => sceltaPosti(_s),
         3 => scegliStili(app.stili, _s),
         4 => scegliColori(app.colori, _s),
         5 => Column(children: [

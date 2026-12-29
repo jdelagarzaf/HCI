@@ -336,7 +336,7 @@ class Campo extends StatelessWidget {
 }
 
 /// The wardrobe's search field, shared by every page where a garment has to be found.
-Widget campoCerca(TextEditingController q, VoidCallback su, [String hint = 'Cerca un capo, colore, stagione, casa…']) => Campo(q, hint, icon: L.search, onChanged: (_) => su(), coda: q.text.isEmpty ? null : Tap(label: 'Cancella ricerca', onTap: () {
+Widget campoCerca(TextEditingController q, VoidCallback su, {double h = 50}) => Campo(q, 'Cerca un capo, colore, stagione, casa…', h: h, icon: L.search, onChanged: (_) => su(), coda: q.text.isEmpty ? null : Tap(label: 'Cancella ricerca', onTap: () {
       q.clear();
       su();
     }, child: const Icon(L.x, size: 18, color: C.bordeaux)));

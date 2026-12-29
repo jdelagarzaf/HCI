@@ -38,7 +38,7 @@ class _OggiState extends State<Oggi> {
           listenable: app,
           builder: (c, _) {
             final mq = MediaQuery.of(c), l = app.proposte();
-            final k = [app.occ, app.dress, app.sesso, app.stagione, app.freddo, ...app.stili, '', ...app.colori].join('/'); // new tastes start again from the best look
+            final k = '${app.occ}/${app.dress}/${app.gusti}';
             // A look confirmed anywhere (here, glasses, mirror) comes on screen; otherwise stay on the same look even if the list was reordered.
             final conf = app.confermato?.id, oggi = {for (final o in app.diOggi) o.id}, nuovo = k != _k || (conf != null && !_conf.contains(conf));
             final q = l.indexWhere((o) => o.id == (nuovo ? conf : _id)), n = q >= 0 ? q : nuovo || i >= l.length ? 0 : i;
@@ -189,7 +189,7 @@ class _Saluto extends StatelessWidget {
       Text(app.nome.isEmpty ? '$s,' : '$s ${app.nome.split(' ').first},', maxLines: 1, overflow: TextOverflow.ellipsis, style: t(15.5, 400, C.testo)),
       Text('${switch (app.sesso) { 'Donna' => 'Sei pronta', 'Uomo' => 'Sei pronto', _ => 'Tutto pronto' }}\nper andare', style: big),
       Row(children: [
-        Text(switch (app.occ) { 'Aperitivo' => 'all’', 'Festa' || 'Cerimonia' => 'a una ', _ => 'in ' }, style: big),
+        Text(switch (app.occ) { 'Aperitivo' => 'all’', 'Festa' || 'Cerimonia' => 'a una ', 'Casa' => 'a ', _ => 'in ' }, style: big),
         Flexible(
           child: Builder(builder: (c) => Tap(
             label: 'Cambia occasione',
@@ -215,8 +215,8 @@ class _Saluto extends StatelessWidget {
 
 void scegliOccasione(Rect da) {
   var occ = app.occ, dr = app.dress;
-  final mie = app.occasioniMie, n = app.posti.where(occasioni.contains).length.clamp(4, 8);
-  var tutte = n == 8 || !mie.take(n).contains(occ);
+  final mie = app.occasioniMie, n = app.posti.where(occasioni.contains).length.clamp(4, occasioni.length);
+  var tutte = n == occasioni.length || !mie.take(n).contains(occ);
   final k = TextEditingController();
   foglio(da: da, (c) => StatefulBuilder(builder: (c, set) {
         void chat(String s) {
@@ -229,7 +229,7 @@ void scegliOccasione(Rect da) {
           Text('OCCASIONE', style: t(12, 700)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            for (final o in mie.take(tutte ? 8 : n)) ChipX(o, h: 36, on: o == occ, onTap: () => set(() => occ = o)),
+            for (final o in mie.take(tutte ? mie.length : 4)) ChipX(o, h: 36, on: o == occ, onTap: () => set(() => occ = o)),
             if (!tutte) Tap(onTap: () => set(() => tutte = true), child: Padding(padding: const EdgeInsets.all(8), child: Text('Vedi tutte le occasioni ›', style: t(12, 600)))),
           ]),
           const SizedBox(height: 18),
