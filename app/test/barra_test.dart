@@ -4,9 +4,44 @@ import 'package:relook/data.dart';
 import 'package:relook/guardaroba.dart';
 import 'package:relook/home.dart';
 import 'package:relook/main.dart';
+import 'package:relook/profilo.dart';
 import 'package:relook/ui.dart';
 
 void main() {
+  testWidgets('the bell lists the notices, each opens its section, then they count as read', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    app.reset();
+    apriNotifiche = () => go(const CentroNotifiche(), bar: false);
+    Future<void> attendi() async {
+      for (var i = 0; i < 5; i++) {
+        await w.pump(const Duration(milliseconds: 400));
+      }
+    }
+
+    expect(app.nuove, isNotEmpty);
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Guardaroba()));
+    await attendi();
+    for (final (titolo, tipo) in [('Capi da lavare', DaLavare), ('Capi che non usi più', CapiFermi), if (app.notifiche.any((n) => n.tipo == 'stagione')) ('Cambio di stagione', CambioStagione)]) {
+      apriNotifiche();
+      await attendi();
+      expect(app.nuove, isEmpty);
+      await w.tap(find.descendant(of: find.byType(CentroNotifiche), matching: find.text(titolo)));
+      await attendi();
+      expect(find.byType(tipo), findsOneWidget);
+      nav.currentState!.popUntil((r) => r.isFirst);
+      await attendi();
+    }
+    app.act(() => app.capi.firstWhere((c) => !c.lavare).lavare = true);
+    expect(app.nuove, hasLength(1)); // one more garment to wash is news
+    app.act(() => app.notLavare = false);
+    expect(app.notifiche.any((n) => n.tipo == 'lavare'), isFalse);
+    app.notLavare = true;
+    expect(w.takeException(), isNull);
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 5));
+  });
   _barra();
   testWidgets('season change is confirmed without the tab bar on top', (w) async {
     w.view.physicalSize = const Size(390, 844);

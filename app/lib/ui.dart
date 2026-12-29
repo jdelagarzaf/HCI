@@ -471,6 +471,7 @@ class Pagina extends StatelessWidget {
           if (logo) const Padding(padding: EdgeInsets.only(left: 10), child: Logo()) else if (indietro_) Tap(scala: .86, label: 'Indietro', onTap: onBack ?? () => indietro(), child: Container(width: 34, height: 34, decoration: BoxDecoration(shape: BoxShape.circle, color: C.bg, border: Border.all(color: C.scuro)), child: const Icon(L.arrowLeft, size: 19, color: C.scuro))),
           const Spacer(),
           ?azione,
+          if (logo && profilo && bar) Padding(padding: const EdgeInsets.only(right: 10), child: _campanella()),
           if (profilo) Tap(scala: .88, label: 'Profilo', onTap: () => apriProfilo(), child: iconaPersona(33)),
         ]),
       ),
@@ -503,7 +504,25 @@ class Pagina extends StatelessWidget {
   }
 }
 
-late VoidCallback apriProfilo;
+late VoidCallback apriProfilo, apriNotifiche;
+
+/// Bell next to the profile, with how many notices are still unread.
+Widget _campanella() {
+  final n = app.nuove.length;
+  return Tap(
+    scala: .88,
+    label: n == 0 ? 'Notifiche' : 'Notifiche, $n da leggere',
+    onTap: () => apriNotifiche(),
+    child: SizedBox(
+      width: 38,
+      height: 38,
+      child: Stack(alignment: Alignment.center, children: [
+        const Icon(L.bell, size: 25, color: C.bordeaux),
+        if (n > 0) Positioned(right: 1, top: 1, child: Container(width: 17, height: 17, alignment: Alignment.center, decoration: BoxDecoration(color: C.bordeaux, shape: BoxShape.circle, border: Border.all(color: C.bg, width: 1.5)), child: Text('$n', textScaler: TextScaler.noScaling, style: t(9.5, 700, C.crema).copyWith(height: 1)))),
+      ]),
+    ),
+  );
+}
 
 // ---------- toast with real undo
 class Avviso {

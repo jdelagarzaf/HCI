@@ -15,7 +15,7 @@ import 'package:relook/seconda_vita.dart';
 import 'package:relook/shopping.dart';
 import 'package:relook/ui.dart';
 
-const _vuoti = ['Oggi', 'Guardaroba', 'Shopping', 'ScegliCapi', 'CreaOccasione', 'MieiOutfit', 'ChatAI', 'Categoria', 'CambioStagione', 'CapiFermi', 'DaLavare', 'ScegliDaLavare', 'Salvati', 'Profilo', 'Case_', 'OutfitIndossati', 'Preferenze', 'Privacy', 'Setup', 'Aggiungi', 'Verifica'];
+const _vuoti = ['Oggi', 'Guardaroba', 'Shopping', 'ScegliCapi', 'CreaOccasione', 'MieiOutfit', 'ChatAI', 'Categoria', 'CambioStagione', 'CapiFermi', 'DaLavare', 'ScegliDaLavare', 'Salvati', 'CentroNotifiche', 'Profilo', 'Case_', 'OutfitIndossati', 'Preferenze', 'Privacy', 'Setup', 'Aggiungi', 'Verifica'];
 
 /// Every page must lay out on a phone, with and without a home, without a single framework error.
 void main() {
@@ -39,7 +39,7 @@ void main() {
     'CambioStagione': () => const CambioStagione(), 'CapiFermi': () => const CapiFermi(), 'DaLavare': () => const DaLavare(), 'ScegliDaLavare': () => const ScegliDaLavare(), 'Salvati': () => const Salvati(),
     'Riuso': () => Riuso(app.capo('trench')!), 'Vendi': () => Vendi(app.capo('trench')!), 'Regala': () => Regala(app.capo('trench')!), 'Dona': () => Dona(app.capo('trench')!),
     'Profilo': () => const Profilo(), 'Case_': () => const Case_(), 'OutfitIndossati': () => const OutfitIndossati(), 'Preferenze': () => const Preferenze(), 'Armocromia': () => const Armocromia(),
-    'ScopriStagione': () => const ScopriStagione(), 'Dispositivi': () => const Dispositivi(), 'Notifiche': () => const Notifiche(), 'Privacy': () => const Privacy(), 'Aiuto': () => const Aiuto(),
+    'ScopriStagione': () => const ScopriStagione(), 'Dispositivi': () => const Dispositivi(), 'Notifiche': () => const Notifiche(), 'CentroNotifiche': () => const CentroNotifiche(), 'Privacy': () => const Privacy(), 'Aiuto': () => const Aiuto(),
     'ImpostaIa': () => const ImpostaIa(), 'PaginaMeteo': () => const PaginaMeteo(), 'Benvenuto': () => const Benvenuto(), 'Accesso': () => const Accesso(nuovo: true), 'Setup': () => const Setup(), 'CaricaCapi': () => const CaricaCapi(),
     'Aggiungi': () => const Aggiungi(), 'Verifica': () => const Verifica(),
   };

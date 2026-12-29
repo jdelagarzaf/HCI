@@ -142,4 +142,11 @@ void main() {
     expect(r, 'Richieste precedenti: cena\nUltima proposta, da non ripetere: Abito nero.\nNuova richiesta: cambia colori\nRispondi solo con il JSON.');
     expect(Ia.richiesta('cena', [['ai', 'Ciao!']]), 'Nuova richiesta: cena\nRispondi solo con il JSON.');
   });
+  test('favourite colours match garment names, plurals included', () {
+    expect(haTinta('Mocassini neri', 'Nero'), isTrue);
+    expect(haTinta('Sneakers rosse', 'Rosso'), isTrue);
+    expect(haTinta('Blusa panna', 'Blu'), isFalse);
+    expect(tinte.length % 4, 0);
+    expect(tinte.keys, containsAll(['Bordeaux', 'Panna', 'Denim', 'Nero', 'Bianco', 'Verde oliva', 'Cammello', 'Rosa', 'Giallo'])); // already saved by users
+  });
 }

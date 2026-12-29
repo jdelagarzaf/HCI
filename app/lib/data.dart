@@ -178,6 +178,20 @@ class Meteo {
   String get breve => noto ? '$ora° a $casa' : casa.isEmpty ? 'meteo da impostare' : casa;
 }
 
+/// Favourite colours, one family of four per row, in rainbow order. The pattern finds them in garment names.
+const tinte = {
+  'Corallo': (0xfff47c68, 'corall'), 'Rosso': (0xffd0242c, 'ross[oaie]'), 'Mattone': (0xff9c3a2c, 'mattone'), 'Bordeaux': (0xff6b1937, 'bordeaux'),
+  'Pesca': (0xffffc39c, 'pesca'), 'Arancione': (0xfff08424, 'aranci'), 'Terracotta': (0xffc8643c, 'terracotta'), 'Ruggine': (0xffa3441e, 'ruggine'),
+  'Vaniglia': (0xfffbeeb0, 'vaniglia'), 'Giallo': (0xfff6d44a, 'giall'), 'Senape': (0xffd4a024, 'senape'), 'Ocra': (0xffb07a24, 'ocra'),
+  'Menta': (0xffaee0c4, 'menta'), 'Lime': (0xffa6c83c, 'lime'), 'Verde': (0xff288c4e, 'verd[ei]'), 'Verde oliva': (0xff62683e, 'oliva'),
+  'Azzurro': (0xffa0c4e8, 'azzurr|celest'), 'Denim': (0xff54769c, 'denim|jeans'), 'Blu': (0xff2054b8, r'blu\b'), 'Navy': (0xff1a223e, 'navy'),
+  'Lilla': (0xffcdb6ea, 'lilla'), 'Lavanda': (0xff9a86d0, 'lavanda'), 'Viola': (0xff703c92, 'viola'), 'Prugna': (0xff4a1e4a, 'prugna'),
+  'Cipria': (0xfff4d8d4, 'cipria'), 'Rosa': (0xfff0a0b4, 'rosa'), 'Malva': (0xffb87896, 'malva'), 'Fucsia': (0xffde2880, 'fucsia'),
+  'Beige': (0xffcdb898, 'beige|sabbia'), 'Cammello': (0xffb88654, 'cammello|cuoio'), 'Marrone': (0xff684630, 'marron'), 'Cacao': (0xff3e281c, 'cacao'),
+  'Bianco': (0xffffffff, 'bianc'), 'Panna': (0xffefe5d0, 'panna|crema'), 'Grigio': (0xff8c8e92, 'grig|antracite'), 'Nero': (0xff18181a, r'\bner[oaie]'),
+};
+bool haTinta(String capo, String tinta) => RegExp(tinte[tinta]?.$2 ?? RegExp.escape(tinta.toLowerCase())).hasMatch(capo.toLowerCase());
+
 class Store extends ChangeNotifier {
   String nome = '', email = '', casa = '', stagione = 'Autunno', occ = 'Università', dress = '', sesso = '', eta = '';
   bool avviato = false, casaAuto = false, notMattina = true, notStagione = true, notLavare = true, esempio = true;
@@ -231,6 +245,7 @@ class Store extends ChangeNotifier {
 
   void reset() {
     capi = [];
+    viste = [];
     outfit = [];
     storia = [];
     case_ = [];
@@ -246,7 +261,7 @@ class Store extends ChangeNotifier {
     avviato = casaAuto = false;
   }
 
-  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'email': email, 'casa': casa, 'stagione': stagione, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'chat': chat};
+  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'email': email, 'casa': casa, 'stagione': stagione, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'chat': chat, 'nv': viste};
   void _from(Map m) {
     sesso = m['sesso'] ?? ''; eta = m['eta'] ?? ''; storia = [for (final x in m['storia'] ?? const []) [...x]];
     nome = m['nome']; email = m['email']; casa = m['casa']; stagione = m['stagione']; occ = m['occ']; dress = m['dress'];
@@ -261,6 +276,7 @@ class Store extends ChangeNotifier {
       if (const ['casa principale', 'casa genitori', 'casa al mare'].contains(c.desc)) eliminaCasa(c.nome, case_.where((x) => x.nome != c.nome).firstOrNull?.nome ?? '');
     }
     desideri = [...m['des']]; scartati = [...m['sca']]; dispositivi = [...m['dis']];
+    viste = [...?m['nv']];
     oggiId = m['oi']; oggiGiorno = m['og'];
     chat = [for (final x in m['chat']) [...x]];
   }
@@ -284,6 +300,21 @@ class Store extends ChangeNotifier {
   // ---- derived
   Capo? capo(String id) => capi.where((c) => c.id == id).firstOrNull;
   Outfit? look(String? id) => outfit.where((o) => o.id == id).firstOrNull;
+  /// Notices for the bell, following the switches in Notifiche. The key changes with the content, so news counts as unread again.
+  List<({String tipo, String chiave, String titolo, String testo})> get notifiche {
+    final lav = daLavare.length, fer = fermi, st = stagioneOra(), fuori = attivi.where((c) => c.stag.isNotEmpty && !c.stag.contains(st)).length;
+    String capi(int n) => n == 1 ? '1 capo' : '$n capi';
+    return [
+      if (notMattina && attivi.isNotEmpty) (tipo: 'oggi', chiave: 'oggi ${DateTime.now().toIso8601String().substring(0, 10)}', titolo: 'Outfit del giorno', testo: 'Il tuo look di oggi è pronto.'),
+      if (notLavare && lav > 0) (tipo: 'lavare', chiave: 'lavare $lav', titolo: 'Capi da lavare', testo: 'Hai ${capi(lav)} da lavare.'),
+      if (notStagione && fuori > 0) (tipo: 'stagione', chiave: 'stagione $st', titolo: 'Cambio di stagione', testo: '${capi(fuori)} fuori stagione da mettere via.'),
+      if (notLavare && fer.isNotEmpty) (tipo: 'fermi', chiave: 'fermi ${fer.length}', titolo: 'Capi che non usi più', testo: '${capi(fer.length)} ${fer.length == 1 ? 'fermo' : 'fermi'} da oltre 3 mesi.'),
+    ];
+  }
+
+  List<String> viste = []; // keys of the notices already read
+  List<String> get nuove => [for (final n in notifiche) if (!viste.contains(n.chiave)) n.chiave];
+
   List<Capo> get attivi => [for (final c in capi) if (!c.deposito) c];
   List<Capo> get daLavare => [for (final c in capi) if (c.lavare) c];
   List<Capo> get fermi => [for (final c in attivi) if (c.fermoGiorni > 90) c]..sort((a, b) => b.fermoGiorni - a.fermoGiorni);
@@ -322,7 +353,7 @@ class Store extends ChangeNotifier {
     final r = Random(seed * 97 + occ.hashCode % 1000 + dress.hashCode % 100);
     final t = meteo.ora + (freddo - 2) * 2;
     final st = t < 9 ? 'Inverno' : t < 16 ? 'Autunno' : t < 22 ? 'Primavera' : 'Estate';
-    double voto(Capo c) => (c.occ.contains(occ) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (colori.any((k) => c.nome.toLowerCase().contains(k.toLowerCase())) ? .6 : 0) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
+    double voto(Capo c) => (c.occ.contains(occ) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (colori.any((k) => haTinta(c.nome, k)) ? .6 : 0) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
     final fissi = [for (final id in con) ?capo(id)];
     Capo? best(bool Function(Capo) f) {
       final l = [for (final c in attivi) if (!c.lavare && _adatto(c) && f(c)) c];

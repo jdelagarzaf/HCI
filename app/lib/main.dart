@@ -23,6 +23,7 @@ Future<void> main() async {
   Ia.load();
   dettaglio = (c) => DettaglioCapo(c);
   apriProfilo = () => go(const Profilo(), bar: false);
+  apriNotifiche = () => go(const CentroNotifiche(), bar: false);
   await leggiEnv();
   ascolta();
   unawaited(js('photos').then((s) {
@@ -170,9 +171,9 @@ class TabBarV extends StatelessWidget {
   const TabBarV({super.key, required this.bottom});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: Listenable.merge([_barra, tab, app]),
+        listenable: Listenable.merge([_barra, tab]),
         builder: (_, _) {
-          final on = _barra.value, i = tab.value, n = app.daLavare.length;
+          final on = _barra.value, i = tab.value;
           return AnimatedPositioned(
             duration: const Duration(milliseconds: 460),
             curve: on ? const Molla(.85) : Curves.easeInCubic,
@@ -204,7 +205,6 @@ class TabBarV extends StatelessWidget {
                                   height: 23,
                                   child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
                                     k == 0 ? iconaOggi(col!) : k == 1 ? iconaGruccia(col!) : Icon(L.shoppingBag, size: 22, color: col),
-                                    if (k == 1 && n > 0) Positioned(right: -5, bottom: -1, child: Container(width: 13, height: 13, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0xffd9d4d1), shape: BoxShape.circle), child: Text('$n', style: t(8.5, 700, Colors.black).copyWith(height: 1)))),
                                   ]),
                                 ),
                                 Text(l, style: t(11, 500, col!).copyWith(height: 1.15)),

@@ -180,14 +180,13 @@ class Case_ extends StatelessWidget {
       ));
 }
 
-const tinte = {'Bordeaux': 0xff6b1937, 'Panna': 0xffefe5d0, 'Denim': 0xff54769c, 'Nero': 0xff18181a, 'Bianco': 0xffffffff, 'Verde oliva': 0xff62683e, 'Cammello': 0xffb88654, 'Rosa': 0xfff0a0b4, 'Giallo': 0xfff6d44a};
 Widget scegliColori(List<String> sel, VoidCallback su) => LayoutBuilder(
-      builder: (_, k) => Wrap(spacing: 10, runSpacing: 10, children: [
+      builder: (_, k) => Wrap(spacing: 8, runSpacing: 8, children: [
         for (final e in tinte.entries)
           SizedBox(
-            width: (k.maxWidth - 20.5) / 3,
+            width: (k.maxWidth - 24.5) / 4,
             child: SceltaCard(
-              h: 114,
+              h: 88,
               label: e.key,
               on: sel.contains(e.key),
               onTap: () {
@@ -195,9 +194,9 @@ Widget scegliColori(List<String> sel, VoidCallback su) => LayoutBuilder(
                 su();
               },
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Container(width: 50, height: 50, decoration: BoxDecoration(color: Color(e.value), shape: BoxShape.circle, border: Border.all(color: C.scuro.withValues(alpha: .15)))),
-                const SizedBox(height: 10),
-                Text(e.key, style: t(13, 500)),
+                Container(width: 40, height: 40, decoration: BoxDecoration(color: Color(e.value.$1), shape: BoxShape.circle, border: Border.all(color: C.scuro.withValues(alpha: .15)))),
+                const SizedBox(height: 7),
+                Text(e.key, maxLines: 1, style: t(11.5, 500)),
               ]),
             ),
           ),
@@ -563,6 +562,46 @@ String _testo(String w) => switch (w) {
       'lavare' => 'Hai ${app.daLavare.length} capi da lavare.',
       _ => 'È arrivata l’ora del cambio stagione!',
     };
+
+/// Opened by the bell: every notice leads to its own section.
+class CentroNotifiche extends StatefulWidget {
+  const CentroNotifiche({super.key});
+  @override
+  State<CentroNotifiche> createState() => _CentroNotificheState();
+}
+
+class _CentroNotificheState extends State<CentroNotifiche> {
+  final _nuove = {...app.nuove}; // still marked as new while the page is open
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      app.viste = [for (final n in app.notifiche) n.chiave];
+      app.save();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
+        final l = app.notifiche;
+        return Pagina(titolo: 'Notifiche', bar: false, children: [
+          if (l.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 40), child: Text('Nessuna notifica: è tutto a posto.', textAlign: TextAlign.center, style: t(14, 400, C.testo))),
+          for (final n in l)
+            riga(
+              switch (n.tipo) { 'oggi' => L.shirt, 'lavare' => L.washingMachine, 'stagione' => L.leaf, _ => L.recycle },
+              n.titolo,
+              n.testo,
+              () => switch (n.tipo) { 'oggi' => vaiTab(0), 'lavare' => go(const DaLavare()), 'stagione' => go(const CambioStagione(), bar: false), _ => go(const CapiFermi()) },
+              coda: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (_nuove.contains(n.chiave)) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 8), decoration: const BoxDecoration(color: C.bordeaux, shape: BoxShape.circle)),
+                const Icon(L.chevronRight, size: 18, color: C.bordeaux),
+              ]),
+            ),
+          const SizedBox(height: 8),
+          Btn('Impostazioni notifiche', icon: L.settings, tono: Tono.chiaro, onTap: () => go(const Notifiche(), bar: false)),
+        ]);
+      });
+}
 
 class Notifiche extends StatelessWidget {
   const Notifiche({super.key});
