@@ -298,7 +298,7 @@ class _ModificaCapoState extends State<ModificaCapo> {
             c.pk = const ['jacket', 'pants', 'tee', 'tee', 'shoes', 'bag', 'dress', 'shirt'][i];
           }))]),
           _multi('STAGIONE', stagioni, c.stag),
-          _multi('OCCASIONE', occasioni, c.occ),
+          _multi('OCCASIONE', [...occasioni, ...app.occasioniSue], c.occ),
           _multi('DRESSCODE', dresscode, c.dress),
           etichetta('TAG'),
           Wrap(spacing: 7, runSpacing: 7, children: [

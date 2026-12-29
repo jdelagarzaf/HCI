@@ -56,7 +56,7 @@ class Ia {
         'role': 'system',
         'content': 'Sei Relook AI, assistente di stile. Rispondi in italiano, massimo 2 frasi, senza emoji. ${app.meteo.noto ? 'Meteo: ${app.meteo.breve}, probabilità di pioggia ${app.meteo.pioggiaOggi}%.' : 'Meteo sconosciuto: non nominarlo.'} ${app.stili.isEmpty ? '' : 'Stili preferiti: ${app.stili.join(', ')}. '}${app.colori.isEmpty ? '' : 'Colori amati: ${app.colori.join(', ')}. '}${app.posti.isEmpty ? '' : 'Va di solito: ${app.posti.join(', ')}. '}${app.stagione.isEmpty ? '' : 'Stagione armocromatica: ${app.stagione}.'}${app.freddo == 2 ? '' : app.freddo < 2 ? ' Soffre il freddo.' : ' Ha spesso caldo.'}${app.eta.isEmpty ? '' : ' Fascia d’età: ${app.eta}.'}${app.sesso.isEmpty || app.sesso == 'Altro' ? '' : ' Profilo: ${app.sesso.toLowerCase()}, rivolgiti di conseguenza.'} '
             'Componi un outfit SOLO con gli id del guardaroba: un vestito oppure un sopra e un sotto, più scarpe, eventuale capospalla e accessori. Sotto giacca o blazer serve sempre anche un sopra. '
-            'Rispondi solo con JSON: {"testo":"...","nome":"nome breve","occasione":"una tra ${occasioni.join(', ')}","dresscode":"una tra ${dresscode.join(', ')}","capi":["id"]}. Se la domanda non chiede un outfit lascia capi vuoto.\n'
+            'Rispondi solo con JSON: {"testo":"...","nome":"nome breve","occasione":"una tra ${[...occasioni, ...app.occasioniSue].join(', ')}","dresscode":"una tra ${dresscode.join(', ')}","capi":["id"]}. Se la domanda non chiede un outfit lascia capi vuoto.\n'
             'Guardaroba (id|nome|tipo):\n${l.take(120).map((c) => '${c.id}|${c.nome}|${c.slot}').join('\n')}',
       },
       {'role': 'user', 'content': richiesta(domanda, storia)},
@@ -103,7 +103,7 @@ class Ia {
       visti.remove('sopra');
       visti.remove('sotto');
     }
-    final String occ = occasioni.contains(m['occasione']) ? m['occasione'] : app.occ, dr = dresscode.contains(m['dresscode']) ? m['dresscode'] : app.stileMio;
+    final String occ = occasioni.contains(m['occasione']) || app.occasioniSue.contains(m['occasione']) ? m['occasione'] : app.occ, dr = dresscode.contains(m['dresscode']) ? m['dresscode'] : app.stileMio;
     final serve = visti.containsKey('abito') ? const ['abito', 'scarpe'] : const ['sopra', 'sotto', 'scarpe'];
     final manca = [for (final s in serve) if (!visti.containsKey(s)) s];
     if (manca.length > 1) return null;

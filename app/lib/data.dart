@@ -8,6 +8,9 @@ const categorie = ['Giacche e Cappotti', 'Pantaloni e Gonne', 'T-shirt e Top', '
 const catCover = ['giacca_denim', 'jeans_chiari', 'tshirt_bianca', 'maglione_panna', 'sneakers_blu', 'borsa_gialla', 'abito_rosso', 'camicia_azzurra'];
 const stagioni = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
 const occasioni = ['Università', 'Ufficio', 'Serata', 'Sport', 'Aperitivo', 'Festa', 'Viaggio', 'Cerimonia', 'Casa'];
+/// Standard occasion a free text is closest to: an occasion of the user's own is dressed like it.
+String? occasioneSimile(String s) => _parole.entries.where((e) => RegExp(e.key).hasMatch(s.toLowerCase())).firstOrNull?.value;
+const _parole = {'univers|lezione|esame': 'Università', 'uffici|lavor|colloqu|riunion': 'Ufficio', 'aperitiv': 'Aperitivo', 'serata|cena|appuntamento|sera': 'Serata', 'sport|palestr|corsa|allen|yoga|pilates|calcio|tennis|padel|nuoto|piscina': 'Sport', 'festa|complean|discotec': 'Festa', 'viagg|treno|aereo|weekend': 'Viaggio', 'cerimon|matrimon|laurea|battesim': 'Cerimonia'};
 const fasceEta = ['Meno di 18', '18-24', '25-34', '35-44', '45-54', '55 o più'];
 const dresscode = ['Casual', 'Elegante', 'Formale', 'Sportivo'];
 /// Women's garments of the demo wardrobe: a man's profile never sees them. Garments added by the user are never filtered.
@@ -298,7 +301,7 @@ class Store extends ChangeNotifier {
   bool avviato = false, casaAuto = false, notMattina = true, notStagione = true, notLavare = true, esempio = true;
   String taglieTop = 'M', tagliePant = '42', taglieScarpe = '39', oraMattina = '7:30';
   int freddo = 2;
-  List<String> stili = [], colori = [], posti = []; // only what the user chose, in order: the first is the main one
+  List<String> stili = [], colori = [], posti = [], occasioniSue = []; // only what the user chose, in order: the first is the main one
   List<Capo> capi = [];
   List<Outfit> outfit = [];
   List<Casa> case_ = [];
@@ -404,6 +407,7 @@ class Store extends ChangeNotifier {
     stili = [];
     colori = [];
     posti = [];
+    occasioniSue = [];
     freddo = 2;
     taglieTop = 'M';
     tagliePant = '42';
@@ -419,13 +423,13 @@ class Store extends ChangeNotifier {
     avviato = casaAuto = false;
   }
 
-  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'sf': stagioneFatta, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'pr': prima, 'chat': chat, 'nv': viste, 'mu': true};
+  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'sf': stagioneFatta, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'os': occasioniSue, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'pr': prima, 'chat': chat, 'nv': viste, 'mu': true};
   void _from(Map m) {
     sesso = m['sesso'] ?? ''; eta = m['eta'] ?? ''; storia = [for (final x in m['storia'] ?? const []) [...x]]; passati = {for (final e in ((m['pa'] ?? const {}) as Map).entries) e.key: {...e.value}};
     nome = m['nome']; email = m['email']; casa = m['casa']; stagione = m['stagione']; occ = m['occ']; dress = m['dress'];
     avviato = m['avviato']; casaAuto = m['casaAuto']; notMattina = m['nm']; notStagione = m['ns']; notLavare = m['nl']; esempio = m['es'];
     taglieTop = m['tt']; tagliePant = m['tp']; taglieScarpe = m['ts']; oraMattina = m['om']; freddo = m['fr'];
-    stili = [...m['stili']]; colori = [...m['colori']]; posti = [...m['posti']];
+    stili = [...m['stili']]; colori = [...m['colori']]; posti = [...m['posti']]; occasioniSue = [...?m['os']];
     capi = [for (final x in m['capi']) Capo.from(x)];
     outfit = [for (final x in m['outfit']) Outfit.from(x)];
     case_ = [for (final x in m['case']) Casa.from(x)];
@@ -511,7 +515,24 @@ class Store extends ChangeNotifier {
   double _amati(Prodotto p) => colori.where((k) => [p, ...p.articoli].any((x) => haTinta(x.nome, k))).length * 1.0;
 
   /// The user's places first, then the others.
-  List<String> get occasioniMie => [...posti.where(occasioni.contains), ...occasioni.where((o) => !posti.contains(o))];
+  List<String> get occasioniMie => [...posti.where(occasioni.contains), ...occasioniSue, ...occasioni.where((o) => !posti.contains(o))];
+
+  /// The menu in Oggi: only the chosen places and the user's own occasions (all of them when nothing was chosen).
+  List<String> get occasioniMenu => [if (posti.any(occasioni.contains)) ...posti.where(occasioni.contains) else ...occasioni, ...occasioniSue];
+
+  /// Adds an occasion to the menu and returns its name there; one that already exists is not duplicated. Null = empty text.
+  String? aggiungiOccasione(String testo) {
+    final s = testo.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (s.isEmpty) return null;
+    final gia = [...occasioni, ...occasioniSue].where((o) => o.toLowerCase() == s.toLowerCase()).firstOrNull, n = gia ?? s[0].toUpperCase() + s.substring(1);
+    if (!occasioniMenu.contains(n)) (gia == null ? occasioniSue : posti).add(n);
+    return n;
+  }
+
+  void togliOccasione(String n) {
+    occasioniSue.remove(n);
+    if (occ == n) occ = occasioneMia;
+  }
 
   /// Where the user goes most; without an answer the age decides between university and work.
   String get occasioneMia => posti.where(occasioni.contains).firstOrNull ?? (eta.isEmpty || eta == fasceEta[0] || eta == fasceEta[1] ? 'Università' : 'Ufficio');
@@ -610,9 +631,9 @@ class Store extends ChangeNotifier {
   /// Rule-based stylist: scores garments by occasion, dresscode, weather, palette and rest time.
   Outfit? genera(String occ, String dress, {int seed = 0, List<String> con = const [], String? colore, bool cappotto = false, double pesoGusto = 1}) {
     final r = Random(seed * 97 + occ.hashCode % 1000 + dress.hashCode % 100);
-    final t = _gradi, st = _stagioneClima, inCasa = occ == 'Casa';
+    final t = _gradi, st = _stagioneClima, come = occasioni.contains(occ) ? occ : occasioneSimile(occ), inCasa = come == 'Casa';
     var amati = 0; // garments in a favourite colour picked so far: the first counts in full, the second less, then no more
-    double voto(Capo c) => ((inCasa ? c.dress.contains('Casual') || c.dress.contains('Sportivo') : c.occ.contains(occ)) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (_amato(c) ? const [2, .6, -2][min(amati, 2)] * pesoGusto : 0) + _inPalette(c) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
+    double voto(Capo c) => ((inCasa ? c.dress.contains('Casual') || c.dress.contains('Sportivo') : c.occ.contains(occ) || c.occ.contains(come)) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (_amato(c) ? const [2, .6, -2][min(amati, 2)] * pesoGusto : 0) + _inPalette(c) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
     final fissi = [for (final id in con) ?capo(id)];
     Capo? best(bool Function(Capo) f) {
       final l = [for (final c in attivi) if (c.libero && _adatto(c) && f(c)) c];
@@ -624,7 +645,7 @@ class Store extends ChangeNotifier {
     }
     amati = fissi.where(_amato).length;
     Capo? s(String slot, [bool Function(Capo)? f]) => fissi.where((c) => c.slot == slot).firstOrNull ?? best((c) => c.slot == slot && (f == null || f(c)));
-    final abito = fissi.any((c) => c.slot == 'abito') || (!fissi.any((c) => c.slot == 'sopra' || c.slot == 'sotto') && dress != 'Sportivo' && !uomo && ['Serata', 'Cerimonia', 'Festa'].contains(occ) && r.nextBool());
+    final abito = fissi.any((c) => c.slot == 'abito') || (!fissi.any((c) => c.slot == 'sopra' || c.slot == 'sotto') && dress != 'Sportivo' && !uomo && ['Serata', 'Cerimonia', 'Festa'].contains(come) && r.nextBool());
     final out = <Capo?>[
       if ((t < 17 && !inCasa) || cappotto || fissi.any((c) => c.slot == 'fuori')) s('fuori', cappotto ? (c) => c.pk == 'coat' : null),
       if (abito) s('abito') else ...[s('sopra'), s('sotto')],

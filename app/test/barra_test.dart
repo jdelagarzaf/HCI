@@ -4,6 +4,7 @@ import 'package:relook/crea.dart';
 import 'package:relook/data.dart';
 import 'package:relook/guardaroba.dart';
 import 'package:relook/home.dart';
+import 'package:relook/icons.dart';
 import 'package:relook/main.dart';
 import 'package:relook/profilo.dart';
 import 'package:relook/ui.dart';
@@ -106,6 +107,47 @@ void main() {
     await w.timedDragFrom(const Offset(27, 400), const Offset(300, 0), const Duration(milliseconds: 300));
     await w.pumpAndSettle();
     expect((find.text('seconda').evaluate().length, find.text('prima').evaluate().length), (0, 1));
+  });
+  testWidgets('the occasion menu has the chosen places only, plus the ones the user adds', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    app.reset();
+    app.posti = ['Ufficio', 'Sport'];
+    app.applicaQuestionario();
+    Future<void> attendi() async {
+      await w.pump();
+      await w.pump(const Duration(seconds: 1));
+      await w.pump(const Duration(seconds: 1));
+    }
+
+    List<String> voci() => [for (final c in w.widgetList<ChipX>(find.byType(ChipX))) if (!dresscode.contains(c.text)) c.text];
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Material(child: Oggi())));
+    await attendi();
+    void apri() => scegliOccasione(const Rect.fromLTWH(100, 150, 120, 35));
+    apri();
+    await attendi();
+    expect(voci(), ['Ufficio', 'Sport']);
+    await w.tap(find.byIcon(L.plus));
+    await attendi();
+    await w.enterText(find.byType(TextField).first, '  cena dai nonni ');
+    await w.tap(find.text('Conferma')); // without pressing the tick
+    await attendi();
+    expect([app.occ, app.occasioniSue], ['Cena dai nonni', ['Cena dai nonni']]);
+    expect(find.text('Cena dai nonni'), findsOneWidget);
+    expect(app.proposte().length, greaterThanOrEqualTo(3));
+    expect(w.takeException(), isNull);
+    app.load(); // stays after a restart
+    apri();
+    await attendi();
+    expect(voci(), ['Ufficio', 'Sport', 'Cena dai nonni']);
+    await w.tap(find.text('Togli “Cena dai nonni” dal menu'));
+    await attendi();
+    expect([voci(), app.occ], [['Ufficio', 'Sport'], 'Ufficio']);
+    expect(app.aggiungiOccasione('FESTA'), 'Festa'); // a standard one is not duplicated
+    expect([app.occasioniMenu, app.occasioniSue], [['Ufficio', 'Sport', 'Festa'], []]);
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 20));
   });
   testWidgets('Conferma also sends a text that was typed and not sent', (w) async {
     w.view.physicalSize = const Size(402, 874);

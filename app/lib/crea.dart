@@ -40,7 +40,7 @@ class _CreaOccasioneState extends State<CreaOccasione> {
         children: [
           griglia([
             for (final (i, o) in app.occasioniMie.indexed)
-              In(i: i, child: Scelta(o, icon: iconeOcc[o], on: occ == o, onTap: () => setState(() => occ = o))),
+              In(i: i, child: Scelta(o, icon: iconeOcc[o] ?? L.tag, on: occ == o, onTap: () => setState(() => occ = o))),
           ]),
           etichetta('DRESSCODE'),
           Wrap(spacing: 8, runSpacing: 8, children: [for (final d in dresscode) ChipX(d, h: 36, on: dr == d, onTap: () => setState(() => dr = d))]),
@@ -259,7 +259,7 @@ class _ChatAIState extends State<ChatAI> {
   (String, Outfit?) _regole(String d) {
     final s = d.toLowerCase();
     String? trova(Map<String, String> m) => m.entries.where((e) => RegExp(e.key).hasMatch(s)).firstOrNull?.value;
-    final occ = trova(const {'univers|lezione|esame': 'Università', 'uffici|lavor|colloqu|riunion': 'Ufficio', 'aperitiv': 'Aperitivo', 'serata|cena|appuntamento|sera': 'Serata', 'sport|palestr|corsa|allen': 'Sport', 'festa|complean|discotec': 'Festa', 'viagg|treno|aereo|weekend': 'Viaggio', 'cerimon|matrimon|laurea|battesim': 'Cerimonia'}) ?? app.occ;
+    final occ = app.occasioniSue.where((x) => s.contains(x.toLowerCase())).firstOrNull ?? occasioneSimile(s) ?? app.occ;
     final dr = trova(const {'elegant|raffinat|chic': 'Elegante', 'formal|colloqu|cerimon|matrimon': 'Formale', 'sport|comod|palestr': 'Sportivo', 'casual|semplic': 'Casual'}) ?? (app.dress.isEmpty ? app.stileMio : app.dress);
     final col = RegExp('bordeaux|panna|denim|ner[oa]|bianc[oa]|verde|cammello|rosa|giall[oa]|blu|navy|grigi[oa]|ross[oa]|azzurr[oa]').firstMatch(s)?.group(0);
     final o = app.genera(occ, dr, seed: ++seed * 7 + DateTime.now().second, colore: col, cappotto: s.contains('cappotto') || s.contains('freddo'));
@@ -279,7 +279,7 @@ class _ChatAIState extends State<ChatAI> {
     final attesa = Future.delayed(const Duration(milliseconds: 700));
     final (testo, o) = await Ia.stylist(d, storia) ?? _regole(q);
     await attesa;
-    if (occasioni.any((x) => d.toLowerCase().contains(x.toLowerCase()))) _ult = d;
+    if ([...occasioni, ...app.occasioniSue].any((x) => d.toLowerCase().contains(x.toLowerCase()))) _ult = d;
     app.chat.add(['ai', testo]);
     if (app.chat.length > 40) app.chat.removeRange(0, app.chat.length - 40);
     if (!mounted) return app.save();

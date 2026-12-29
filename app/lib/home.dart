@@ -128,7 +128,7 @@ Future<void> indosso(Outfit o, {String da = ''}) async {
   }
   final undo = app.act(() {
     app.indossa(o, sostituisci: sostituisci);
-    if (occasioni.contains(o.occ)) app.occ = o.occ;
+    if (occasioni.contains(o.occ) || app.occasioniSue.contains(o.occ)) app.occ = o.occ;
   });
   toast('Outfit ${sostituisci ? 'sostituito' : gia.isEmpty ? 'confermato' : 'aggiunto'}$da · Capi registrati come indossati', undo: undo);
 }
@@ -187,9 +187,9 @@ class _Saluto extends StatelessWidget {
     final big = t(29, 700).copyWith(height: 1.36);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(app.nome.isEmpty ? '$s,' : '$s ${app.nome.split(' ').first},', maxLines: 1, overflow: TextOverflow.ellipsis, style: t(15.5, 400, C.testo)),
-      Text('${switch (app.sesso) { 'Donna' => 'Sei pronta', 'Uomo' => 'Sei pronto', _ => 'Tutto pronto' }}\nper andare', style: big),
+      Text('${switch (app.sesso) { 'Donna' => 'Sei pronta', 'Uomo' => 'Sei pronto', _ => 'Tutto pronto' }}\n${occasioni.contains(app.occ) ? 'per andare' : 'per'}', style: big),
       Row(children: [
-        Text(switch (app.occ) { 'Aperitivo' => 'all’', 'Festa' || 'Cerimonia' => 'a una ', 'Casa' => 'a ', _ => 'in ' }, style: big),
+        if (occasioni.contains(app.occ)) Text(switch (app.occ) { 'Aperitivo' => 'all’', 'Festa' || 'Cerimonia' => 'a una ', 'Casa' => 'a ', _ => 'in ' }, style: big),
         Flexible(
           child: Builder(builder: (c) => Tap(
             label: 'Cambia occasione',
@@ -215,9 +215,8 @@ class _Saluto extends StatelessWidget {
 
 void scegliOccasione(Rect da) {
   var occ = app.occ, dr = app.dress;
-  final mie = app.occasioniMie, n = app.posti.where(occasioni.contains).length.clamp(4, occasioni.length);
-  var tutte = n == occasioni.length || !mie.take(n).contains(occ);
-  final k = TextEditingController();
+  var nuova = false; // typing an occasion of their own
+  final k = TextEditingController(), kn = TextEditingController();
   foglio(da: da, (c) => StatefulBuilder(builder: (c, set) {
         void chat(String s) {
           if (s.trim().isEmpty) return;
@@ -225,13 +224,27 @@ void scegliOccasione(Rect da) {
           go(ChatAI(domanda: s.trim()), bar: false);
         }
 
+        void aggiungi(String s) {
+          if (s.trim().isEmpty) return;
+          app.act(() => occ = app.aggiungiOccasione(s)!);
+          kn.clear();
+          set(() => nuova = false);
+        }
+
+        final mie = app.occasioniMenu;
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('OCCASIONE', style: t(12, 700)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            for (final o in mie.take(tutte ? mie.length : 4)) ChipX(o, h: 36, on: o == occ, onTap: () => set(() => occ = o)),
-            if (!tutte) Tap(onTap: () => set(() => tutte = true), child: Padding(padding: const EdgeInsets.all(8), child: Text('Vedi tutte le occasioni ›', style: t(12, 600)))),
+            for (final o in [...mie, if (!mie.contains(occ)) occ]) ChipX(o, h: 36, on: o == occ, onTap: () => set(() => occ = o)),
+            Tondo(nuova ? L.x : L.plus, label: nuova ? 'Chiudi' : 'Aggiungi occasione', s: 36, onTap: () => set(() => nuova = !nuova)),
           ]),
+          if (nuova) Padding(padding: const EdgeInsets.only(top: 10), child: Campo(kn, 'Es. Palestra, cena dai nonni…', icon: L.tag, h: 48, onSubmit: aggiungi, coda: Tap(label: 'Salva occasione', onTap: () => aggiungi(kn.text), child: const Padding(padding: EdgeInsets.all(8), child: Icon(L.check, size: 20, color: C.bordeaux)))))
+          else if (app.occasioniSue.contains(occ)) Tap(onTap: () {
+            final via = occ;
+            app.act(() => app.togliOccasione(via));
+            set(() => occ = app.occ);
+          }, child: Padding(padding: const EdgeInsets.fromLTRB(4, 10, 8, 0), child: Text('Togli “$occ” dal menu', style: t(12, 600, C.bordeaux)))),
           const SizedBox(height: 18),
           Text('DRESSCODE', style: t(12, 700)),
           const SizedBox(height: 8),
@@ -243,6 +256,7 @@ void scegliOccasione(Rect da) {
             Expanded(child: Btn('Annulla', tono: Tono.chiaro, onTap: () => Navigator.pop(c))),
             const SizedBox(width: 8),
             Expanded(flex: 2, child: Btn('Conferma', onTap: () {
+              if (nuova) aggiungi(kn.text); // typed but not saved counts too
               app.act(() {
                 app.occ = occ;
                 app.dress = dr;
