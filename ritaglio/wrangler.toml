@@ -11,3 +11,9 @@ binding = "IMAGES"
 name = "LIMITE"
 namespace_id = "1001"
 simple = { limit = 40, period = 60 }
+
+# The counters of ponte/, for its usage page.
+[[d1_databases]]
+binding = "DB"
+database_name = "relook-ai-usi"
+database_id = "7f2164d5-bb41-46af-b5af-f8167f369d13"

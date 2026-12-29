@@ -63,7 +63,7 @@ class Profilo extends StatelessWidget {
           const SizedBox(height: 12),
           voce('Notifiche', ['Outfit ${app.notMattina ? app.oraMattina : 'spento'}', 'Cambio stagione ${app.notStagione ? 'attivo' : 'spento'}'].join(' · '), () => go(const Notifiche(), bar: false)),
           voce('Impostazioni e privacy', 'Dispositivi collegati · Guardaroba privato', () => go(const Privacy(), bar: false)),
-          voce('Relook AI', Ia.attiva ? 'Collegata' : 'Spenta · regole sul dispositivo', () => go(const ImpostaIa(), bar: false)),
+          voce('Relook AI', 'Utilizzo e crediti rimasti oggi', () => go(const UsoIa(), bar: false)),
           voce('Dispositivi', app.dispositivi.isEmpty ? 'Aggiungi occhiali o specchio' : app.dispositivi.map((d) => d.nome).join(' · '), () => go(const Dispositivi(), bar: false)),
           voce('Salvati', 'Desideri e preferiti', () => go(const Salvati(), bar: false)),
           voce('Aiuto e supporto', 'Guide e domande frequenti', () => go(const Aiuto(), bar: false)),
@@ -799,8 +799,10 @@ class Privacy extends StatelessWidget {
   const Privacy({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) => Pagina(titolo: 'Impostazioni e privacy', bar: false, children: [
-        Carta(child: Text('Guardaroba e preferenze restano su questo dispositivo, e le foto sono salvate solo qui. Le foto dello Shopping arrivano dai siti dei negozi. Escono solo: coordinate della casa verso Open-Meteo per il meteo e, quando scrivi a Relook AI, la richiesta con i nomi dei capi e la fascia d’età, se l’hai indicata. Quando scansioni un capo, la foto intera, sfondo compreso, va al servizio di Relook su Cloudflare per riconoscerlo e ritagliarlo: puoi spegnerlo in Relook AI e il riconoscimento resta nel browser. La foto del viso per l’armocromia va all’AI solo se dici di sì. Puoi scollegarla da Profilo › Relook AI.', style: t(13.5))),
+        Carta(child: Text('Guardaroba e preferenze restano su questo dispositivo, e le foto sono salvate solo qui. Le foto dello Shopping arrivano dai siti dei negozi. Escono solo: coordinate della casa verso Open-Meteo per il meteo e, quando scrivi a Relook AI, la richiesta con i nomi dei capi e la fascia d’età, se l’hai indicata. Quando scansioni un capo, la foto intera, sfondo compreso, va al servizio di Relook su Cloudflare per riconoscerlo e ritagliarlo: se lo spegni qui sotto, il riconoscimento resta nel browser. La foto del viso per l’armocromia va all’AI solo se dici di sì.', style: t(13.5))),
         const SizedBox(height: 14),
+        riga(L.sparkles, 'Relook AI', Ia.attiva ? 'Accesa' : 'Spenta: Relook usa le regole sul dispositivo', () => app.act(() => Ia.set(!Ia.attiva, Ia.foto)), coda: Spunta(Ia.attiva)),
+        if (Ia.attiva) riga(L.camera, 'Foto dei capi all’AI', Ia.foto ? 'Riconosciute e ritagliate dal servizio' : 'Restano su questo dispositivo', () => app.act(() => Ia.set(true, !Ia.foto)), coda: Spunta(Ia.foto)),
         riga(L.userRound, 'Il mio nome', app.nome, () async {
           final v = await chiedi('Il tuo nome', 'Nome', iniziale: app.nome);
           if (v != null) app.act(() => app.nome = v);
@@ -813,7 +815,7 @@ class Privacy extends StatelessWidget {
           if (!await conferma('Ripartire da zero?', 'Cancello capi, foto, outfit e preferenze da questo dispositivo. Non si può annullare.', 'Cancella tutto')) return;
           await js('wipe').catchError((_) => '');
           foto.clear();
-          Ia.set('', '', false);
+          Ia.set(false, false);
           app.reset();
           app.save();
           nav.currentState!.pushAndRemoveUntil(PageRouteBuilder(settings: const RouteSettings(name: 'full'), pageBuilder: (_, _, _) => const Splash()), (_) => false);
@@ -832,7 +834,7 @@ class _AiutoState extends State<Aiuto> {
   static const faq = [
     ('Come fotografo bene un capo?', 'Stendilo su uno sfondo uniforme e chiaro, con luce naturale, e inquadralo tutto.'),
     ('Come nascono gli outfit?', 'Da occasione, dresscode, meteo, colori amati e da quanto tempo non usi un capo. I capi da lavare sono esclusi.'),
-    ('Dove finiscono le mie foto?', 'Sono salvate solo nel browser di questo dispositivo. Per riconoscere e ritagliare un capo la foto intera passa dal servizio AI di Relook, che non la salva: puoi spegnerlo in Relook AI. Se cancelli i dati del sito, si perdono.'),
+    ('Dove finiscono le mie foto?', 'Sono salvate solo nel browser di questo dispositivo. Per riconoscere e ritagliare un capo la foto intera passa dal servizio AI di Relook, che non la salva: puoi spegnerlo in Impostazioni e privacy. Se cancelli i dati del sito, si perdono.'),
     ('Come provo gli occhiali e lo Smart Mirror?', 'Apri Relook da computer: trovi un iPhone e una stanza 3D con visore e specchio.'),
     ('Come la metto nella schermata Home?', 'Profilo › Installa Relook.'),
   ];

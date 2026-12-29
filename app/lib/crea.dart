@@ -297,7 +297,7 @@ class _ChatAIState extends State<ChatAI> {
     return Pagina(
       bar: false,
       profilo: false,
-      azione: Tap(label: 'Impostazioni AI', onTap: () => go(const ImpostaIa(), bar: false).then((_) => mounted ? setState(() {}) : null), child: const Padding(padding: EdgeInsets.all(6), child: Icon(L.settings, color: C.bordeaux, size: 22))),
+      azione: Tap(label: 'Utilizzo AI', onTap: () => go(const UsoIa(), bar: false).then((_) => mounted ? setState(() {}) : null), child: const Padding(padding: EdgeInsets.all(6), child: Icon(L.settings, color: C.bordeaux, size: 22))),
       body: Column(children: [
         Text('Relook AI', style: t(20, 700)),
         Text('Assistente di stile · ${app.meteo.breve} · ${Ia.attiva ? 'AI collegata' : 'sul dispositivo'}', style: t(12, 400, C.testo)),

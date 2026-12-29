@@ -7,6 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GroundedSkybox } from 'three/examples/jsm/objects/GroundedSkybox.js';
 import { N8AOPass } from 'n8ao';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
@@ -18,7 +19,7 @@ const pr = Math.min(devicePixelRatio, 1.5);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(pr);
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true; renderer.localClippingEnabled = true;
+renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85;
@@ -45,7 +46,8 @@ const canvasTex = (w, h, draw, repeat, srgb = true) => {
   t.anisotropy = 8;
   return t;
 };
-const grain = (amp = 18, base = 240, repeat) => canvasTex(256, 256, (g, w, h) => {
+const grane = {}; // same noise = same texture: fewer uploads, and equal materials can be merged (fondi)
+const grain = (amp = 18, base = 240, repeat) => grane[[amp, base, repeat]] ||= canvasTex(256, 256, (g, w, h) => {
   const d = g.createImageData(w, h);
   for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = base - Math.random() * amp; d.data[i + 3] = 255; }
   g.putImageData(d, 0, 0);
@@ -239,12 +241,16 @@ function door(hingeX, w, side) { // side: +1 hinge on the left, -1 on the right
 const dL = door(CX0, DIV - CX0, 1), dR = door(CX1, CX1 - DIV, -1);
 
 // mirror
-function seeHand(m) { const g = m.getReflectionCamera; m.getReflectionCamera = c => { const v = g.call(m, c); v.layers.enable(3); return v; }; } // mirrors also show the phone in the hand (layer 3)
+// every mirror shows the whole avatar, head included, and the phone in the hand (layer 3); from other rooms it is not redrawn
+function specchio(m, vicino) {
+  const g = m.getReflectionCamera, draw = m.onBeforeRender; m.getReflectionCamera = c => { const v = g.call(m, c); v.layers.enable(3); return v; };
+  m.onBeforeRender = (r, s, c) => { if (!vicino()) return; const era = fpOn; setFP(false); draw.call(m, r, s, c); setFP(era); };
+}
 const MX = -2.7, MY = 1.25, MW = 0.76, MH = 1.9;
 const mirror = new Reflector(new THREE.ShapeGeometry(pill(MW, MH), 48), {
   textureWidth: innerWidth * pr * 0.7, textureHeight: innerHeight * pr * 0.7, color: 0xd6cfc8, clipBias: 0.002, multisample: 2,
 });
-mirror.position.set(MX, MY, ZP + 0.004); scene.add(mirror); seeHand(mirror);
+mirror.position.set(MX, MY, ZP + 0.004); scene.add(mirror); specchio(mirror, () => zone === 'home' && P.x < X1 && (P.z < ZF || (P.z < 5.5 && Math.abs(P.x + 2.4) < 1.2)));
 const rimShape = pill(MW + 0.05, MH + 0.05); rimShape.holes.push(pill(MW, MH));
 const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(rimShape, { depth: 0.014, bevelEnabled: false, curveSegments: 48 }), mat(0xb88d58, 0.28, 1));
 rim.position.set(MX, MY, ZP + 0.003); rim.castShadow = true; scene.add(rim);
@@ -457,6 +463,25 @@ function addB(n, R) { // same, but on top of the current (animated) pose
   e.b.quaternion.copy(_t.copy(_p).invert().multiply(R).multiply(_p).multiply(e.b.quaternion));
 }
 
+/** Moves the triangles that follow the head bone to a mesh of their own, hidden in first person: a face can then never come into view, whatever the pose. */
+function staccaTesta(o, tutta) { // tutta: a mesh that is only head and neck goes away whole, and its open lower edge is closed under the collar
+  const { skinIndex: si, skinWeight: sw } = o.geometry.attributes, idx = o.geometry.index; if (!si || !idx) return null;
+  const testa = o.skeleton.bones.map(b => { for (; b?.isBone; b = b.parent) if (norm(b.name) === 'Head') return true; return false; });
+  const di = v => { let w = 0; for (let k = 0; k < 4; k++) if (testa[si.getComponent(v, k)]) w += sw.getComponent(v, k); return w > 0.5; };
+  const su = [], giu = []; for (let i = 0; i < idx.count; i += 3) { const t = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)]; (tutta || t.every(di) ? su : giu).push(...t); }
+  if (!su.length || !(tutta || giu.length)) return null;
+  const p = o.geometry.attributes.position, chi = v => `${p.getX(v).toFixed(5)},${p.getY(v).toFixed(5)},${p.getZ(v).toFixed(5)}`, bordi = new Set(); // close the cut, or looking down shows the hollow body
+  const L = tutta ? su : giu; for (let i = 0; i < L.length; i += 3) for (let k = 0; k < 3; k++) bordi.add(chi(L[i + (k + 1) % 3]) + '|' + chi(L[i + k]));
+  const orlo = []; for (let i = 0; i < su.length; i += 3) for (let k = 0; k < 3; k++) { const a = su[i + k], b = su[i + (k + 1) % 3]; if (tutta ? !di(a) && !di(b) && !bordi.has(chi(a) + '|' + chi(b)) : bordi.has(chi(a) + '|' + chi(b))) orlo.push(orlo[0] ?? a, a, b); }
+  const g = new THREE.BufferGeometry(); for (const k in o.geometry.attributes) g.setAttribute(k, o.geometry.attributes[k]); g.setIndex(su); o.geometry.setIndex(giu);
+  if (orlo.length) { // the lid has its own points; on a face they would cross the lips, so there all take the skin colour of one
+    const n = p.count; for (const k in o.geometry.attributes) { const A = o.geometry.attributes[k], B = new THREE.BufferAttribute(new A.array.constructor((n + orlo.length) * A.itemSize), A.itemSize, A.normalized);
+      for (let v = 0; v < n + orlo.length; v++) for (let c = 0; c < A.itemSize; c++) B.setComponent(v, c, A.getComponent(v < n ? v : tutta && /uv|normal|tangent/.test(k) ? orlo[0] : orlo[v - n], c)); o.geometry.setAttribute(k, B); }
+    o.geometry.setIndex([...giu, ...orlo.map((_, i) => n + i)]);
+  }
+  const h = new THREE.SkinnedMesh(g, o.material); h.name = 'testa'; h.bind(o.skeleton, o.bindMatrix); h.position.copy(o.position); h.quaternion.copy(o.quaternion); h.scale.copy(o.scale); h.castShadow = true; h.frustumCulled = false;
+  return h;
+}
 async function loadAvatar(key, onP) {
   if (loaded[key]) return loaded[key];
   await loadSource();
@@ -466,7 +491,6 @@ async function loadAvatar(key, onP) {
   const box = new THREE.Box3().setFromObject(model, true);
   model.scale.multiplyScalar(AV[key].h / (box.max.y - box.min.y)); model.updateMatrixWorld(true);
   box.setFromObject(model, true); model.position.y -= box.min.y;
-  const planes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000), new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)];
   const hide = [], B = {};
   model.traverse(o => {
     if (o.isBone) B[norm(o.name)] = { b: o, rest: o.quaternion.clone(), restW: null };
@@ -475,11 +499,12 @@ async function loadAvatar(key, onP) {
     const m = o.material, head = /hair|lash|head|eye|cornea|teeth/i.test(m.name + o.name);
     if (head) hide.push(o); else { m.transparent = false; m.opacity = 1; m.depthWrite = true; m.alphaTest = 0; }
     if (m.metalness > 0.2) m.metalness = 0.05; m.envMapIntensity = 0.6; if (!head && m.color) m.color.multiplyScalar(0.8);
-    m.clippingPlanes = planes; m.clipIntersection = true;   // first person: clip a box around the head
   });
+  const corpi = []; model.traverse(o => { if (o.isSkinnedMesh && !/hair|lash|eye|cornea|teeth/i.test(o.material.name + o.name)) corpi.push(o); });
+  for (const o of corpi) { const i = hide.indexOf(o), h = staccaTesta(o, i >= 0); if (h) { o.parent.add(h); i < 0 ? hide.push(h) : hide[i] = h; } } // face and neck may be one mesh: only the face hides
   const flip = new THREE.Group(); flip.rotation.y = Math.PI; flip.add(model); flip.updateMatrixWorld(true);
   let body = null; model.traverse(o => { if (o.isSkinnedMesh && /body/i.test(o.material.name)) body ||= o; });
-  const rec = { flip, model, B, hide, planes, key, capi, body };
+  const rec = { flip, model, B, hide, key, capi, body };
   // match the arm rest angle of the animation source (girl is T-pose, boy A-pose) so the clips' motion maps correctly
   const prev = cur; cur = rec; const P3 = n => B[n].b.getWorldPosition(new THREE.Vector3());
   for (const [S, sg] of [['Left', 1], ['Right', -1]]) {
@@ -499,9 +524,7 @@ async function selectAvatar(key, onP) {
   cur = a; avatar.add(a.flip); EYE = a.eye; setFP(true);
 }
 let camerino = null; let tp = false, tpDist = 1.5; // C: outside (selfie) view of your avatar
-function setFP(on) { on = on && !tp; fpOn = on; if (!cur) return; cur.hide.forEach(o => o.visible = !on); visorG.visible = !on && !!cur && camerino?.device !== 'specchio'; cur.planes[0].constant = on ? (cur.pl0 ?? 1000) : 1000; }
-const orig = mirror.onBeforeRender;
-mirror.onBeforeRender = (r, s, c) => { setFP(false); orig.call(mirror, r, s, c); setFP(true); };
+function setFP(on) { on = on && !tp; fpOn = on; if (!cur) return; cur.hide.forEach(o => o.visible = !on); visorG.visible = !on && !!cur && camerino?.device !== 'specchio'; }
 
 const FING = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'], JW = [0.8, 1.1, 0.8];
 const _lat = new THREE.Vector3(), _l2 = new THREE.Vector3();
@@ -579,12 +602,6 @@ function placeAvatar(by, lookX, pitch) {
   avatar.position.set(P.x + Math.sin(by) * 0.09 - _off.x, 0, P.z + Math.cos(by) * 0.09 - _off.z); avatar.rotation.y = by;
   cur.B.Head.b.getWorldPosition(_hp);
   cur.B.Head.b.getWorldQuaternion(_q); visorG.quaternion.copy(_q).multiply(cur.hq0inv); const gl = AV[cur.key].gl; visorG.scale.setScalar(k * gl[2]);
-  { // head-frame box that hides the head in first person (follows the head orientation)
-    const k = AV[cur.key].h / 1.75, pl = cur.planes, r = _q2.set(0, 0, 0, 1) && _v1.set(1, 0, 0).applyQuaternion(visorG.quaternion), u = _v2.set(0, 1, 0).applyQuaternion(visorG.quaternion), f = _v3.set(0, 0, 1).applyQuaternion(visorG.quaternion);
-    const P_ = (p, n, d, v) => p.setFromNormalAndCoplanarPoint(_v4.copy(n), _v5.copy(_hp).addScaledVector(v, d));
-    P_(pl[0], _v6.copy(u).negate(), -0.11 * k, u); cur.pl0 = pl[0].constant; if (!fpOn) pl[0].constant = 1000;
-    P_(pl[1], _v6.copy(r).negate(), -0.19 * k, r); P_(pl[2], r, 0.19 * k, r); P_(pl[3], _v6.copy(f).negate(), -0.21 * k, f); P_(pl[4], f, 0.21 * k, f);
-  }
   visorG.position.copy(_hp).add(_off.set(0, gl[0] * k, gl[1] * k).applyQuaternion(visorG.quaternion));
 }
 
@@ -627,15 +644,15 @@ function lens(dir) {
   return lflusso;
 }
 function drawLens() {
-  const sel = lente === 'user', H = innerHeight, w = Math.min(innerWidth, H * 2 / 3), h = w * 1.5, pl = cur.planes[0].constant, mir = phoneMir.visible, vis = visorG.visible, nas = cur.hide.map(o => o.visible), bor = [bordo.visible, spigoli.visible]; bordo.visible = spigoli.visible = false; // never in the photos
-  if (sel) { lcam.layers.enable(3); cur.B.Head.b.getWorldPosition(_n); lcam.position.set(Math.sin(P.yaw) * -0.62, 0.05, Math.cos(P.yaw) * -0.62).add(_n); lcam.lookAt(_n.x, _n.y - 0.1, _n.z); cur.planes[0].constant = 1000; cur.hide.forEach(o => o.visible = true); phoneMir.visible = visorG.visible = false; }
+  const sel = lente === 'user', H = innerHeight, w = Math.min(innerWidth, H * 2 / 3), h = w * 1.5, era = fpOn, mir = phoneMir.visible, bor = [bordo.visible, spigoli.visible]; bordo.visible = spigoli.visible = false; // never in the photos
+  if (sel) { lcam.layers.enable(3); cur.B.Head.b.getWorldPosition(_n); lcam.position.set(Math.sin(P.yaw) * -0.62, 0.05, Math.cos(P.yaw) * -0.62).add(_n); lcam.lookAt(_n.x, _n.y - 0.1, _n.z); setFP(false); phoneMir.visible = visorG.visible = false; }
   else { lcam.layers.set(0); lcam.position.copy(camera.position); lcam.quaternion.copy(camera.quaternion); }
   lcam.updateMatrixWorld(); const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(null);
   renderer.setClearColor(0x1a1410, 1);
   renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true); renderer.clear(); renderer.render(scene, lcam);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, H); renderer.shadowMap.autoUpdate = au;
   const c = renderer.domElement, q = c.height / H; lcx.drawImage(c, 0, c.height - h * q, w * q, h * q, 0, 0, 640, 960);
-  cur.planes[0].constant = pl; phoneMir.visible = mir; visorG.visible = vis; cur.hide.forEach((o, i) => o.visible = nas[i]); [bordo.visible, spigoli.visible] = bor;
+  setFP(era); phoneMir.visible = mir; [bordo.visible, spigoli.visible] = bor;
 }
 const _lray = new THREE.Raycaster(), _lndc = new THREE.Vector3(), _lpt = new THREE.Vector2();
 _lray.far = 6.5;
@@ -775,9 +792,10 @@ const STZ = 60, stG = new THREE.Group(); stG.position.z = STZ; scene.add(stG);
 {
   const g = stG, H2 = 3.2;
   const wm = mat(0xcdc3b6, 0.85, 0, { map: grain(14, 250, [3, 1.5]) }), fm = mat(0xa09284, 0.28, 0.15, { map: floorTex, bumpMap: floorTex, bumpScale: 0.4 });
-  shell(g, -4.2, 4.2, -3, 5, H2, wm, fm, mat(0x4a423b, 0.8));
+  shell(g, -4.2, 4.2, -3, 5, H2, wm, fm, mat(0xb8ada0, 0.95));
   const bronze = mat(0x3d3228, 0.45, 0.6);
-  box(8.4, H2, 0.12, mat(0xb3a594, 0.8), 0, H2 / 2, -2.94, g);                                       // back wall panel
+  const doghe = canvasTex(512, 256, (c, w, h) => { for (let i = 0; i < 16; i++) { const l = 40 + Math.random() * 7; c.fillStyle = `hsl(28,30%,${l}%)`; c.fillRect(i * 32, 0, 32, h); for (let k = 0; k < 9; k++) { c.fillStyle = `hsla(24,34%,${l - 13}%,.22)`; c.fillRect(i * 32 + Math.random() * 26, 0, 0.8 + Math.random() * 1.4, h); } c.fillStyle = 'rgba(12,7,3,.85)'; c.fillRect(i * 32 + 26, 0, 6, h); c.fillStyle = 'rgba(255,235,210,.16)'; c.fillRect(i * 32, 0, 2, h); } }, [7, 1]); // oak slats
+  box(8.4, H2, 0.12, mat(0xffffff, 0.62, 0, { map: doghe }), 0, H2 / 2, -2.94, g);                                       // back wall panel
   box(8.2, 0.05, 0.45, bronze, 0, 2.45, -2.7, g);                                          // top shelf
   const led = new THREE.MeshStandardMaterial({ color: 0, emissive: 0xffb45a, emissiveIntensity: 3.5 });
   box(8.0, 0.012, 0.02, led, 0, 2.42, -2.5, g, { cast: false }); box(8.0, 0.012, 0.02, led, 0, 0.18, -2.6, g, { cast: false });
@@ -795,27 +813,31 @@ const STZ = 60, stG = new THREE.Group(); stG.position.z = STZ; scene.add(stG);
   ['jeans_blu:pants:596574:Jeans blu', 'blazer_antracite:jacket:282725:Blazer antracite', 'camicia_bianca:shirt:d8d1ce:Camicia bianca', 'cappotto_marrone:coat:382d27:Cappotto marrone', 'giacca_denim:jacket:8699aa:Giacca denim', 'pantaloni_grigi:pants:3c3c3c:Pantaloni grigi'].forEach((c, i) => { for (const k in NEGOZIO) vendi(k, k === 'boy' ? c.replace('camicia_bianca:shirt:d8d1ce:Camicia bianca', 'camicia_oxford:shirt:9aabc5:Camicia oxford') : c, -3.85, 1.9, -1.4 + i * 0.7, Math.PI / 2); });
   // central island + folded knit
   const topM = mat(0xc6c9cc, 0.25, 1); rbox(2.4, 0.06, 1.0, 0.01, topM, 0, 0.9, 0.9, g); box(2.3, 0.84, 0.9, mat(0x55504a, 0.5, 0.6), 0, 0.45, 0.9, g);
-  for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) rbox(0.5, 0.07, 0.38, 0.03, fabric(k % 2 ? 0x161618 : 0x2a2a2d), -0.7 + i * 0.7 - 0.0, 0.97 + k * 0.07, 0.9, g);
+  for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) rbox(0.5, 0.07, 0.38, 0.03, fabric([[0xd8cbb8, 0xe6dccb, 0xcbb99f, 0xd8cbb8], [0x39424f, 0x4b5666, 0x39424f, 0x2d343f], [0x6b1f33, 0x7a2b3f, 0xe6dccb, 0x6b1f33]][i][k]), -0.7 + i * 0.7 - 0.0, 0.97 + k * 0.07, 0.9, g);
   [[0.8, 0x15110e], [0.95, 0x6e5f52]].forEach(([x, c], i) => { rbox(0.06, 0.12, 0.05, 0.01, mat(c, 0.2, 0.6), 0.65 + x * 0.3 + i * 0.1, 1.0, 0.7, g); });
   lamp(g, 1.0, 1.05, 1.0, 0xffd49a, 0.1);
   add(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 20), mat(0xb08850, 0.3, 1), 1.0, 0.96, 1.0, g);
   [['sneakers_rosa:shoes:e6d3d0:Sneakers rosa', 'p_sneakers', '75 €'], ['anfibi:shoes:131312:Anfibi'], ['decollete:shoes:111111:Décolleté'], ['borsa_gialla:bag:e6b519:Borsa gialla', 'p_borsa', '245 €']].forEach(([c, id, p], i) => vendi('girl', c, -0.9 + i * 0.6, 0.935, 1.36, 0, id, p));
   [['sneakers_blu:shoes:d8d4cf:Sneakers blu', 'm_sneakers', '75 €'], ['chelsea:shoes:302e2b:Chelsea'], ['mocassini_neri:shoes:2d2b2a:Mocassini neri'], ['sneakers_running:shoes:d1d0ce:Sneakers running']].forEach(([c, id, p], i) => vendi('boy', c, -0.9 + i * 0.6, 0.935, 1.36, 0, id, p));
-  // trees
-  for (const x of [-3.4, 3.4]) { add(new THREE.CylinderGeometry(0.03, 0.04, 2.6, 8), mat(0x4a3b2e, 1), x, 1.4, 3.6, g); add(new THREE.CylinderGeometry(0.28, 0.22, 0.4, 20), steel, x, 0.2, 3.6, g);
-    for (let i = 0; i < 40; i++) { const r = 0.9 * Math.cbrt(Math.random()), a = Math.random() * 6.28; add(new THREE.IcosahedronGeometry(0.17 + Math.random() * 0.1, 1), leafM[i % 3], x + Math.cos(a) * r, 2.5 + (Math.random() - 0.3) * 0.9, 3.6 + Math.sin(a) * r, g); } }
-  // storefront + street
-  add(new THREE.PlaneGeometry(8.4, 3.2), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transparent: true, opacity: 0.06 }), 0, 1.6, 4.98, g).rotation.y = Math.PI;
-  const st = canvasTex(2048, 512, (c, w, h) => {
-    let gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#cfd9e6'); gr.addColorStop(1, '#e8dccd'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
-    for (let x = 0; x < w; x += 300) { c.fillStyle = `hsl(36,${15 + Math.random() * 10}%,${72 + Math.random() * 10}%)`; c.fillRect(x, 20, 290, h);
-      for (let wy = 50; wy < h - 150; wy += 110) for (let wx = x + 30; wx < x + 270; wx += 85) { c.fillStyle = '#4a5560'; c.fillRect(wx, wy, 45, 85); c.fillStyle = '#2a2a2c'; c.fillRect(wx - 6, wy + 80, 57, 7); } }
-    c.fillStyle = '#6d6a66'; c.fillRect(0, h - 90, w, 90);
-    for (let i = 0; i < 9; i++) { const x = 100 + Math.random() * 1800; c.fillStyle = '#1d1d20'; c.beginPath(); c.ellipse(x, h - 150, 14, 14, 0, 0, 7); c.fill(); c.fillRect(x - 14, h - 140, 28, 80); }
-  }, null);
-  const street = new THREE.Mesh(new THREE.PlaneGeometry(26, 6.5), new THREE.MeshBasicMaterial({ map: st, toneMapped: true })); street.rotation.y = Math.PI; street.position.set(0, 2.0, 9.5); g.add(street);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.26), new THREE.MeshBasicMaterial({ map: canvasTex(256, 74, (c, w, h) => { c.fillStyle = '#1b1713'; c.fillRect(0, 0, w, h); c.strokeStyle = '#d6b27a'; c.lineWidth = 3; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#f2e6d2'; c.font = '30px Helvetica, Arial'; c.textAlign = 'center'; c.fillText('Torna a casa', w / 2, 48); }, null) }));
-  sign.position.set(2.8, 1.6, 4.9); sign.rotation.y = Math.PI; sign.userData.act = 'goDoor'; g.add(sign); extraTargets.push(sign);
+  // entrance: a lit satin-glass double door in a bronze frame; it leads home
+  const satin = new THREE.MeshStandardMaterial({ color: 0xe9ecec, roughness: 0.55, emissive: 0xfff1de, emissiveIntensity: 0.42 });
+  for (const x of [2.33, 3.27]) { const v = box(0.88, 2.3, 0.03, satin, x, 1.2, 4.96, g, { cast: false }); v.userData = { act: 'goDoor', name: 'Torna a casa' }; extraTargets.push(v); }
+  for (const x of [1.86, 2.8, 3.74]) box(0.06, 2.42, 0.08, bronze, x, 1.21, 4.95, g); for (const y of [0.03, 2.39]) box(1.94, 0.06, 0.08, bronze, 2.8, y, 4.95, g);
+  for (const x of [2.68, 2.92]) add(new THREE.CylinderGeometry(0.013, 0.013, 0.7, 12), steel, x, 1.15, 4.88, g);
+  const scritta = (t, w, h, px, x, y, z, ry, col) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.6, map: canvasTex(1024, 1024 * h / w | 0, (c, W, Hh) => { c.fillStyle = col; c.font = `600 ${px}px Helvetica, Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, W / 2, Hh / 2); }, null) })); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
+  scritta('Torna a casa', 1.1, 0.16, 96, 2.8, 2.56, 4.985, Math.PI, '#3d3228'); scritta('A.P.C.', 2.2, 0.6, 250, -1.4, 1.95, 4.985, Math.PI, '#3d3228');
+  // right wall: fitting rooms with a real mirror between them, then shelves of knitwear
+  add(new THREE.CylinderGeometry(0.014, 0.014, 4.1, 12), steel, 4.0, 2.42, 2.6, g).rotation.x = Math.PI / 2;
+  for (const [a, b] of [[0.75, 1.85], [3.15, 4.4]]) { const n = g.children.length; drape(g, 3.98, a, b, 0x7d2f45, 1, 0.045, 0); const t = g.children[n]; t.position.y = 1.21; t.scale.y = 0.88; t.castShadow = t.receiveShadow = true; }
+  scritta('Camerini', 0.9, 0.16, 110, 4.185, 2.72, 2.5, -Math.PI / 2, '#3d3228');
+  box(0.03, 2.1, 0.96, bronze, 4.17, 1.15, 2.5, g); const sp = new Reflector(new THREE.PlaneGeometry(0.88, 2.02), { textureWidth: 512, textureHeight: 1024, color: 0xd6d3cf, clipBias: 0.002 }); sp.position.set(4.15, 1.15, 2.5); sp.rotation.y = -Math.PI / 2; g.add(sp); specchio(sp, () => zone === 'store');
+  const maglie = [0xd8cbb8, 0x8a7966, 0x39424f, 0xe9e3d8, 0x6b1f33, 0x5e6b58];
+  for (let r = 0; r < 4; r++) { const y = 0.5 + r * 0.48; box(0.4, 0.03, 2.7, bronze, 3.98, y, -1.35, g); box(0.012, 0.01, 2.6, led, 3.8, y - 0.02, -1.35, g, { cast: false });
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) rbox(0.32, 0.065, 0.46, 0.028, fabric(maglie[(r * 2 + i + (k === 2 ? 1 : 0)) % 6]), 3.98, y + 0.05 + k * 0.066, -2.36 + i * 0.67, g); }
+  // track lights and skirting
+  const nero = mat(0x1d1b19, 0.5, 0.4), testaM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe9cc, emissiveIntensity: 3 });
+  for (const [z, dir] of [[-1.3, 0.5], [2.6, -0.35]]) { box(7.4, 0.03, 0.04, nero, 0, H2 - 0.02, z, g); for (let i = 0; i < 6; i++) { const f = new THREE.Group(); f.position.set(-3.2 + i * 1.28, H2 - 0.13, z); f.rotation.x = dir; g.add(f); add(new THREE.CylinderGeometry(0.045, 0.045, 0.17, 20), nero, 0, 0, 0, f, { cast: false }); add(new THREE.CircleGeometry(0.036, 20), testaM, 0, -0.0855, 0, f, { cast: false }).rotation.x = Math.PI / 2; } }
+  for (const [w, x, z, ry] of [[8, -4.19, 1, Math.PI / 2], [3.9, 4.19, 3.05, Math.PI / 2], [6, -1.2, 4.99, 0]]) box(w, 0.1, 0.02, mat(0x9d9184, 0.7), x, 0.05, z, g).rotation.y = ry;
   // lights
   for (const [x, z] of [[-2.4, -1.4], [2.4, -1.4], [0, 1.2], [-2.4, 2.8], [2.4, 2.8]]) { const l = new THREE.PointLight(0xffe0bc, 3.0, 8, 2); l.position.set(x, 2.8, z); g.add(l); }
   const dl = new THREE.PointLight(0xffc27a, 4, 5, 2); dl.position.set(0, 2.2, -1.4); g.add(dl);
@@ -983,25 +1005,39 @@ function updateHdr() {
 const HOME = [[X0 + 0.3, ZP + 0.35, X1 - 0.3, ZF - 0.35], [TVX - 3.5 + 0.3, -1.9, TVX + 3.4, 4.95]];
 const ZONES = { home: HOME, store: [[-3.7, STZ - 1.6, 3.7, STZ + 4.6]], city: [[-12, CZ - 18, 12, CZ + 18]], beach: [[-12, BZ - 12, 9.6, BZ + 12]], roof: [[RX - 6.6, RZ - 5.6, RX + 6.6, RZ + 5.6]] };
 const OUTDOOR = { city: [0, 0, CZ], beach: [0, 0, BZ], roof: [RX, 0, RZ] };
-const SPAWN = { bed: [MX, ZP + 1.75, 0], tv: [TVX, 2.3, 0], door: [TVX + 1.0, 4.0, 0], store: [0, STZ + 4.0, 0], city: [0, CZ + 14, 0], beach: [-5, BZ + 2.8, -Math.PI / 2], roof: [RX + 4.5, RZ + 1, Math.PI / 2] };
-const walkOk = (x, z) => ZONES[zone].some(([a, b, c, d]) => x >= a && x <= c && z >= b && z <= d) && !(zone === 'home' && x > BED.x0 && x < BED.x1 && z > BED.z0 && z < ZF) && !(zone === 'home' && BLOCK_W.some(([a, b, c, d]) => x > a && x < c && z > b && z < d)) && !(zone === 'home' && BLOCK_LIV.some(([a, b, c, d]) => x - TVX > a && x - TVX < c && z > b && z < d));
+const SPAWN = { bed: [MX, ZP + 1.75, 0], tv: [TVX, 2.3, 0], door: [TVX + 1.0, 4.0, 0], store: [0, STZ + 3.6, 0], city: [0, CZ + 14, 0], beach: [-5, BZ + 2.8, -Math.PI / 2], roof: [RX + 4.5, RZ + 1, Math.PI / 2] };
+const BLOCK_ST = [[-1.4, 0.2, 1.4, 1.6], [-3.7, 3.1, -1.7, 4.7], [1.05, 4.3, 1.7, 4.7], [3.55, -1.7, 3.8, 0.2]]; // store: island, lounge corner, plant, shelves
+const walkOk = (x, z) => !(zone === 'store' && BLOCK_ST.some(([a, b, c, d]) => x > a && x < c && z - STZ > b && z - STZ < d)) && ZONES[zone].some(([a, b, c, d]) => x >= a && x <= c && z >= b && z <= d) && !(zone === 'home' && x > BED.x0 && x < BED.x1 && z > BED.z0 && z < ZF) && !(zone === 'home' && BLOCK_W.some(([a, b, c, d]) => x > a && x < c && z > b && z < d)) && !(zone === 'home' && BLOCK_LIV.some(([a, b, c, d]) => x - TVX > a && x - TVX < c && z > b && z < d));
 let zone = 'home';
 const bedLights = [sun, ...wardLights, wLampLight, bedLight, ...ceilLights], livLights = []; tvG.traverse(o => { if (o.isLight) livLights.push(o); });
 let lightsKey = '';
 function updateZone() { // lights cost per-pixel: only the nearby rooms' lights are active
   const inBed = zone === 'home' && P.x < TVX - 3.5 + 2.5 && P.z < 5.6, inLiv = zone === 'home' && P.x > X1 - 2.5, inNew = zone === 'home' && P.z > 2.7 && P.x < X1 + 0.6, k = zone + inBed + inLiv + inNew; if (k === lightsKey) return; lightsKey = k;
-  sun.visible = inBed; tvG.visible = zone === 'home'; stG.visible = zone === 'store';
+  vediCasa(zone === 'home'); sun.visible = inBed; tvG.visible = zone === 'home'; stG.visible = zone === 'store';
   beachG.visible = zone === 'beach'; roofG.visible = zone === 'roof'; cityG.visible = zone === 'city'; skyLight.visible = !!OUTDOOR[zone]; if (OUTDOOR[zone]) skyLight.target.position.set(...OUTDOOR[zone]);
 }
+let viaggio = false; // while the screen is dark: no steps, no questions at the doors
+let casaVia = null; // from the store and outdoors the house is never in view: its hundreds of pieces are not even considered
+function vediCasa(si) {
+  if (si) { casaVia?.forEach(o => o.visible = true); casaVia = null; return; }
+  if (casaVia) return; const no = [avatar, visorG, phoneMir, phoneMask, home, tvG, dome, grd];
+  casaVia = scene.children.filter(o => (o.isMesh || o.isGroup) && o.visible && !no.includes(o) && Math.abs(o.position.x) < 12 && o.position.z > -12 && o.position.z < 12); casaVia.forEach(o => o.visible = false);
+}
 function goZone(z) {
-  const s = SPAWN[z]; if (!s) return; fadeEl.style.opacity = 1;
-  setTimeout(() => { zone = ZONES[z] ? z : 'home'; P.x = s[0]; P.z = s[1]; P.yaw = s[2]; P.bodyYaw = s[2]; P.pitch = 0; updateZone(); fadeEl.style.opacity = 0; }, 380);
+  const s = SPAWN[z]; if (!s || viaggio) return; viaggio = true; ask = null; askEl.style.opacity = 0; fadeEl.style.opacity = 1;
+  setTimeout(() => {
+    zone = ZONES[z] ? z : 'home'; sitting = null; sitT = 0; P.x = s[0]; P.z = s[1]; P.yaw = s[2]; P.bodyYaw = s[2]; P.pitch = 0; P.speed = 0; updateZone();
+    askMute = PORTALS.find(p => p.zone === zone && Math.hypot(P.x - p.x, P.z - p.z) < 2.4) || null; // you arrive at a door: it asks only after you walk away and come back
+    let i = 0; const giro = () => { if (i++ < 5) { P.yaw = s[2] + i * Math.PI / 2; return requestAnimationFrame(giro); } P.yaw = s[2]; viaggio = false; fadeEl.style.opacity = 0; }; // look all around in the dark: the slow first frames of a new place are not seen, nor felt while walking
+    requestAnimationFrame(giro);
+  }, 380);
 }
 // portals: walk to a door -> "do you want to go ...?"
 const PORTALS = [{ zone: 'home', x: TVX + 1.0, z: 4.75, r: 0.9, door: 1, to: 'store', q: 'Vuoi andare in negozio?' }, { zone: 'store', x: 2.8, z: STZ + 4.9, to: 'door', q: 'Vuoi tornare a casa?' }, { zone: 'city', x: 0, z: CZ + 7, to: 'store', q: 'Vuoi entrare nella boutique A.P.C.?' }, { zone: 'city', x: 0, z: CZ - 13, to: 'home', q: 'Vuoi tornare a casa?' }];
 const askEl = document.getElementById('ask'); let ask = null, askMute = null;
 function checkPortals() {
-  if (ask) return;
+  if (viaggio) return;
+  if (ask) { if (ask.zone !== zone || Math.hypot(P.x - ask.x, P.z - ask.z) > (ask.r || 1.25) + 0.3) { ask = null; askEl.style.opacity = 0; } return; } // walking on is a no
   for (const p of PORTALS) { const d = Math.hypot(P.x - p.x, P.z - p.z);
     if (p.zone !== zone) continue;
     if (p.door && frontDoor.open < 0.7) continue;
@@ -1152,6 +1188,10 @@ furn('mid_century_lounge_chair', tvG, -2.3, 0, 0.1, 2.01);
 furn('side_table_01', tvG, 1.45, 0, 1.4);
 furn('ceramic_vase_01', tvG, 1.45, 0.55, 1.4, 0, { cb: o => { const b = new THREE.Box3().setFromObject(o); o.position.y += 0.55 - (b.min.y); } });
 furn('potted_plant_02', tvG, -3.0, 0, -2.4);
+// store: lounge corner by the entrance
+{ const t = grain(80, 240, [6, 5]), m = add(new THREE.PlaneGeometry(2.3, 1.7), mat(0xcdbfa9, 1, 0, { map: t, bumpMap: t, bumpScale: 2 }), -2.5, 0.006, 3.6, stG, { cast: false }); m.rotation.x = -Math.PI / 2; }
+furn('modern_arm_chair_01', stG, -3.05, 0, 3.75, Math.PI * 0.75); furn('side_table_01', stG, -2.05, 0, 4.4, Math.PI); furn('potted_plant_04', stG, -3.75, 0, 4.5, 0, { s: 2.8 }); furn('potted_plant_04', stG, 1.35, 0, 4.6, 1.5, { s: 2.6 });
+furn('ceramic_vase_01', stG, -2.05, 0.55, 4.4, 0, { cb: o => { o.updateMatrixWorld(true); o.position.y += 0.57 - new THREE.Box3().setFromObject(o).min.y; } });
 furn('potted_plant_04', tvG, -3.1, 0, 1.9, 0, { s: 2.6 });
 furn('dining_table', tvG, -1.2, 0, 3.15, 0, { cb: o => o.traverse(m => { if (/cloth/i.test(m.name)) m.visible = false; }) });   // long axis along x, no tablecloth
 for (const [dx, dz, r] of [[-0.5, -0.82, 0], [0.5, -0.82, 0], [-0.5, 0.82, Math.PI], [0.5, 0.82, Math.PI]]) furn('dining_chair_02', tvG, -1.2 + dx, 0, 3.15 + dz, r);
@@ -1328,7 +1368,10 @@ const paintM = mat(0xcdb5a3, 0.9, 0, { map: grain(14, 250, [2, 1]) }), trimM = m
 const subway = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#f4f3ef'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c9c7c0'; c.lineWidth = 3;
   for (let y = 0; y < h; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); for (let x = (y / 32) % 2 ? 0 : 32; x < w; x += 64) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 32); c.stroke(); } } }, [6, 4]);
 const tileM = mat(0xffffff, 0.12, 0, { map: subway }), stoneM = mat(0x6e6a64, 0.35, 0.05, { map: floorTex, bumpMap: floorTex, bumpScale: 0.4 });
-const parquet = canvasTex(512, 512, (c, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { c.fillStyle = `hsl(${30 + Math.random() * 6},${34 + Math.random() * 8}%,${55 + Math.random() * 8}%)`; c.fillRect(((i % 2) * 64 + j * 128) % w, i * 32, 127, 31); } c.strokeStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 16; i++) { c.beginPath(); c.moveTo(0, i * 32); c.lineTo(w, i * 32); c.stroke(); } }, [3, 3]);
+const parquet = canvasTex(1024, 1024, (c, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 5; j++) { // staggered oak boards with grain; the row wraps, so no gap shows
+  const x = j * 256 - (i % 4) * 64, y = i * 64, hue = 29 + Math.random() * 6, l = 47 + Math.random() * 9; c.fillStyle = `hsl(${hue},${32 + Math.random() * 8}%,${l}%)`; c.fillRect(x, y, 256, 64);
+  c.save(); c.beginPath(); c.rect(x, y, 256, 64); c.clip(); for (let k = 0; k < 14; k++) { const yy = y + Math.random() * 64; c.strokeStyle = `hsla(${hue - 6},38%,${l - 14}%,${0.08 + Math.random() * 0.16})`; c.lineWidth = 0.6 + Math.random() * 1.6; c.beginPath(); c.moveTo(x, yy); c.bezierCurveTo(x + 80, yy + (Math.random() - 0.5) * 12, x + 170, yy + (Math.random() - 0.5) * 12, x + 256, yy); c.stroke(); } c.restore();
+  c.fillStyle = 'rgba(30,18,8,.45)'; c.fillRect(x, y, 256, 1.5); c.fillRect(x, y, 1.5, 64); } }, [3, 1.4]);
 const parquetM = mat(0xffffff, 0.5, 0, { map: parquet });
 function wallLine(ax, az, bx, bz, doors, m, t = 0.1, h = H) { // axis-aligned wall with door openings (centres along the line)
   const alongX = az === bz, a = alongX ? Math.min(ax, bx) : Math.min(az, bz), b = alongX ? Math.max(ax, bx) : Math.max(az, bz), fix = alongX ? az : ax;
@@ -1344,7 +1387,7 @@ wallLine(X0, 5.45, X1, 5.45, [2.0], paintM);                       // hall south
 wallLine(X0, 3.9, X0, 5.45, [], paintM); wallLine(X1, 3.9, X1, 5.45, [4.65], paintM); wallLine(X1, 5.45, X1, 9.45, [], paintM);                         // outer west/east
 wallLine(0, 9.45, X1, 9.45, [], paintM); wallLine(0, 5.5, 0, 9.4, [], tileM, 0.1);                       // back wall, study/bath divider
 flat(X1 - X0, 1.7, parquetM, 0, 4.65); flat(X1 - X0, 1.7, mat(0xe8dccf, 0.95), 0, 4.65, H, false);   // also covers the door thresholds
-flat(3.55, 3.9, stoneM, 1.825, 7.45); flat(3.55, 3.9, mat(0xe8dccf, 0.95), 1.825, 7.45, H, false);
+flat(3.55, 3.9, mat(0xb9b3aa, 0.3, 0, { map: floorTex, bumpMap: floorTex, bumpScale: 0.4 }), 1.825, 7.45); flat(3.55, 3.9, mat(0xe8dccf, 0.95), 1.825, 7.45, H, false);
 
 const hallL = new THREE.PointLight(0xffe0bc, 0, 7, 2); hallL.position.set(0, 2.5, 4.65); scene.add(hallL);
 const bathL = [[1.8, 2.5, 7.4], [0.6, 1.75, 6.6]].map(p => { const l = new THREE.PointLight(0xfff1dc, 0, 6, 2); l.position.set(...p); scene.add(l); return l; });
@@ -1357,15 +1400,15 @@ lightSwitch(scene, 2.9, 1.1, 5.505, 0, 'Luci bagno', true, v => lite(bathL, disc
 
 // hall
 furn('side_table_01', scene, 0.2, 0, 5.2, Math.PI, {}); furn('ceramic_vase_01', scene, 0.2, 0.55, 5.2, 0, { cb: o => { o.updateMatrixWorld(true); o.position.y += 0.57 - new THREE.Box3().setFromObject(o).min.y; } });
-furn('ornate_mirror_01', scene, 0.2, 0, 5.38, Math.PI, { cb: o => { o.position.y += 1.25; } });
+furn('ornate_mirror_01', scene, 0.2, 0, 5.38, Math.PI, { cb: o => { o.position.y += 1.25; o.traverse(m => { if (m.isMesh) { m.material.envMap = roomEnv; m.material.envMapIntensity = 1; } }); } }); // the dim room light alone left its glass black
 furn('potted_plant_04', scene, -3.1, 0, 5.15, 0, { s: 2.6 });
 
 // bathroom: tub, toilet, vanity with mirror, towel rail
 {
   const white = mat(0xfafaf8, 0.12), chrome = mat(0xd5d8dc, 0.1, 1), wood = mat(0xa07a55, 0.5, 0, { map: grain(25, 250, [2, 1]) });
-  rbox(1.75, 0.5, 0.82, 0.17, white, 2.5, 0.36, 9.0, scene); rbox(1.5, 0.04, 0.6, 0.1, mat(0xe3e8ea, 0.1), 2.5, 0.61, 9.0, scene, { cast: false });
-  add(new THREE.PlaneGeometry(1.42, 0.52), mat(0x9fc6d6, 0.05, 0.1, { transparent: true, opacity: 0.5 }), 2.5, 0.575, 9.0, scene, { cast: false }).rotation.x = -Math.PI / 2;
-  for (const [fx, fz] of [[1.8, 8.72], [3.2, 8.72], [1.8, 9.28], [3.2, 9.28]]) add(new THREE.CylinderGeometry(0.035, 0.05, 0.12, 12), chrome, fx, 0.06, fz, scene);
+  const tub = add(new THREE.LatheGeometry([[0, 0.1], [0.6, 0.1], [0.76, 0.16], [0.9, 0.42], [0.97, 0.6], [1, 0.62], [0.99, 0.645], [0.93, 0.64], [0.88, 0.58], [0.8, 0.34], [0.66, 0.2], [0, 0.18]].map(p => new THREE.Vector2(...p)), 56), mat(0xf4f3f0, 0.22, 0, { side: THREE.DoubleSide }), 2.5, 0, 8.97, scene); tub.scale.set(0.88, 1, 0.42);
+  const acqua = add(new THREE.CircleGeometry(0.87, 48), mat(0x8fb6c4, 0.05, 0.1, { transparent: true, opacity: 0.55 }), 2.5, 0.5, 8.97, scene, { cast: false }); acqua.rotation.x = -Math.PI / 2; acqua.scale.set(0.88, 0.42, 1);
+  for (const [fx, fz] of [[2.1, 8.83], [2.9, 8.83], [2.1, 9.11], [2.9, 9.11]]) add(new THREE.CylinderGeometry(0.03, 0.04, 0.13, 12), chrome, fx, 0.065, fz, scene);
   add(new THREE.CylinderGeometry(0.014, 0.014, 0.35, 10), chrome, 3.2, 0.8, 9.34); box(0.2, 0.02, 0.02, chrome, 3.1, 0.97, 9.34); box(0.016, 1.6, 0.016, chrome, 3.3, 1.35, 9.36); add(new THREE.SphereGeometry(0.07, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), chrome, 3.3, 2.05, 9.3);
   // toilet
   const g = new THREE.Group(); g.position.set(0.85, 0, 9.0); scene.add(g);
@@ -1374,7 +1417,7 @@ furn('potted_plant_04', scene, -3.1, 0, 5.15, 0, { s: 2.6 });
   // vanity
   box(0.52, 0.78, 1.25, wood, 0.37, 0.4, 6.7); box(0.54, 0.04, 1.28, white, 0.38, 0.8, 6.7); const bs = add(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), white, 0.38, 0.8, 6.5); bs.scale.set(0.22, 0.09, 0.25); bs.rotation.x = Math.PI;
   add(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 10), chrome, 0.2, 0.92, 6.5); box(0.14, 0.014, 0.014, chrome, 0.27, 1.03, 6.5);
-  const mir = new Reflector(new THREE.PlaneGeometry(0.62, 0.92), { textureWidth: 512, textureHeight: 768, color: 0xdfe6ea, clipBias: 0.002 }); mir.position.set(0.082, 1.55, 6.7); mir.rotation.y = Math.PI / 2; seeHand(mir); scene.add(mir); box(0.03, 0.97, 0.67, mat(0x2a2a2c, 0.4, 0.6), 0.06, 1.55, 6.7);
+  const mir = new Reflector(new THREE.PlaneGeometry(0.62, 0.92), { textureWidth: 512, textureHeight: 768, color: 0xdfe6ea, clipBias: 0.002 }); mir.position.set(0.082, 1.55, 6.7); mir.rotation.y = Math.PI / 2; specchio(mir, () => zone === 'home' && P.x < X1 && (P.z > 5.4 || (P.z > 3.9 && Math.abs(P.x - 2) < 1.2))); scene.add(mir); box(0.03, 0.97, 0.67, mat(0x2a2a2c, 0.4, 0.6), 0.06, 1.55, 6.7);
   box(0.04, 0.05, 0.9, mat(0xfff7e8, 0.3), 0.08, 2.1, 6.7).material.emissive = new THREE.Color(0xfff1dc);
   // towels
   box(0.03, 0.03, 0.7, chrome, 3.5, 1.2, 6.9); for (const [z, c] of [[6.75, 0xe8e0d2], [6.95, 0x7aa0b0]]) rbox(0.05, 0.6, 0.18, 0.02, fabric(c), 3.46, 0.9, z, scene);
@@ -1401,6 +1444,9 @@ function standUp() {
   const s = sitting; if (!s) return; sitting = null; const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
   for (const [dx, dz] of [[-fx, -fz], [fx, fz], [-fz, fx], [fz, -fx]]) for (const d of [0.7, 0.9]) { const x = s.x + dx * d, z = s.z + dz * d; if (walkOk(x, z) || zone === 'beach' || zone === 'roof') { P.x = x; P.z = z; return; } }
 }
+function libera() { // inside a piece of furniture every step is refused: go to the nearest free spot
+  for (let d = 0.05; d < 3; d += 0.05) for (let a = 0; a < 6.28; a += 0.4) { const x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d; if (walkOk(x, z)) { P.x = x; P.z = z; return; } }
+}
 function applySit(k) { // legs bend, hips drop
   for (const S_ of ['Left', 'Right']) { addB(S_ + 'UpLeg', Rq([AX, -1.45 * k])); addB(S_ + 'Leg', Rq([AX, 1.5 * k])); addB(S_ + 'Foot', Rq([AX, -0.1 * k])); }
 }
@@ -1418,6 +1464,20 @@ function updatePool() {
   POOL.forEach((p, i) => { const l = VL[i]; if (!l || l.userData.sc < 0) { p.intensity = 0; return; } p.position.copy(l.userData.wp); p.color.copy(l.color); p.intensity = l.intensity; p.distance = l.distance; p.decay = l.decay; });
 }
 
+/** Joins the fixed pieces of one group that look the same into one mesh each: the same picture with far fewer draw calls. */
+function fondi(g, stanza = () => 0) {
+  const via = new Set([...extraTargets, ...wardTargets, sheer, ...ceilDiscs]), B = new Map();
+  for (const o of g.children) {
+    const m = o.material; if (!o.isMesh || o.isSkinnedMesh || o.children.length || o.userData.act || via.has(o) || !o.visible || o.layers.mask !== 1 || !m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.transparent || m.alphaTest || m.emissive.getHex()) continue;
+    const st = stanza(o.position); if (st == null) continue;
+    const k = [st, m.color.getHex(), m.roughness, m.metalness, m.map?.uuid, m.bumpMap?.uuid, m.bumpScale, m.side, o.castShadow, o.receiveShadow, !!o.geometry.index, Object.keys(o.geometry.attributes).sort()].join();
+    B.has(k) ? B.get(k).push(o) : B.set(k, [o]);
+  }
+  for (const L of B.values()) { if (L.length < 2) continue;
+    const u = new THREE.Mesh(mergeGeometries(L.map(o => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); })), L[0].material); u.castShadow = L[0].castShadow; u.receiveShadow = L[0].receiveShadow; g.add(u); L.forEach(o => { o.removeFromParent(); o.geometry.dispose(); }); }
+}
+fondi(scene, p => p.x < X0 - 0.5 || p.x > X1 + 0.5 || Math.abs(p.z) > 12 ? null : p.z < ZF + 0.05 ? 1 : p.z < 5.45 ? 2 : 3); [tvG, kG, stG].forEach(g => fondi(g));
+
 setQuality(quality);
 
 /* ───────── player / input ───────── */
@@ -1427,8 +1487,8 @@ const AIM = { x: 0, y: 0, px: innerWidth / 2, py: innerHeight / 2 };
 const startEl = document.getElementById('start'), cross = document.getElementById('cross');
 const S = { doors: 0, doorsT: 0, curt: 1, curtT: 1, lamp: 1, lampT: 1, wlamp: 1, wlampT: 1, ceil: 0, ceilT: 0, tod: 0, todT: 0, pinch: 0 };
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-addEventListener('keydown', e => { if (!locked || paused) return; keys[e.code] = true; if (ask) { if (e.code === 'KeyY' || e.code === 'Enter') answerAsk(true); if (e.code === 'KeyN' || e.code === 'Backspace') answerAsk(false); return; } if (e.code === 'KeyH') { toggleHome(); grabbing = false; } if (e.code === 'KeyC') { tp = !tp; setFP(true); } if (e.code === 'Digit1') goZone('bed'); if (e.code === 'Digit2') goZone('tv'); if (e.code === 'Digit3') goZone('store'); if (e.code === 'KeyE') tap(); if (e.code === 'KeyF') toggleSit(); if (e.code === 'KeyT') S.todT = (Math.round(S.todT) + 1) % 3; });
-addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('keydown', e => { if (!locked || paused || e.metaKey || e.ctrlKey) return; keys[e.code] = true; if (ask) { if (e.code === 'KeyY' || e.code === 'Enter') answerAsk(true); if (e.code === 'KeyN' || e.code === 'Backspace') answerAsk(false); return; } if (e.code === 'KeyH') { toggleHome(); grabbing = false; } if (e.code === 'KeyC') { tp = !tp; setFP(true); } if (e.code === 'Digit1') goZone('bed'); if (e.code === 'Digit2') goZone('tv'); if (e.code === 'Digit3') goZone('store'); if (e.code === 'KeyE') tap(); if (e.code === 'KeyF') toggleSit(); if (e.code === 'KeyT') S.todT = (Math.round(S.todT) + 1) % 3; });
+addEventListener('keyup', e => { keys[e.code] = false; if (e.key === 'Meta') for (const k in keys) keys[k] = false; }); // macOS sends no keyup for keys released while Cmd is down
 const enterEl = document.getElementById('enter'), noteEl = document.getElementById('note'), hintEl = document.getElementById('hint'), placeEl = document.getElementById('place'), todBar = document.getElementById('todBar');
 const setEnter = (t, p, ok) => { enterEl.querySelector('b').textContent = t; enterEl.querySelector('.fill').style.transform = `scaleX(${p / 100})`; enterEl.disabled = !ok; };
 const genere = () => { try { return JSON.parse(localStorage.getItem('relook.v1'))?.sesso === 'Uomo' ? 'boy' : 'girl'; } catch { return 'girl'; } }; // the app decides: Uomo -> boy; Donna, Altro, guests -> girl
@@ -1532,7 +1592,7 @@ function vesti(rec, k, { hex, id = '', img } = {}, sotto = false) { // sotto: wo
   src.forEach(({ geo, tinta, n }) => {
     const m = new THREE.MeshStandardMaterial({ color: tinta ? hex : 0xffffff, vertexColors: true, side: THREE.DoubleSide, roughness: tinta ? (pelle ? 0.42 : rough) : 0.55, envMapIntensity: 0.6 });
     if (tinta) { m.color.multiplyScalar(1.3).addScalar(0.008); if (!pelle) { m.map = m.bumpMap = TRAMA[tr]; m.bumpScale = bump; } if (img && FANTASIA.test(id)) stampa(img, m); }
-    m.clippingPlanes = rec.planes; m.clipIntersection = true; geo.setDrawRange(0, sotto ? n : Infinity);
+    geo.setDrawRange(0, sotto ? n : Infinity);
     const b = rec.body, sm = new THREE.SkinnedMesh(geo, m); sm.bind(b.skeleton, b.bindMatrix); sm.position.copy(b.position); sm.quaternion.copy(b.quaternion); sm.scale.copy(b.scale); sm.frustumCulled = false; sm.castShadow = sm.receiveShadow = true; g.add(sm);
   });
   rec.body.parent.add(g); return g;
@@ -1549,7 +1609,7 @@ function wear(u) {
   if (S.doors < 0.5) return toast("Apri l'armadio (clic sulle ante)");
   const W = WORN[cur.key] ||= {};
   if (u.type === 'shoes') { const sh = meshOf(cur, SLOTN[cur.key].shoes), same = W.shoes === u.hex;
-    for (const o of sh) { if (!o.userData.orig) { o.userData.orig = { map: o.material.map, color: o.material.color.clone() }; o.material = o.material.clone(); o.material.clippingPlanes = cur.planes; }
+    for (const o of sh) { if (!o.userData.orig) { o.userData.orig = { map: o.material.map, color: o.material.color.clone() }; o.material = o.material.clone(); }
       const m = o.material; if (same) { m.map = o.userData.orig.map; m.color.copy(o.userData.orig.color); } else { m.map = null; m.color.set(u.hex).multiplyScalar(0.9); } m.needsUpdate = true; }
     W.shoes = same ? null : u.hex; return toast(same ? 'Look originale' : 'Indossi: ' + u.name); }
   if (u.type === 'bag') return toast(u.name + ' · inquadrala con Relook per scansionarla');
@@ -1593,12 +1653,13 @@ function loop() {
     slow = locked && !document.hidden && fps < 28 ? slow + 1 : 0;   // auto quality: 3 s below 28 fps -> one step down
     if (slow >= 6 && quality !== 'low') { slow = 0; const q = quality === 'high' ? 'medium' : 'low'; setQuality(q); toast('Qualità ridotta: ' + q); } }
   const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); P.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * dt * 1.7;
-  const run = keys.ShiftLeft ? 1 : 0; let moving = (f || s) && !ask; if (sitting && (f || s)) standUp(); if (sitting) moving = false;
+  const run = keys.ShiftLeft ? 1 : 0; let moving = (f || s) && !viaggio; if (sitting && (f || s)) standUp(); if (sitting) moving = false;
   if (moving) {
     v.set(s, 0, -f).normalize().multiplyScalar((run ? 3.2 : 1.5) * dt).applyAxisAngle(THREE.Object3D.DEFAULT_UP, P.yaw);
     const nx = P.x + v.x, nz = P.z + v.z;
     if (walkOk(nx, nz)) { P.x = nx; P.z = nz; } else if (walkOk(nx, P.z)) P.x = nx; else if (walkOk(P.x, nz)) P.z = nz;
   }
+  if (!sitting && !viaggio && !walkOk(P.x, P.z)) libera();
   updateZone(); updateHdr(); checkPortals(); updatePool();
   P.speed += ((moving ? (run ? 1.25 : 1) : 0) - P.speed) * Math.min(1, dt * 8);
   P.ph += dt * (run ? 11 : 7.2) * (P.speed > 0.05 ? 1 : 0);
@@ -1651,7 +1712,7 @@ const emit = m => dispatchEvent(new CustomEvent('relook-room', { detail: m }));
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const okImg = u => /^(app\/assets\/|data:image\/)/.test(u || '') ? esc(u) : '';
 const currentLook = () => camerino.looks.find(l => l.id === camerino.sel) || camerino.looks[0];
-function setShoes(hex) { for (const o of meshOf(cur, SLOTN[cur.key].shoes)) { if (!o.userData.orig) { o.userData.orig = { map: o.material.map, color: o.material.color.clone() }; o.material = o.material.clone(); o.material.clippingPlanes = cur.planes; } const m = o.material; m.map = hex ? null : o.userData.orig.map; hex ? m.color.set(hex).multiplyScalar(0.9) : m.color.copy(o.userData.orig.color); m.needsUpdate = true; } }
+function setShoes(hex) { for (const o of meshOf(cur, SLOTN[cur.key].shoes)) { if (!o.userData.orig) { o.userData.orig = { map: o.material.map, color: o.material.color.clone() }; o.material = o.material.clone(); } const m = o.material; m.map = hex ? null : o.userData.orig.map; hex ? m.color.set(hex).multiplyScalar(0.9) : m.color.copy(o.userData.orig.color); m.needsUpdate = true; } }
 function wearLook(l) {
   if (!cur || !l) return; const by = {}; for (const p of l.pezzi) by[p.slot] = p;
   const g = (p, d) => p ? { k: modello(p.pk || d, p.id + ' ' + p.nome), hex: '#' + p.hex, id: p.id, img: p.img } : null, W = WORN[cur.key] ||= {};

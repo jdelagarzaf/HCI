@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Relook AI: crediti di oggi</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'DM Sans'; font-weight: 400; font-display: swap; src: url(https://jdelagarzaf.github.io/HCI/relook/app/assets/assets/fonts/DMSans-400.ttf); }
+  @font-face { font-family: 'DM Sans'; font-weight: 600; font-display: swap; src: url(https://jdelagarzaf.github.io/HCI/relook/app/assets/assets/fonts/DMSans-600.ttf); }
+  :root { --bg: #fffcf7; --scuro: #450d1d; --testo: #6b5458; --barra: #9c2552; --pista: #f3e3e6; --linea: #ece2d8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--scuro); font: 400 16px/1.45 'DM Sans', system-ui, sans-serif; }
+  main { max-width: 600px; margin: 0 auto; padding: 40px 20px 56px; }
+  h1, h2 { font-weight: 600; margin: 0; }
+  h1 { font-size: 20px; } h2 { font-size: 17px; margin-bottom: 4px; }
+  p { margin: 0; } .nota { color: var(--testo); font-size: 14px; }
+  #crediti { font-size: 72px; font-weight: 600; line-height: 1.05; letter-spacing: -.02em; margin-top: 20px; }
+  .pista { height: 12px; border-radius: 6px; background: var(--pista); overflow: hidden; margin: 10px 0 8px; }
+  .pista i { display: block; height: 100%; border-radius: 6px; background: var(--barra); transition: width .4s; }
+  section { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--linea); }
+  .voce + .voce { margin-top: 24px; }
+  .testa { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+  .testa b { font-weight: 600; } .testa span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .voce .pista { height: 8px; }
+  #giorni { display: flex; height: 170px; margin-top: 16px; }
+  .g { flex: 1; display: flex; flex-direction: column; align-items: center; outline: none; position: relative; }
+  .g div { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 1px solid var(--linea); }
+  .g i { width: 24px; border-radius: 4px 4px 0 0; background: var(--barra); }
+  .g em { font-style: normal; font-size: 13px; opacity: 0; } .g:last-child em, .g:hover em, .g:focus-visible em { opacity: 1; }
+  .g:hover i, .g:focus-visible i { background: var(--scuro); }
+  .g small { font-size: 13px; color: var(--testo); margin-top: 6px; }
+  #accesso { margin-top: 28px; } #accesso div { display: flex; gap: 8px; margin: 6px 0 10px; }
+  #accesso input { flex: 1; min-width: 0; font: inherit; color: inherit; padding: 12px 16px; border: 1px solid #b99aa2; border-radius: 24px; background: #fff; }
+  #accesso button { font: inherit; font-weight: 600; color: #fff8ef; background: #6b1937; border: 0; border-radius: 24px; padding: 12px 24px; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--barra); outline-offset: 2px; }
+  #errore { margin-top: 20px; padding: 12px 16px; border-radius: 12px; background: #fff4dd; }
+  @media (prefers-reduced-motion: reduce) { .pista i { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Crediti AI di Relook</h1>
+  <p id="errore" role="alert" hidden>Dati non disponibili in questo momento. Riprovo da solo tra un minuto.</p>
+  <form id="accesso" hidden>
+    <label for="pw">Password</label>
+    <div><input id="pw" type="password" autocomplete="current-password" required><button>Entra</button></div>
+    <p id="no" role="alert" hidden>Password sbagliata.</p>
+  </form>
+  <div id="dati" hidden>
+    <p id="crediti"></p>
+    <p id="di"></p>
+    <div class="pista" id="barra"></div>
+    <p class="nota" id="reset"></p>
+    <section id="voci" aria-label="Limiti dell'app"></section>
+    <section>
+      <h2>Crediti usati negli ultimi 7 giorni</h2>
+      <p class="nota">Il conteggio parte dal 29 dicembre 2026.</p>
+      <div id="giorni"></div>
+    </section>
+    <section class="nota">
+      <p>Conta solo Relook, prove comprese, e si aggiorna ogni minuto. I crediti sono una stima fatta sui prezzi di Cloudflare: altri progetti sullo stesso account usano la stessa quota ma qui non si vedono.</p>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id), num = n => n.toLocaleString('it-IT', { useGrouping: 'always' });
+const pista = v => `<i style="width:${100 * v.usati / v.tetto}%"></i>`;
+const voce = (nome, v, periodo, nota) => `<div class="voce"><div class="testa"><b>${nome}</b><span>${v.usati < v.tetto ? `${num(v.tetto - v.usati)} rimaste` : 'Finite'}</span></div>
+  <div class="pista" role="img" aria-label="${num(v.usati)} usate su ${num(v.tetto)}">${pista(v)}</div><p class="nota">${num(v.usati)} usate su ${num(v.tetto)} ${periodo}. ${nota}</p></div>`;
+let pw = localStorage.getItem('pw') || '';
+function chiedi(sbagliata) { localStorage.removeItem('pw'); pw = ''; $('dati').hidden = $('errore').hidden = true; $('accesso').hidden = false; $('no').hidden = !sbagliata; $('pw').select(); }
+$('accesso').onsubmit = e => { e.preventDefault(); pw = $('pw').value.trim(); carica(); };
+async function carica() {
+  if (!pw) return $('accesso').hidden && chiedi();
+  try {
+    const r = await fetch('/uso', { headers: { Authorization: 'Bearer ' + encodeURIComponent(pw) } }); if (r.status === 401) return chiedi(true); if (!r.ok) throw r.status;
+    localStorage.setItem('pw', pw); $('accesso').hidden = true;
+    const d = await r.json(), c = d.crediti, resto = c.tetto - c.usati, ora = new Date(); ora.setUTCHours(24, 0, 0, 0);
+    $('crediti').textContent = num(resto);
+    $('di').textContent = resto ? `crediti rimasti oggi su ${num(c.tetto)}` : 'Crediti finiti: fino al rinnovo l’app usa le regole sul dispositivo.';
+    $('barra').innerHTML = pista(c); $('barra').setAttribute('role', 'img'); $('barra').setAttribute('aria-label', `${num(c.usati)} crediti usati su ${num(c.tetto)}`);
+    $('reset').textContent = `${num(c.usati)} usati. Si rinnovano alle ${ora.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}.`;
+    const fattibili = Math.min(d.foto.tetto - d.foto.usati, Math.floor(resto / d.foto.costo));
+    $('voci').innerHTML = voce('Riconoscimento, outfit e consigli', d.richieste, 'al giorno', 'Massimo 150 per rete.')
+      + voce('Foto raddrizzate e stirate', d.foto, 'al giorno', `Massimo 25 per rete. Ognuna costa circa ${d.foto.costo} crediti${fattibili < d.foto.tetto - d.foto.usati ? `: con quelli rimasti se ne fanno ${fattibili}` : ''}.`)
+      + voce('Foto ritagliate dallo sfondo', d.ritagli, 'al mese', 'Non consumano crediti.');
+    const max = Math.max(1, ...d.giorni.map(g => g.crediti));
+    $('giorni').innerHTML = d.giorni.map((g, i) => { const dt = new Date(g.giorno + 'T12:00Z'), nome = i === 6 ? 'oggi' : dt.toLocaleDateString('it-IT', { weekday: 'short' });
+      return `<div class="g" tabindex="0" role="img" aria-label="${dt.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}: ${num(g.crediti)} crediti"><div><em>${num(g.crediti)}</em><i style="height:${120 * g.crediti / max}px"></i></div><small>${nome}</small></div>`; }).join('');
+    $('dati').hidden = false; $('errore').hidden = true;
+  } catch { $('errore').hidden = false; }
+}
+carica(); setInterval(() => document.hidden || carica(), 60000); document.addEventListener('visibilitychange', () => document.hidden || carica());
+</script>
+</body>
+</html>
