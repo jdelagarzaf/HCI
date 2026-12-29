@@ -30,7 +30,7 @@ class Profilo extends StatelessWidget {
           Row(children: [
             Expanded(child: Statistica('${app.posseduti.length}', 'capi', onTap: () => vaiTab(1))),
             const SizedBox(width: 8),
-            Expanded(child: Statistica('${app.indossati.length}', 'outfit indossati ›', onTap: () => go(const OutfitIndossati(), bar: false))),
+            Expanded(child: Statistica('${app.nIndossati}', 'outfit indossati ›', onTap: () => go(const OutfitIndossati(), bar: false))),
             const SizedBox(width: 8),
             Expanded(child: Statistica('${app.usatiPct}%', 'usati', onTap: () => go(const CapiFermi()))),
           ]),
@@ -413,20 +413,131 @@ class OutfitIndossati extends StatelessWidget {
   const OutfitIndossati({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
-        final l = app.indossati;
-        return Pagina(titolo: 'Outfit indossati', bar: false, children: [
-          if (l.isEmpty) vuoto('Ancora nessun outfit', 'Tocca “Indosso questo!” nella pagina Oggi.', 'Vai a Oggi', () => vaiTab(0)),
-          griglia([
-            for (final (i, (g, o)) in l.indexed)
-              In(key: ValueKey('$g${o.id}'), i: i % 8, child: Carta(pad: const EdgeInsets.all(10), onTap: () => go(DettaglioOutfit(o.id)), child: Column(children: [SizedBox(height: 160, child: OutfitView(o)), const SizedBox(height: 8), Text(o.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(13, 600)), Text(_giorno(g), style: t(11.5, 400, C.testo))]))),
-          ]),
+        Widget carta(String g, String nome, Widget img, VoidCallback f) => Carta(pad: const EdgeInsets.all(10), onTap: f, child: Column(children: [SizedBox(height: 160, child: img), const SizedBox(height: 8), Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(13, 600)), Text(_giorno(g), style: t(11.5, 400, C.testo))]));
+        final l = [
+          for (final (g, o) in app.indossati) (g, '$g${o.id}', carta(g, o.nome, OutfitView(o), () => go(DettaglioOutfit(o.id)))),
+          for (final (g, c) in app.giorniPassati) (g, 'p$g', carta(g, c.length == 1 ? c.first.nome : '${c.length} capi', _Mosaico(c), () => _passato(g, c))),
+        ];
+        final ord = [for (final (i, x) in l.indexed) (i, x)]..sort((a, b) => a.$2.$1 == b.$2.$1 ? a.$1 - b.$1 : b.$2.$1.compareTo(a.$2.$1));
+        return Pagina(titolo: 'Outfit indossati', bar: false, fondo: Btn('Aggiungi capi indossati', icon: L.calendar, onTap: () => go(const AggiungiPassato(), bar: false)), children: [
+          if (l.isEmpty) vuoto('Ancora nessun outfit', 'Tocca “Indosso questo!” nella pagina Oggi, o aggiungi i capi dei giorni passati.', 'Vai a Oggi', () => vaiTab(0)),
+          griglia([for (final (i, (_, x)) in ord.indexed) In(key: ValueKey(x.$2), i: i % 8, child: x.$3)]),
         ]);
       });
 }
 
+/// Garments of a day side by side: they need not make a full outfit.
+class _Mosaico extends StatelessWidget {
+  final List<Capo> l;
+  const _Mosaico(this.l);
+  @override
+  Widget build(BuildContext context) {
+    if (l.length == 1) return Padding(padding: const EdgeInsets.all(14), child: CapoImg(l.first));
+    final v = l.take(l.length > 4 ? 3 : 4).toList();
+    return GridView.count(crossAxisCount: 2, childAspectRatio: .95, mainAxisSpacing: 4, crossAxisSpacing: 4, padding: EdgeInsets.zero, physics: const NeverScrollableScrollPhysics(), children: [
+      for (final c in v) CapoImg(c),
+      if (l.length > 4) Center(child: Text('+${l.length - 3}', style: t(18, 700))),
+    ]);
+  }
+}
+
+void _passato(String g, List<Capo> l) => foglio((c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('Capi indossati · ${_esteso(g)}', textAlign: TextAlign.center, style: t(20, 700)),
+      const SizedBox(height: 12),
+      Flexible(
+        child: SingleChildScrollView(
+          child: Column(children: [
+            for (final x in l)
+              Padding(padding: const EdgeInsets.only(bottom: 8), child: Carta(pad: const EdgeInsets.all(8), onTap: () {
+                Navigator.pop(c);
+                go(DettaglioCapo(x), bar: false);
+              }, child: Row(children: [SizedBox(width: 44, height: 50, child: CapoImg(x)), const SizedBox(width: 12), Expanded(child: Text(x.nome, style: t(14, 600))), const Icon(L.chevronRight, size: 18, color: C.bordeaux)]))),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Btn('Togli questo giorno', icon: L.trash2, tono: Tono.chiaro, onTap: () {
+        Navigator.pop(c);
+        toast('Tolti i capi registrati: ${_esteso(g)}', undo: app.act(() => app.togliPassato(g)));
+      }),
+      const SizedBox(height: 10),
+      Btn('Chiudi', tono: Tono.vuoto, onTap: () => Navigator.pop(c)),
+    ]));
+
+const _mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+String _iso(DateTime d) => d.toIso8601String().substring(0, 10);
+String _esteso(String g) => '${DateTime.parse(g).day} ${_mesi[DateTime.parse(g).month - 1]}${DateTime.parse(g).year == DateTime.now().year ? '' : ' ${DateTime.parse(g).year}'}';
+
 String _giorno(String g) {
   final n = DateTime.now(), d = DateTime.parse(g), k = DateTime(n.year, n.month, n.day).difference(d).inHours ~/ 23;
   return k == 0 ? 'Oggi' : k == 1 ? 'Ieri' : '${d.day}/${d.month}/${d.year}';
+}
+
+/// Garments worn on a past day and never confirmed in Oggi.
+class AggiungiPassato extends StatefulWidget {
+  const AggiungiPassato({super.key});
+  @override
+  State<AggiungiPassato> createState() => _AggiungiPassatoState();
+}
+
+class _AggiungiPassatoState extends State<AggiungiPassato> {
+  final sel = <String>{};
+  final q = TextEditingController();
+  String g = _iso(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day - 1, 12));
+
+  @override
+  Widget build(BuildContext context) {
+    final gia = app.usatiIl(g), l = [for (final c in q.text.trim().isEmpty ? app.attivi : app.cerca(q.text)) if (!gia.contains(c.id)) c];
+    return Pagina(
+      titolo: 'Aggiungi capi indossati',
+      bar: false,
+      fondo: Btn(sel.isEmpty ? 'Conferma' : 'Conferma (${sel.length})', onTap: sel.isEmpty ? null : () {
+        final n = sel.length, nome = app.capo(sel.first)?.nome, u = app.act(() => app.registraPassato(g, sel));
+        indietro();
+        toast(n == 1 ? '“$nome” registrato: ${_esteso(g)}' : '$n capi registrati: ${_esteso(g)}', undo: u);
+      }),
+      children: [
+        riga(L.calendar, 'Giorno', _giorno(g) == 'Ieri' ? 'Ieri, ${_esteso(g)}' : _esteso(g), () async {
+          final v = await _scegliGiorno(g);
+          if (v != null) setState(() => sel.removeAll(app.usatiIl(g = v)));
+        }),
+        campoCerca(q, () => setState(() {})),
+        const SizedBox(height: 10),
+        Text(gia.isEmpty ? 'Tocca i capi che hai indossato quel giorno.' : 'Tocca i capi che hai indossato. Quelli già registrati quel giorno non compaiono.', style: t(12, 400, C.testo)),
+        const SizedBox(height: 12),
+        if (l.isEmpty) nessuno else GrigliaCapi(l, sel: sel, onTap: (c) => setState(() => sel.contains(c.id) ? sel.remove(c.id) : sel.add(c.id))),
+      ],
+    );
+  }
+}
+
+/// Month calendar, Monday first, up to yesterday.
+Future<String?> _scegliGiorno(String ora) {
+  final n = DateTime.now(), oggi = DateTime(n.year, n.month, n.day);
+  var m = DateTime(DateTime.parse(ora).year, DateTime.parse(ora).month);
+  return foglio<String>((c) => StatefulBuilder(builder: (_, su) {
+        final vuoti = m.weekday - 1, giorni = DateTime(m.year, m.month + 1, 0).day, dopo = DateTime(m.year, m.month + 1).isBefore(oggi);
+        Widget cella(int i) {
+          final d = i - vuoti + 1;
+          if (d < 1 || d > giorni) return const SizedBox(height: 44);
+          final x = DateTime(m.year, m.month, d), ok = x.isBefore(oggi), on = _iso(x) == ora;
+          final testo = Container(height: 44, alignment: Alignment.center, child: Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? C.bordeaux : null), child: Text('$d', style: t(14, on ? 700 : 500, on ? Colors.white : ok ? C.bordeaux : C.bordo))));
+          return ok ? Tap(label: '$d ${_mesi[m.month - 1]}', onTap: () => Navigator.pop(c, _iso(x)), child: testo) : testo;
+        }
+
+        return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Tondo(L.chevronLeft, label: 'Mese precedente', s: 44, onTap: () => su(() => m = DateTime(m.year, m.month - 1))),
+            Expanded(child: Text('${_mesi[m.month - 1]} ${m.year}', textAlign: TextAlign.center, style: t(17, 700))),
+            Opacity(opacity: dopo ? 1 : .35, child: Tondo(L.chevronRight, label: 'Mese successivo', s: 44, onTap: dopo ? () => su(() => m = DateTime(m.year, m.month + 1)) : null)),
+          ]),
+          const SizedBox(height: 12),
+          Row(children: [for (final x in const ['L', 'M', 'M', 'G', 'V', 'S', 'D']) Expanded(child: Text(x, textAlign: TextAlign.center, style: t(12, 600, C.testo)))]),
+          for (var r = 0; r * 7 < vuoti + giorni; r++) Row(children: [for (var k = 0; k < 7; k++) Expanded(child: cella(r * 7 + k))]),
+          const SizedBox(height: 10),
+          Btn('Annulla', tono: Tono.vuoto, onTap: () => Navigator.pop(c)),
+        ]);
+      }));
 }
 
 class Preferenze extends StatefulWidget {

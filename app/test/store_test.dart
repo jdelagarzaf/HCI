@@ -149,6 +149,21 @@ void main() {
     app.act(() => app.capi.removeWhere((c) => c.id == 'borsa_gialla'));
     expect(app.nuoviShop.map((p) => p.id), contains('p_borsa')); // no longer owned: worth proposing again
   });
+  test('past uses count once, survive a restart and can be taken back in any order', () {
+    final c = app.capo('trench')!..ultimo = DateTime(2026, 1, 1).millisecondsSinceEpoch, volte = c.volte, prima = c.ultimo;
+    app.act(() => app.registraPassato('2026-03-10', ['trench']));
+    app.act(() => app.registraPassato('2026-03-20', ['trench', 'jeans_blu']));
+    app.act(() => app.registraPassato('2026-03-20', ['trench'])); // same day twice
+    app.load();
+    expect([app.capo('trench')!.volte, app.giorniPassati.map((x) => x.$1).toList()], [volte + 2, ['2026-03-20', '2026-03-10']]);
+    expect(app.capo('trench')!.ultimo, DateTime(2026, 3, 20, 12).millisecondsSinceEpoch);
+    app.act(() => app.registraPassato('2025-02-01', ['trench'])); // older than the last use: it must not go back
+    expect(app.capo('trench')!.ultimo, DateTime(2026, 3, 20, 12).millisecondsSinceEpoch);
+    for (final g in ['2026-03-10', '2026-03-20', '2025-02-01']) {
+      app.act(() => app.togliPassato(g));
+    }
+    expect([app.capo('trench')!.volte, app.capo('trench')!.ultimo, app.passati.length], [volte, prima, 0]);
+  });
   test('a save from before the men looks gets them once', () {
     app.act(() => app.sesso = 'Uomo');
     final v = jsonDecode(lsGet('relook.v1')!) as Map..remove('mu')..['outfit'] = [for (final o in app.outfit) if (!o.id.startsWith('uomo_')) o.toJson()];

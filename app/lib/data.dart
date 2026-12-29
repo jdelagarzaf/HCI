@@ -94,11 +94,11 @@ class Prodotto {
 /// `capo` and `pezzi` are the closest demo garments: the 3D room and the try-on use those.
 const negozio = [
   Prodotto('p_gilet', 'Gilet grigio', 'Ecoalf', 179.9, 'piumino_verde', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCWGAHYSINT00642W26-338_1.jpg?width=500', url: 'https://ecoalf.com/products/sintre-chaleco-reversible-hybrid-mujer-gris-oscuro-melange-aw26', nuovo: true),
-  Prodotto('p_righe', 'Maglia a righe', 'Armedangels', 69.9, 'maglione_panna', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30009279-1716_101.jpg?width=500', url: 'https://www.armedangels.com/en-eu/products/iconic-a-bold-stripe-ls-undyed-black', nuovo: true),
-  Prodotto('p_jeans', 'Jeans neri', 'Armedangels', 99.9, 'pantaloni_neri', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30008709-105_101.jpg?width=500', url: 'https://www.armedangels.com/en-eu/products/mairaa-mom-jean-black', nuovo: true),
+  Prodotto('p_righe', 'Maglia a righe', 'Armedangels', 69.9, 'maglione_panna', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30009279-1716_101.jpg?width=500&height=500&crop=center', url: 'https://www.armedangels.com/en-eu/products/iconic-a-bold-stripe-ls-undyed-black', nuovo: true),
+  Prodotto('p_jeans', 'Jeans neri', 'Armedangels', 99.9, 'pantaloni_neri', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30008709-105_101.jpg?width=500&height=500&crop=center', url: 'https://www.armedangels.com/en-eu/products/mairaa-mom-jean-black', nuovo: true),
   Prodotto('p_ballerine', 'Ballerine nere', 'Superga', 75, 'mocassini_neri', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS5141IW___917_973dd540-5838-416b-869d-a61a6214a060.jpg?width=500', url: 'https://www.superga.com/it/products/ballerine-woman-2441-velvet-ballerina-total-black-s5141iw-917', nuovo: true),
   Prodotto('p_baguette', 'Borsa marrone', 'Ecoalf', 79.9, 'shopper_panna', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCWACHBTIKBAYR07W26-939_1.jpg?width=500', url: 'https://ecoalf.com/products/tika-baguette-ajustable-otto-bolso-mujer-oscuro-marron-aw26', nuovo: true),
-  Prodotto('p_sciarpa', 'Sciarpa bordeaux', 'Armedangels', 79.9, 'maglione_bordeaux', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30006522-3639_101.jpg?width=500', url: 'https://www.armedangels.com/en-eu/products/iconic-a-claasas-cotton-velvet-red', nuovo: true),
+  Prodotto('p_sciarpa', 'Sciarpa bordeaux', 'Armedangels', 79.9, 'maglione_bordeaux', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30006522-3639_101.jpg?width=500&height=500&crop=center', url: 'https://www.armedangels.com/en-eu/products/iconic-a-claasas-cotton-velvet-red', nuovo: true),
   Prodotto('p_trench', 'Trench cammello', 'Laagam', 71.98, 'trench', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/2-PRAGUE-CAMEL-TRENCH_jpg.jpg?width=500', url: 'https://laagam.com/products/prague-camel-trench'),
   Prodotto('p_borsa', 'Borsa gialla', 'Alohas', 245, 'borsa_gialla', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/vera-studs-patent-pale-yellow-leather-bag-6.jpg?width=500', url: 'https://alohas.com/products/vera-studs-patent-pale-yellow-leather-bag'),
   Prodotto('p_camicia', 'Camicia azzurra', 'Ecoalf', 99.9, 'camicia_azzurra', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCWGASRCRESP0175W26-147_1.jpg?width=500', url: 'https://ecoalf.com/products/crespo-camisa-mujer-celeste-azul-aw26'),
@@ -145,9 +145,9 @@ const negozioLook = [
 /// The men's line. Same rules as above.
 const negozioUomo = [
   Prodotto('m_righe', 'Camicia a righe', 'Ecoalf', 99.9, 'camicia_azzurra', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGASRALFRS0712W26-020_1.jpg?width=500', url: 'https://ecoalf.com/products/alfredo-rayas-camisa-hombre-blanco-marino-rayas-aw26', nuovo: true),
-  Prodotto('m_jeans', 'Jeans neri', 'Armedangels', 99.9, 'pantaloni_neri', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30007716-105_101.jpg?width=500', url: 'https://www.armedangels.com/en-eu/products/dylaano-black', nuovo: true),
+  Prodotto('m_jeans', 'Jeans neri', 'Armedangels', 99.9, 'pantaloni_neri', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30007716-105_101.jpg?width=500&height=500&crop=center', url: 'https://www.armedangels.com/en-eu/products/dylaano-black', nuovo: true),
   Prodotto('m_gilet', 'Gilet verde', 'Ecoalf', 159.9, 'piumino_verde', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAJKSANTO0775W26-500_1.jpg?width=500', url: 'https://ecoalf.com/products/santono-chaleco-hombre-cipres-aw26', nuovo: true),
-  Prodotto('m_sciarpa', 'Sciarpa marrone', 'Ecoalf', 85, 'maglione_bordeaux', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCUACSFSIERS0680W26-378_1.jpg?width=500', url: 'https://ecoalf.com/products/sierra-lana-bufanda-unisex-marron-melange-aw26', nuovo: true),
+  Prodotto('m_sciarpa', 'Sciarpa marrone', 'Ecoalf', 85, 'maglione_bordeaux', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCUACSFSIERS0680W26-378_4.jpg?width=500&height=500&crop=center', url: 'https://ecoalf.com/products/sierra-lana-bufanda-unisex-marron-melange-aw26', nuovo: true),
   Prodotto('m_giacca', 'Cappotto blu', 'Ecoalf', 275, 'cappotto_navy', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAJKPASU00774W26-161_2.jpg?width=500', url: 'https://ecoalf.com/products/pasu-chaqueta-hombre-azul-marino-aw26'),
   Prodotto('p_polo', 'Polo verde', 'Ecoalf', 89.9, 'polo_verde', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAPOPATRI0845W26-500_1.jpg?width=500', url: 'https://ecoalf.com/products/patrick-polo-hombre-cipres-aw26'),
   Prodotto('m_sneakers', 'Sneakers blu', 'Superga', 75, 'sneakers_blu', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS000010___933_23bfa48a-2cd9-4a9c-861e-1b55303c53c4.jpg?width=500', url: 'https://www.superga.com/it/products/le-superga-unisex-2750-cotu-classic-blue-navy-s000010-933'),
@@ -288,6 +288,7 @@ class Store extends ChangeNotifier {
   List<String> desideri = [], scartati = [], dispositivi = [];
   String? oggiId, oggiGiorno;
   List<List<String>> storia = []; // [day, outfit id], newest first: what was actually worn
+  Map<String, Map<String, int>> passati = {}; // garments added afterwards: day -> garment id -> its last use before that
   List<List<String>> chat = [];
 
   Meteo meteo = Meteo.vuoto('');
@@ -361,6 +362,7 @@ class Store extends ChangeNotifier {
     viste = [];
     outfit = [];
     storia = [];
+    passati = {};
     case_ = [];
     casa = '';
     caricaEsempio();
@@ -376,9 +378,9 @@ class Store extends ChangeNotifier {
     avviato = casaAuto = false;
   }
 
-  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'email': email, 'casa': casa, 'stagione': stagione, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'chat': chat, 'nv': viste, 'mu': true};
+  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'chat': chat, 'nv': viste, 'mu': true};
   void _from(Map m) {
-    sesso = m['sesso'] ?? ''; eta = m['eta'] ?? ''; storia = [for (final x in m['storia'] ?? const []) [...x]];
+    sesso = m['sesso'] ?? ''; eta = m['eta'] ?? ''; storia = [for (final x in m['storia'] ?? const []) [...x]]; passati = {for (final e in ((m['pa'] ?? const {}) as Map).entries) e.key: {...e.value}};
     nome = m['nome']; email = m['email']; casa = m['casa']; stagione = m['stagione']; occ = m['occ']; dress = m['dress'];
     avviato = m['avviato']; casaAuto = m['casaAuto']; notMattina = m['nm']; notStagione = m['ns']; notLavare = m['nl']; esempio = m['es'];
     taglieTop = m['tt']; tagliePant = m['tp']; taglieScarpe = m['ts']; oraMattina = m['om']; freddo = m['fr'];
@@ -463,6 +465,12 @@ class Store extends ChangeNotifier {
   int get usatiPct => attivi.isEmpty ? 0 : (100 * attivi.where((c) => c.fermoGiorni <= 90).length / attivi.length).round();
   int inCasa(String n) => attivi.where((c) => c.casa == n).length;
   List<Capo> pezzi(Outfit o) => [for (final id in o.capi) ?capo(id)];
+  /// Days filled in by hand with the garments still owned, newest first.
+  List<(String, List<Capo>)> get giorniPassati => [
+        for (final g in passati.keys.toList()..sort((a, b) => b.compareTo(a)))
+          if ([for (final id in passati[g]!.keys) ?capo(id)] case final l when l.any(posseduti.contains)) (g, l),
+      ];
+  int get nIndossati => indossati.length + giorniPassati.length;
   static String get _oggi => DateTime.now().toIso8601String().substring(0, 10);
   Outfit? get confermato => switch (oggiGiorno == _oggi ? look(oggiId) : null) { final o? when !_nascosta(o) => o, _ => null };
 
@@ -547,6 +555,36 @@ class Store extends ChangeNotifier {
       c.usi++;
       c.ultimo = DateTime.now().millisecondsSinceEpoch;
       if (c.usi >= 3 && ['sopra', 'sotto', 'abito'].contains(c.slot)) c.lavare = true; // "Entrano in lista dopo 3 utilizzi"
+    }
+  }
+
+  static int _ore12(String giorno) => DateTime.parse('$giorno 12:00').millisecondsSinceEpoch;
+
+  /// Garments already registered on [giorno], with an outfit or by hand.
+  Set<String> usatiIl(String giorno) => {for (final x in storia) if (x[0] == giorno) ...?look(x[1])?.capi, ...?passati[giorno]?.keys};
+
+  /// Past uses count and move the last use forward, never back. The wash list stays as it is: a wash may have come after.
+  void registraPassato(String giorno, Iterable<String> ids) {
+    final gia = usatiIl(giorno);
+    for (final id in ids) {
+      final c = capo(id);
+      if (c == null || gia.contains(id)) continue;
+      (passati[giorno] ??= {})[id] = c.ultimo;
+      c.volte++;
+      if (_ore12(giorno) > c.ultimo) c.ultimo = _ore12(giorno);
+    }
+  }
+
+  void togliPassato(String giorno) {
+    final ms = _ore12(giorno);
+    for (final MapEntry(key: id, value: prima) in (passati.remove(giorno) ?? const <String, int>{}).entries) {
+      for (final g in passati.values) {
+        if (g[id] == ms) g[id] = prima;
+      }
+      final c = capo(id);
+      if (c == null) continue;
+      if (c.volte > 0) c.volte--;
+      if (c.ultimo == ms) c.ultimo = prima;
     }
   }
 
