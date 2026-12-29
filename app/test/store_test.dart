@@ -229,7 +229,8 @@ void main() {
     final m = {'cat': 1, 'pk': 'pants', 'n': 0, 'hex': '112233', 'col': 'blu', 'label': ''};
     final a = bozza(m, {'tipo': 'Gonna', 'nome': 'Gonna blu', 'occasioni': ['Serata', 'Boh']});
     expect([a.cat, a.pk, a.nome, a.occ], [1, 'skirt', 'Gonna blu', ['Serata']]);
-    final i = Store.capiEsempio().indexWhere((c) => c.cat == 1), e = Store.capiEsempio()[i], b = bozza({...m, 'n': i}, {'tipo': 'nessuno'});
+    final i = Store.capiEsempio().indexWhere((c) => c.cat == 1), e = Store.capiEsempio()[i], b = bozza({...m, 'n': i}, {'tipo': 'nessuno', 'nome': 'nessuno'});
+    expect(b.nome, isNot('nessuno'));
     expect([b.pk, b.stag, b.occ, b.dress], ['pants', e.stag, e.occ, e.dress]);
   });
   test('recognised garments get a name that agrees with the colour', () {

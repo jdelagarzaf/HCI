@@ -138,16 +138,17 @@ async function nuvola(big, url) {
 }
 async function analyze(src, multi, url) {
   const big = fit(await load(src), 1024), l = lum(big);
-  if (l.avg < 38 || l.dev < 7) return JSON.stringify({ capi: [], motivo: l.avg < 38 ? 'buio' : 'piatto' });
   const k0 = url && !multi ? await nuvola(big, url) : null;
   let cuts = k0 ? [k0] : await ritaglia(big, multi); const sicuro = k => k?.r.ai && k.r.conf >= SICURO;
   if (!multi && !k0 && !sicuro(cuts[0])) { // small or far away (shoes, bags): look again at the middle, enlarged
     const w = big.width / 2, h = big.height / 2, z = cv(w * 1.5, h * 1.5); z.getContext('2d').drawImage(big, w / 2, h / 2, w, h, 0, 0, z.width, z.height);
     const [k] = await ritaglia(z, false); if (k && (!cuts[0] || k.r.conf > cuts[0].r.conf)) cuts = [k];
   }
+  // Dark, or a pale garment on a pale background: nothing here is certain, and without a sure garment only Relook AI can save the photo.
+  const debole = l.avg < 38 || l.dev < 7, motivo = debole && !cuts.some(k => k.bg && sicuro(k)) ? (l.avg < 38 ? 'buio' : 'piatto') : undefined;
   if (!cuts.length) { big.bg = false; cuts = [big]; }
-  const out = []; for (const k of cuts) { await respira(); const t = fit(k, 640), u = t.toDataURL('image/webp', .86), r = k.r || await classify(k, !!k.bg); out.push({ img: u.startsWith('data:image/webp') ? u : t.toDataURL('image/png'), ...colore(k), ...r, bg: !!k.bg, dubbio: !k.bg || !r.ai || r.incerto || r.conf < SICURO }); }
-  return JSON.stringify({ capi: out });
+  const out = []; for (const k of cuts) { await respira(); const t = fit(k, 640), u = t.toDataURL('image/webp', .86), r = k.r || await classify(k, !!k.bg); out.push({ img: u.startsWith('data:image/webp') ? u : t.toDataURL('image/png'), ...colore(k), ...r, bg: !!k.bg, dubbio: debole || !k.bg || !r.ai || r.incerto || r.conf < SICURO }); }
+  return JSON.stringify({ capi: out, motivo });
 }
 function lum(c) { const s = fit(c, 48), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data; let a = 0, b = 0, n = d.length / 4; for (let i = 0; i < d.length; i += 4) { const v = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; a += v; b += v * v; } a /= n; return { avg: a, dev: Math.sqrt(Math.max(0, b / n - a * a)) }; }
 async function skin(src) { // mean skin tone inside the oval -> undertone and depth

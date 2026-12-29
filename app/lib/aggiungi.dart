@@ -274,7 +274,7 @@ Capo bozza(Map m, Map? ia) {
   }
   return Capo(
     id: 'u${DateTime.now().millisecondsSinceEpoch}x${_n++}',
-    nome: ia?['nome'] is String && ia!['nome'] != '' ? ia['nome'] : conColore(cat == 0 && pk == 'hoodie' ? 'Giacca' : _nomiPk[pk] ?? _nomi[cat], '${m['col']}'),
+    nome: tipo != null && ia?['nome'] is String && ia!['nome'] != '' ? ia['nome'] : conColore(cat == 0 && pk == 'hoodie' ? 'Giacca' : _nomiPk[pk] ?? _nomi[cat], '${m['col']}'),
     cat: cat,
     pk: pk,
     hex: m['hex'],
@@ -317,18 +317,21 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
     final attesa = Future.delayed(const Duration(milliseconds: 900));
     try {
       final j = jsonDecode(await js('analyze', [widget.img, widget.multi, Ia.taglio]));
-      final l = await Future.wait([
+      final motivo = j['motivo'] as String?;
+      final l = (await Future.wait([
         for (final m in j['capi'] as List)
           () async {
             final ia = await Ia.riconosci(widget.multi ? m['img'] : widget.img).timeout(const Duration(seconds: 15), onTimeout: () => null);
             final si = tipi.containsKey('${ia?['tipo']}'.toLowerCase());
+            final nessuno = '${ia?['tipo']}'.toLowerCase() == 'nessuno' && m['dubbio'] == true;
+            if (!si && (motivo != null || nessuno)) return null; // nobody is sure there is a garment: say so
             return (c: bozza(m, ia), img: m['img'] as String, b: dataUrl(m['img']), dubbio: m['bg'] != true || (ia == null ? m['dubbio'] == true : !si));
           }(),
-      ]);
+      ])).nonNulls.toList();
       await attesa;
       if (mounted) setState(() {
         r = l;
-        if (l.isEmpty) ko = j['motivo'] ?? 'niente';
+        if (l.isEmpty) ko = motivo ?? 'niente';
       });
     } catch (e) {
       debugPrint('$e');
@@ -352,9 +355,9 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
       titolo: ko.isNotEmpty ? 'Non riesco a riconoscerlo' : !ok ? 'Sto riconoscendo…' : widget.multi ? (r!.length == 1 ? '1 capo trovato' : '${r!.length} capi trovati') : dubbi > 0 ? 'Controlla il capo' : 'Riconosciuto!',
       sotto: switch (ko) {
         'buio' => 'La foto è troppo scura. Riprova con più luce.',
-        'piatto' => 'Vedo solo uno sfondo uniforme. Metti il capo intero nell’inquadratura.',
+        'piatto' => 'Non distinguo un capo dallo sfondo. Mettilo intero nell’inquadratura, su uno sfondo di un altro colore.',
         'niente' => 'Non trovo un capo. Mettilo al centro, intero, su uno sfondo diverso dal suo colore.',
-        '' => !ok ? 'Rimuovo lo sfondo e rilevo categoria, colore e stagione' : widget.multi ? 'Tocca un capo per correggerlo, × per toglierlo.' : dubbi > 0 ? '${r!.first.c.nome}? Non sono sicuro: verifica i dettagli nel prossimo passo.' : r!.first.c.nome,
+        '' => !ok ? 'Rimuovo lo sfondo e rilevo categoria, colore e stagione' : widget.multi ? 'Tocca un capo per correggerlo, × per toglierlo.' : dubbi > 0 ? '${r!.first.c.nome}? Non sono sicuro: ${widget.onFatto == null ? 'verifica i dettagli nel prossimo passo' : 'se è sbagliato, torna indietro e prova un’altra foto'}.' : r!.first.c.nome,
         _ => 'Qualcosa è andato storto durante la lettura. Controlla la connessione e riprova.',
       },
       fondo: ko.isNotEmpty
