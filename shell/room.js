@@ -149,15 +149,30 @@ const WARD = {
 };
 const NEGOZIO = { girl: new THREE.Group(), boy: new THREE.Group() }; // the store hangs both lines and shows the one of the profile
 const foto = new THREE.TextureLoader();
+function vis(o) { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; }
 function capo(spec, parent, list, x, y, z, ry = 0, extra = {}) { // hung from y; shoes and bags stand on y
-  const [slug, type, hex, name] = spec.split(':'), su = type === 'shoes' || type === 'bag', h = ALT[type] || 0.66, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); let pieno = null;
+  const [slug, type, hex, name] = spec.split(':'), su = type === 'shoes' || type === 'bag', h = ALT[type] || 0.66, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); let pieno = null; const N = 128;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x8c8c8c, emissive: 0xffffff, emissiveIntensity: 0.4, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 })); m.visible = false; m.castShadow = true; m.position.y = su ? h / 2 : -h / 2 - 0.05;
   foto.load('app/assets/assets/capi/' + slug + '.webp', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.material.map = m.material.emissiveMap = t; m.material.needsUpdate = true; const k = t.image.width / t.image.height, a = Math.min(h, (type === 'bag' ? 0.3 : type === 'coat' ? 0.7 : 0.56) / k); m.scale.set(a * k, a, 1); m.position.y = su ? a / 2 : -a / 2 - 0.05; m.visible = true;
-    const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(t.image, 0, 0, 64, 64); pieno = q.getImageData(0, 0, 64, 64).data.filter((_, i) => i % 4 === 3); });
+    const c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(t.image, 0, 0, N, N);
+    const d = q.getImageData(0, 0, N, N).data, raw = new Uint8Array(N * N), dil = new Uint8Array(N * N);
+    for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] > 30) raw[i] = 1;
+    // Dilate mask slightly (and bridge inner shoe/bag gaps per row) so thin items like heels never fall through to neighbours behind them
+    const R = su ? 4 : 2;
+    for (let yy = 0; yy < N; yy++) {
+      let xMin = N, xMax = -1;
+      for (let xx = 0; xx < N; xx++) if (raw[yy * N + xx]) {
+        if (xx < xMin) xMin = xx; if (xx > xMax) xMax = xx;
+        for (let dy = -R; dy <= R; dy++) { const ny = yy + dy; if (ny < 0 || ny >= N) continue;
+          for (let dx = -R; dx <= R; dx++) { const nx = xx + dx; if (nx >= 0 && nx < N) dil[ny * N + nx] = 1; } }
+      }
+      if (su && xMax > xMin) for (let xx = xMin; xx <= xMax; xx++) dil[yy * N + xx] = 1;
+    }
+    pieno = dil; });
   m.userData = { act: 'wear', type, slug, hex: parseInt(hex, 16), name, ...extra }; list.push(m); g.add(m);
-  m.raycast = function (r, out) { // the photo's empty corners overlap the neighbours: only the visible cloth can be aimed at
-    if (!pieno || !parent.visible) return; const hits = []; THREE.Mesh.prototype.raycast.call(this, r, hits);
-    for (const h of hits) if (pieno[(63 - Math.min(63, h.uv.y * 64 | 0)) * 64 + Math.min(63, h.uv.x * 64 | 0)] > 40) out.push(h);
+  m.raycast = function (r, out) { // the photo's empty corners overlap the neighbours: only the visible cloth (with thin-gap tolerance) can be aimed at
+    if (!pieno || !vis(this)) return; const hits = []; THREE.Mesh.prototype.raycast.call(this, r, hits);
+    for (const hit of hits) if (pieno[(N - 1 - Math.min(N - 1, hit.uv.y * N | 0)) * N + Math.min(N - 1, hit.uv.x * N | 0)]) out.push(hit);
   };
   if (!su) { box(0.3, 0.012, 0.02, mat(0xb08a5c, 0.5), 0, -0.055, -0.012, g); box(0.005, 0.06, 0.005, mat(0xb9bcc0, 0.25, 1), 0, -0.025, -0.012, g); }
   return g;
@@ -167,14 +182,17 @@ function buildWardrobe(key) {
   WARD[key].forEach((c, i) => capo(c, wardrobeG, wardTargets, -1.13 + i * 0.335, 2.09, -3.17 + (i % 2) * 0.05));
   (key === 'girl' ? ['decollete:shoes:111111:Décolleté', 'borsa_gialla:bag:e6b519:Borsa gialla'] : ['sneakers_bianche:shoes:d8d1c7:Sneakers bianche', 'mocassini_neri:shoes:2d2b2a:Mocassini neri']).forEach((c, i) => capo(c, wardrobeG, wardTargets, -0.2 + i * 0.36, 0.915, -3.05));
 }
-let wardFissi = 0; // drawers stay when the avatar changes
+let wardFissi = 0; // drawers and folded sweaters stay when the avatar changes
 // folded on top shelf + boxes
 for (const [x, y] of [[-1.0, 2.345], [-0.55, 2.345]]) rbox(0.38, 0.28, 0.34, 0.02, mat(0xb3a79a, 0.85), x, y + 0.14, -3.22);
-for (let i = 0; i < 2; i++) rbox(0.4, 0.06, 0.34, 0.025, fabric(0x8f8a84), 0.15, 2.375 + i * 0.062, -3.22);
+const topFolded = [[0x8f8a84, 'fold_grigio_chiaro', 'Maglione grigio chiaro'], [0x9f9990, 'fold_pietra', 'Maglione pietra']];
+topFolded.forEach(([hex, id, name], i) => {
+  const sw = rbox(0.4, 0.06, 0.34, 0.025, fabric(hex), 0.15, 2.375 + i * 0.062, -3.22);
+  sw.userData = { act: 'wear', type: 'top', id, hex, name }; wardTargets.push(sw); wardFissi++;
+});
 // drawers + counter
 for (let i = 0; i < 3; i++) { const dr = rbox(DIV - CX0 - 0.03, 0.235, 0.54, 0.012, mat(0xaa9c8d, 0.7), (CX0 + DIV) / 2, 0.2 + i * 0.245, -3.2 + 0.005 + 0, scene); dr.position.z = ZP - 0.27; dr.userData = { act: 'wear', type: 'shoes', hex: [0xf2f0ea, 0x1d1d1f, 0x8a5a3a][i], name: ['Scarpe bianche', 'Scarpe nere', 'Scarpe marroni'][i] }; wardTargets.push(dr); wardFissi++; }
 box(DIV - CX0, 0.03, ZP - ZB - 0.02, inMat, (CX0 + DIV) / 2, 0.9, (ZP + ZB) / 2);
-buildWardrobe('girl');
 // counter items
 const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff2dc, emissive: 0xffd9a0, emissiveIntensity: 1.8, roughness: 0.5 });
 const wLamp = add(new THREE.SphereGeometry(0.1, 32, 24), lampMat, -1.12, 1.0, -3.2); wLamp.scale.y = 0.78;
@@ -190,10 +208,19 @@ const mkHeadset = (parent, x, y, z, s = 1) => {
   return g;
 };
 mkHeadset(scene, -0.15, 1.06, -3.2);
-// shelf column
+// shelf column (folded sweaters are interactive and wearable)
 for (const y of [0.55, 1.0, 1.45, 1.9, 2.33]) { box(CX1 - DIV, 0.025, ZP - ZB - 0.05, inMat, (DIV + CX1) / 2, y, (ZP + ZB) / 2); box(CX1 - DIV - 0.08, 0.008, 0.015, ledMat, (DIV + CX1) / 2, y - 0.016, ZP - 0.06, scene, { cast: false }); }
-const stacks = [[0.62, 0x4a4a4c, 0x5f5f61], [1.07, 0xe5dfd2, 0xd9d3c6], [1.52, 0x8a7966, 0x9a8873], [1.97, 0x3b3b3d, 0x4a4a4c]];
-for (const [y, a, b] of stacks) for (let i = 0; i < 2; i++) rbox(0.62, 0.075, 0.38, 0.03, fabric(i ? a : b), 0.96, y + 0.05 + i * 0.075, -3.2);
+const stacks = [
+  [0.62, [0x5f5f61, 'fold_grigio', 'Maglione grigio'], [0x4a4a4c, 'fold_antracite', 'Dolcevita antracite']],
+  [1.07, [0xd9d3c6, 'fold_beige', 'Cardigan beige'], [0xe5dfd2, 'fold_panna', 'Maglione panna']],
+  [1.52, [0x9a8873, 'fold_cammello', 'Maglione cammello'], [0x8a7966, 'fold_tortora', 'Dolcevita tortora']],
+  [1.97, [0x4a4a4c, 'fold_cardigan_antracite', 'Cardigan antracite'], [0x3b3b3d, 'fold_nero', 'Dolcevita nero']],
+];
+for (const [y, bot, top] of stacks) [bot, top].forEach(([hex, id, name], i) => {
+  const sw = rbox(0.62, 0.075, 0.38, 0.03, fabric(hex), 0.96, y + 0.05 + i * 0.075, -3.2);
+  sw.userData = { act: 'wear', type: 'top', id, hex, name }; wardTargets.push(sw); wardFissi++;
+});
+buildWardrobe('girl');
 rbox(0.62, 0.38, 0.4, 0.03, mat(0xcfc3b4, 0.8), 0.96, 0.27, -3.2);
 // pothos
 const pot = add(new THREE.CylinderGeometry(0.075, 0.06, 0.1, 20), mat(0xc9bcaa, 0.8), 1.2, 2.395, -3.2);
@@ -604,10 +631,37 @@ function drawLens() {
   if (sel) { lcam.layers.enable(3); cur.B.Head.b.getWorldPosition(_n); lcam.position.set(Math.sin(P.yaw) * -0.62, 0.05, Math.cos(P.yaw) * -0.62).add(_n); lcam.lookAt(_n.x, _n.y - 0.1, _n.z); cur.planes[0].constant = 1000; cur.hide.forEach(o => o.visible = true); phoneMir.visible = visorG.visible = false; }
   else { lcam.layers.set(0); lcam.position.copy(camera.position); lcam.quaternion.copy(camera.quaternion); }
   lcam.updateMatrixWorld(); const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(null);
+  renderer.setClearColor(0x1a1410, 1);
   renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true); renderer.clear(); renderer.render(scene, lcam);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, H); renderer.shadowMap.autoUpdate = au;
   const c = renderer.domElement, q = c.height / H; lcx.drawImage(c, 0, c.height - h * q, w * q, h * q, 0, 0, 640, 960);
   cur.planes[0].constant = pl; phoneMir.visible = mir; visorG.visible = vis; cur.hide.forEach((o, i) => o.visible = nas[i]); [bordo.visible, spigoli.visible] = bor;
+}
+const _lray = new THREE.Raycaster(), _lndc = new THREE.Vector3(), _lpt = new THREE.Vector2();
+_lray.far = 6.5;
+function inquadrato() { // returns the 3D garment currently framed by the phone's rear camera (null if none or selfie)
+  if (!cur || lente === 'user') return null;
+  lcam.position.copy(camera.position); lcam.quaternion.copy(camera.quaternion); lcam.updateMatrixWorld();
+  const pool = zone === 'home' ? (S.doors >= 0.5 ? wardTargets : []) : zone === 'store' ? extraTargets : [];
+  const cands = pool.filter(o => vis(o) && o.userData?.slug);
+  if (!cands.length) return null;
+  // 1. Prefer direct ray hits near the centre of the viewfinder
+  for (const [cx, cy] of [[0, 0], [0, 0.08], [0, -0.08], [0.08, 0], [-0.08, 0], [0.16, 0.14], [-0.16, 0.14], [0.16, -0.14], [-0.16, -0.14], [0, 0.18], [0, -0.18], [0.18, 0], [-0.18, 0]]) {
+    _lpt.set(cx, cy); _lray.setFromCamera(_lpt, lcam);
+    const hit = _lray.intersectObjects(cands, false)[0];
+    if (hit) { const u = hit.object.userData; return { slug: u.slug, name: u.name, type: u.type, hex: u.hex.toString(16).padStart(6, '0') }; }
+  }
+  // 2. Fallback: garment whose projected centre lies well inside the viewfinder brackets
+  let best = null, bestD = 0.52;
+  for (const o of cands) {
+    o.getWorldPosition(_lndc);
+    if (_lndc.distanceTo(lcam.position) > 6) continue;
+    _lndc.project(lcam);
+    if (_lndc.z < -1 || _lndc.z > 1) continue;
+    const d = Math.hypot(_lndc.x, _lndc.y);
+    if (d < bestD) { bestD = d; best = o.userData; }
+  }
+  return best ? { slug: best.slug, name: best.name, type: best.type, hex: best.hex.toString(16).padStart(6, '0') } : null;
 }
 function drawHand(dt) {
   const on = locked && !tp && !!cur && hand.want && camerino?.device !== 'occhiali';
@@ -1387,7 +1441,7 @@ function enter(on = true) { locked = on; startEl.style.display = on ? 'none' : '
 enterEl.onclick = () => { if (cur) enter(); };
 document.getElementById('ctrlBtn').onclick = e => { const l = document.getElementById('ctrlList'); l.classList.toggle('open'); e.target.textContent = l.classList.contains('open') ? 'Comandi −' : 'Comandi +'; };
 document.querySelectorAll('#quality button').forEach(b => b.onclick = () => setQuality(b.dataset.q));
-let hintT = 0; const hint = (t, ms = 0) => { hintEl.textContent = t; hintEl.style.opacity = t ? 1 : 0; clearTimeout(hintT); if (ms) hintT = setTimeout(() => hintEl.style.opacity = 0, ms); };
+let hintT = 0; const hint = (t, ms = 0) => { clearTimeout(hintT); hintT = 0; hintEl.textContent = t; hintEl.style.opacity = t ? 1 : 0; if (ms) hintT = setTimeout(() => { hintT = 0; hintEl.style.opacity = 0; }, ms); };
 let free = false, preso = false; // free look: phone down, mouse locked to the view
 function setFree(v) {
   if (v === free || (v && (!locked || paused))) return; free = v; hand.want = !v; drag = null;
@@ -1418,13 +1472,28 @@ addEventListener('wheel', e => { if (grabbing) { homeDist = THREE.MathUtils.clam
 const bordo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }));
 const spigoli = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, toneMapped: false })); // drawers have no photo
 bordo.visible = spigoli.visible = false;
+let hoverDrawer = null;
 function evidenzia(o) {
-  bordo.visible = spigoli.visible = false; const u = o?.userData; if (!u || (u.act !== 'wear' && u.act !== 'capo')) return;
-  if (!o.material.map || !u.slug) { spigoli.geometry.dispose(); spigoli.geometry = new THREE.EdgesGeometry(o.geometry, 40); o.add(spigoli); spigoli.visible = true; return; }
-  u.bordo ||= (() => { const i = o.material.map.image, W = 256 * o.scale.x / o.scale.y, B = 0.012 * 256 / o.scale.y, w = W + B * 4, h = 256 + B * 4, t = canvasTex(Math.round(w), Math.round(h), g => {
-    for (let k = 0; k < 24; k++) g.drawImage(i, B * 2 + Math.cos(k * Math.PI / 12) * B, B * 2 + Math.sin(k * Math.PI / 12) * B, W, 256);
+  bordo.visible = spigoli.visible = false;
+  if (hoverDrawer) { hoverDrawer.material.emissive?.setHex(0); hoverDrawer = null; }
+  const u = o?.userData; if (!u || (u.act !== 'wear' && u.act !== 'capo')) return;
+  if (u.act === 'wear' && S.doors < 0.5) return;
+  if (!o.material.map || !u.slug) {
+    o.geometry.computeBoundingBox();
+    const sz = o.geometry.boundingBox.getSize(new THREE.Vector3());
+    const bg = new THREE.BoxGeometry(sz.x + 0.008, sz.y + 0.008, sz.z + 0.008);
+    spigoli.geometry.dispose(); spigoli.geometry = new THREE.EdgesGeometry(bg); bg.dispose();
+    o.add(spigoli); spigoli.visible = true;
+    if (o.material.emissive) { o.material.emissive.setHex(0x3a322a); hoverDrawer = o; }
+    return;
+  }
+  u.bordo ||= (() => { const i = o.material.map.image, W = 256 * o.scale.x / o.scale.y, B = 0.020 * 256 / o.scale.y, w = W + B * 4, h = 256 + B * 4, t = canvasTex(Math.round(w), Math.round(h), g => {
+    for (let k = 0; k < 32; k++) g.drawImage(i, B * 2 + Math.cos(k * Math.PI / 16) * B, B * 2 + Math.sin(k * Math.PI / 16) * B, W, 256);
     g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }); return { t, sx: w / W, sy: h / 256 }; })();
-  bordo.material.map = u.bordo.t; bordo.material.needsUpdate = true; bordo.scale.set(u.bordo.sx, u.bordo.sy, 1); bordo.position.z = -0.003; o.add(bordo); bordo.visible = true;
+  bordo.material.map = u.bordo.t; bordo.material.needsUpdate = true; bordo.scale.set(u.bordo.sx, u.bordo.sy, 1);
+  const locCam = o.worldToLocal(_tmp.copy(camera.position));
+  bordo.position.z = locCam.z >= 0 ? -0.004 : 0.004;
+  o.add(bordo); bordo.visible = true;
 }
 const ray = new THREE.Raycaster(); ray.far = 5;
 bLamp.userData.act = 'lamp'; wLamp.userData.act = 'wlamp';
@@ -1484,11 +1553,15 @@ function wear(u) {
       const m = o.material; if (same) { m.map = o.userData.orig.map; m.color.copy(o.userData.orig.color); } else { m.map = null; m.color.set(u.hex).multiplyScalar(0.9); } m.needsUpdate = true; }
     W.shoes = same ? null : u.hex; return toast(same ? 'Look originale' : 'Indossi: ' + u.name); }
   if (u.type === 'bag') return toast(u.name + ' · inquadrala con Relook per scansionarla');
-  const k = modello(u.type, u.slug + ' ' + u.name), slot = FUORI.includes(k) ? 'over' : ['pants', 'skirt'].includes(u.type) ? 'bottom' : 'top', same = W[slot]?.id === u.slug;
-  W[slot] = same ? null : { k, hex: u.hex, id: u.slug, img: 'app/assets/assets/capi/' + u.slug + '.webp' }; if (!same && slot === 'bottom' && ABITI.includes(W.top?.k)) W.top = null; dressUp(cur);
+  const uid = u.slug || u.id || u.name;
+  const k = modello(u.type, uid + ' ' + u.name), slot = FUORI.includes(k) ? 'over' : ['pants', 'skirt'].includes(u.type) ? 'bottom' : 'top', same = W[slot]?.id === uid;
+  W[slot] = same ? null : { k, hex: u.hex, id: uid, img: u.slug ? 'app/assets/assets/capi/' + u.slug + '.webp' : null };
+  if (!same && slot === 'bottom' && ABITI.includes(W.top?.k)) W.top = null;
+  if (!same && slot === 'top' && CHIUSI.includes(W.over?.k)) W.over = null;
+  dressUp(cur);
   toast(same ? 'Look originale' : 'Indossi: ' + u.name);
 }
-function aim() { ray.setFromCamera(AIM, camera); const h = ray.intersectObjects(homeOpen ? [...homeIcons, grabBar, ...targets] : (zone === 'home' ? [...targets, ...wardTargets] : targets), false)[0]; return h ? h.object : null; }
+function aim() { ray.setFromCamera(AIM, camera); const h = ray.intersectObjects(homeOpen ? [...homeIcons, grabBar, ...targets] : (zone === 'home' && S.doors >= 0.5 ? [...targets, ...wardTargets] : targets), false)[0]; return h ? h.object : null; }
 function tap() {
   if (ask) return answerAsk(true);
   if (grabbing) { grabbing = false; return; }
@@ -1544,7 +1617,7 @@ function loop() {
   ceilMat.emissiveIntensity = 3 * S.ceil; ceilLights.forEach(l => l.intensity = 3 * S.ceil);
   applyTod(S.tod, ec);
   // hover feedback
-  const h = aim(); if (h !== hover) { if (hover?.userData.btn) hover.material.emissive.setHex(0); hover = h; evidenzia(h); if (h?.userData.btn) h.material.emissive.setHex(0x553322); cross.classList.toggle('hot', !!h); }
+  const h = aim(); if (h !== hover) { if (hover?.userData.btn) hover.material.emissive.setHex(0); hover = h; evidenzia(h); if (h?.userData.btn) h.material.emissive.setHex(0x553322); cross.classList.toggle('hot', !!h); renderer.domElement.style.cursor = h ? 'pointer' : ''; }
   P.bodyYaw += Math.atan2(Math.sin(P.yaw - P.bodyYaw), Math.cos(P.yaw - P.bodyYaw)) * Math.min(1, dt * 5);
   if (cur) { const pn = Math.sin(S.pinch * Math.PI), lx = THREE.MathUtils.clamp(P.yaw - P.bodyYaw, -1.2, 1.2);
     animateRig(dt, T, P.speed, pn, lx, P.pitch); if (sitT > 0.002) applySit(sitT); placeAvatar(P.bodyYaw, lx, P.pitch); }
@@ -1624,4 +1697,4 @@ function setLooks(m) { if (!camerino) return; camerino.looks = m.looks; camerino
 
 loop();
 window.__dbg = { wear, walkOk, TVX, frontDoor, P, S, camera, dL, dR, scene, choose, get cur() { return cur; }, get src() { return SRC; }, renderer, scene, loader, fridge, openApp, HDRWIN, reHdr() { hdrNow.key = ''; }, home, toggleHome, get homeOpen() { return homeOpen; }, setTp(d) { tpDist = d; }, AV };
-window.relookSimulator = { hand, free: setFree, lens, foto: () => { if (!lente || !cur) return null; drawLens(); return lcv; }, touch: (x, y) => { hand.tx = THREE.MathUtils.clamp(x * PW, 0.03, 0.045); hand.ty = THREE.MathUtils.clamp(-y * PH, -0.05, 0.03); hand.press = 1; }, connect, setLooks, disconnect, wearLook, pause: v => { if (v) { setFree(false); lens(null); hand.r = 0; } paused = v; if (v) for (const k in keys) keys[k] = false; }, ready: () => !!cur, get camerino() { return camerino; }, go: goZone, toggleHome, choose, genere: async () => { const k = genere(); if (cur?.key !== k) await choose(k); }, setTime: v => { S.todT = THREE.MathUtils.clamp(v, 0, 2); }, setTv, setQuality };
+window.relookSimulator = { hand, free: setFree, lens, inquadrato, foto: () => { if (!lente || !cur) return null; drawLens(); return lcv; }, touch: (x, y) => { hand.tx = THREE.MathUtils.clamp(x * PW, 0.03, 0.045); hand.ty = THREE.MathUtils.clamp(-y * PH, -0.05, 0.03); hand.press = 1; }, connect, setLooks, disconnect, wearLook, pause: v => { if (v) { setFree(false); lens(null); hand.r = 0; } paused = v; if (v) for (const k in keys) keys[k] = false; }, ready: () => !!cur, get camerino() { return camerino; }, go: goZone, toggleHome, choose, genere: async () => { const k = genere(); if (cur?.key !== k) await choose(k); }, setTime: v => { S.todT = THREE.MathUtils.clamp(v, 0, 2); }, setTv, setQuality };

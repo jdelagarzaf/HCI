@@ -333,43 +333,59 @@ class _CompostoState extends State<Composto> with SingleTickerProviderStateMixin
   }
 
   @override
-  Widget build(BuildContext context) {
-    final p = app.pezzi(widget.o);
-    const pos = [Alignment(-.95, -.95), Alignment(.95, -.72), Alignment(-.95, .02), Alignment(.95, .42), Alignment(-.72, .92), Alignment(.8, 1)];
-    return Pagina(
-      titolo: null,
-      fondo: Row(children: [
-        Expanded(child: Btn('Modifica', icon: L.penLine, tono: Tono.chiaro, onTap: () => go(ModificaManuale(widget.o), bar: false, replace: true))),
-        const SizedBox(width: 10),
-        Expanded(flex: 2, child: Btn('Fatto', onTap: indietro)),
-      ]),
-      body: Column(children: [
-        Padding(padding: const EdgeInsets.only(top: 12, bottom: 8), child: Text('Da cosa è composto:', style: titolo)),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Stack(children: [
-              Center(child: CustomPaint(size: const Size(290, 426), painter: const BlobPainter())),
-              Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 96, vertical: 26), child: Hero(tag: 'o${widget.o.id}', child: OutfitView(widget.o)))),
-              for (final (i, c) in p.take(6).indexed)
-                Align(
-                  alignment: pos[i],
-                  child: In(
-                    i: i + 2,
-                    da: .5,
-                    child: AnimatedBuilder(
-                      animation: a,
-                      builder: (_, w) => Transform.translate(offset: Offset(0, sin(a.value * 2 * pi + i * 1.7) * 4), child: w),
-                      child: CapoCard(c, w: 108, h: 118, onTap: () => go(dettaglio(c))),
-                    ),
-                  ),
-                ),
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: app,
+        builder: (_, _) {
+          final base = app.look(widget.o.id) ?? widget.o;
+          final p = app.pezzi(base);
+          final intatto = base.capi.length == p.length;
+          final mostrato = intatto
+              ? base
+              : (base.copy()
+                ..capi = [for (final c in p) c.id]
+                ..img = null);
+          const pos = [Alignment(-.95, -.95), Alignment(.95, -.72), Alignment(-.95, .02), Alignment(.95, .42), Alignment(-.72, .92), Alignment(.8, 1)];
+          return Pagina(
+            titolo: null,
+            fondo: Row(children: [
+              Expanded(child: Btn('Modifica', icon: L.penLine, tono: Tono.chiaro, onTap: () => go(ModificaManuale(mostrato), bar: false, replace: true))),
+              const SizedBox(width: 10),
+              Expanded(flex: 2, child: Btn('Fatto', onTap: indietro)),
             ]),
-          ),
-        ),
-      ]),
-    );
-  }
+            body: Column(children: [
+              Padding(padding: const EdgeInsets.only(top: 12, bottom: 8), child: Text('Da cosa è composto:', style: titolo)),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Stack(children: [
+                    Center(child: CustomPaint(size: const Size(290, 426), painter: const BlobPainter())),
+                    if (p.isEmpty)
+                      Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 36), child: Text('Nessun capo rimasto in questo outfit.', textAlign: TextAlign.center, style: t(14, 500, C.testo))))
+                    else
+                      Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 96, vertical: 26), child: Hero(tag: 'o${mostrato.id}', child: OutfitView(mostrato)))),
+                    for (final (i, c) in p.take(6).indexed)
+                      AnimatedAlign(
+                        key: ValueKey(c.id),
+                        alignment: pos[i],
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOutCubic,
+                        child: In(
+                          i: i + 2,
+                          da: .5,
+                          child: AnimatedBuilder(
+                            animation: a,
+                            builder: (_, w) => Transform.translate(offset: Offset(0, sin(a.value * 2 * pi + i * 1.7) * 4), child: w),
+                            child: CapoCard(c, w: 108, h: 118, onTap: () => go(dettaglio(c))),
+                          ),
+                        ),
+                      ),
+                  ]),
+                ),
+              ),
+            ]),
+          );
+        },
+      );
 }
 
 /// Set by guardaroba.dart (avoids a circular import of the detail page).

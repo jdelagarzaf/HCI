@@ -713,13 +713,15 @@ class CentroNotifiche extends StatefulWidget {
 
 class _CentroNotificheState extends State<CentroNotifiche> {
   final _nuove = {...app.nuove}; // still marked as new while the page is open
+  void _segnaViste() {
+    app.viste = [for (final n in app.notifiche) n.chiave];
+    app.save();
+  }
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      app.viste = [for (final n in app.notifiche) n.chiave];
-      app.save();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _segnaViste());
   }
 
   @override
@@ -732,7 +734,14 @@ class _CentroNotificheState extends State<CentroNotifiche> {
               switch (n.tipo) { 'oggi' => L.shirt, 'lavare' => L.washingMachine, 'stagione' => L.leaf, _ => L.recycle },
               n.titolo,
               n.testo,
-              () => switch (n.tipo) { 'oggi' => vaiTab(0), 'lavare' => go(const DaLavare()), 'stagione' => go(const CambioStagione(), bar: false), _ => go(const CapiFermi()) },
+              () {
+                setState(() => _nuove.remove(n.chiave));
+                if (n.tipo == 'oggi') return vaiTab(0);
+                final p = switch (n.tipo) { 'lavare' => go(const DaLavare()), 'stagione' => go(const CambioStagione(), bar: false), _ => go(const CapiFermi()) };
+                p.then((_) {
+                  if (mounted) _segnaViste();
+                });
+              },
               coda: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (_nuove.contains(n.chiave)) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 8), decoration: const BoxDecoration(color: C.bordeaux, shape: BoxShape.circle)),
                 const Icon(L.chevronRight, size: 18, color: C.bordeaux),

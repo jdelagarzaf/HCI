@@ -642,7 +642,7 @@ Future<R?> foglio<R>(WidgetBuilder b, {bool centro = false, Rect? da}) => nav.cu
       barrierColor: Color(da == null ? 0x73200c12 : 0x40200c12),
       settings: const RouteSettings(name: 'modal'),
       transitionDuration: const Duration(milliseconds: 520),
-      reverseTransitionDuration: const Duration(milliseconds: 240),
+      reverseTransitionDuration: Duration(milliseconds: centro ? 140 : 240),
       pageBuilder: (c, a, _) {
         final mq = MediaQuery.of(c);
         // With the keyboard open there is no room under the button: the menu moves up.
@@ -674,7 +674,7 @@ Future<R?> foglio<R>(WidgetBuilder b, {bool centro = false, Rect? da}) => nav.cu
       transitionsBuilder: (_, a, _, w) {
         if (da != null) return w; // it animates itself
         final m = CurvedAnimation(parent: a, curve: const Molla(.86), reverseCurve: Curves.easeInCubic);
-        return centro ? FadeTransition(opacity: CurvedAnimation(parent: a, curve: const Interval(0, .4)), child: ScaleTransition(scale: Tween(begin: .88, end: 1.0).animate(m), child: w)) : SlideTransition(position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(m), child: w);
+        return centro ? FadeTransition(opacity: CurvedAnimation(parent: a, curve: const Interval(0, .4), reverseCurve: const Interval(0, .55, curve: Curves.easeOut)), child: ScaleTransition(scale: Tween(begin: .88, end: 1.0).animate(m), child: w)) : SlideTransition(position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(m), child: w);
       },
     ));
 
@@ -702,17 +702,24 @@ class _TrascinaState extends State<_Trascina> with SingleTickerProviderStateMixi
       );
 }
 
-Future<bool> conferma(String tit, String txt, String si, {String no = 'Annulla'}) async =>
-    await foglio<bool>(centro: true, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(tit, textAlign: TextAlign.center, style: t(20, 700)),
-          const SizedBox(height: 8),
-          Text(txt, textAlign: TextAlign.center, style: t(14, 400, C.testo)),
-          const SizedBox(height: 20),
-          Btn(si, onTap: () => Navigator.pop(c, true)),
-          const SizedBox(height: 10),
-          Btn(no, tono: Tono.vuoto, onTap: () => Navigator.pop(c, false)),
-        ])) ??
-    false;
+Future<bool> conferma(String tit, String txt, String si, {String no = 'Annulla'}) async {
+  var chiuso = false;
+  void esci(BuildContext c, bool v) {
+    if (chiuso) return;
+    chiuso = true;
+    Navigator.pop(c, v);
+  }
+  return await foglio<bool>(centro: true, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(tit, textAlign: TextAlign.center, style: t(20, 700)),
+        const SizedBox(height: 8),
+        Text(txt, textAlign: TextAlign.center, style: t(14, 400, C.testo)),
+        const SizedBox(height: 20),
+        Btn(si, onTap: () => esci(c, true)),
+        const SizedBox(height: 10),
+        Btn(no, tono: Tono.vuoto, onTap: () => esci(c, false)),
+      ])) ??
+      false;
+}
 
 Future<String?> chiedi(String tit, String hint, {String iniziale = '', String ok = 'Conferma', IconData? icon}) {
   final k = TextEditingController(text: iniziale);

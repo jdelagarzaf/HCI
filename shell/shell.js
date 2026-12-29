@@ -97,6 +97,7 @@ let negato = null;
 window.relookConsenti = (chi, perche) => new Promise(ok => { negato?.(false); const c = $('consenso'), [no, si] = c.querySelectorAll('button'); c.querySelector('b').textContent = `“Relook” vuole accedere ${chi}`; c.querySelector('p').textContent = perche; c.hidden = false; negato = v => { negato = null; c.hidden = true; ok(v); }; no.onclick = () => negato?.(false); si.onclick = () => negato?.(true); });
 window.relookCamera = dir => in3d ? window.relookSimulator?.lens(dir) : null;
 window.relookScatto = () => in3d ? window.relookSimulator?.foto() : null;
+window.relookInquadrato = () => in3d ? window.relookSimulator?.inquadrato?.() : null;
 
 /* ---------- bridge */
 addEventListener('message', async e => {

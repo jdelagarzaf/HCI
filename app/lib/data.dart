@@ -277,7 +277,7 @@ const tinte = {
 bool haTinta(String capo, String tinta) => RegExp(tinte[tinta]?.$2 ?? RegExp.escape(tinta.toLowerCase())).hasMatch(capo.toLowerCase());
 
 class Store extends ChangeNotifier {
-  String nome = '', email = '', casa = '', stagione = 'Autunno', occ = 'Università', dress = '', sesso = '', eta = '';
+  String nome = '', email = '', casa = '', stagione = 'Autunno', stagioneFatta = '', occ = 'Università', dress = '', sesso = '', eta = '';
   bool avviato = false, casaAuto = false, notMattina = true, notStagione = true, notLavare = true, esempio = true;
   String taglieTop = 'M', tagliePant = '42', taglieScarpe = '39', oraMattina = '7:30';
   int freddo = 2;
@@ -372,7 +372,7 @@ class Store extends ChangeNotifier {
     chat = [];
     oggiId = oggiGiorno = null;
     prima = {};
-    nome = email = sesso = eta = '';
+    nome = email = sesso = eta = stagioneFatta = '';
     tagliePant = '42';
     taglieScarpe = '39';
     occ = 'Università';
@@ -380,7 +380,7 @@ class Store extends ChangeNotifier {
     avviato = casaAuto = false;
   }
 
-  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'pr': prima, 'chat': chat, 'nv': viste, 'mu': true};
+  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'sf': stagioneFatta, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'pr': prima, 'chat': chat, 'nv': viste, 'mu': true};
   void _from(Map m) {
     sesso = m['sesso'] ?? ''; eta = m['eta'] ?? ''; storia = [for (final x in m['storia'] ?? const []) [...x]]; passati = {for (final e in ((m['pa'] ?? const {}) as Map).entries) e.key: {...e.value}};
     nome = m['nome']; email = m['email']; casa = m['casa']; stagione = m['stagione']; occ = m['occ']; dress = m['dress'];
@@ -409,6 +409,7 @@ class Store extends ChangeNotifier {
     for (final c in capi) {
       if (c.desiderato) c..deposito = true..salvato = false;
     }
+    stagioneFatta = m['sf'] ?? (nelDeposito.isNotEmpty ? stagioneOra() : '');
   }
 
   void save() {
@@ -433,7 +434,7 @@ class Store extends ChangeNotifier {
   Outfit? look(String? id) => outfit.where((o) => o.id == id).firstOrNull;
   /// Notices for the bell, following the switches in Notifiche. The key changes with the content, so news counts as unread again.
   List<({String tipo, String chiave, String titolo, String testo})> get notifiche {
-    final lav = daLavare.length, fer = fermi, st = stagioneOra(), fuori = attivi.where((c) => !fer.contains(c) && c.stag.isNotEmpty && !c.stag.contains(st)).length;
+    final lav = daLavare.length, fer = fermi, st = stagioneOra(), fuori = stagioneFatta == st ? 0 : attivi.where((c) => !fer.contains(c) && c.stag.isNotEmpty && !c.stag.contains(st)).length;
     String capi(int n) => n == 1 ? '1 capo' : '$n capi';
     return [
       if (notMattina && attivi.isNotEmpty) (tipo: 'oggi', chiave: 'oggi ${DateTime.now().toIso8601String().substring(0, 10)}', titolo: 'Outfit del giorno', testo: 'Il tuo look di oggi è pronto.'),

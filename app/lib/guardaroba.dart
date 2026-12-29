@@ -154,8 +154,8 @@ class DettaglioCapo extends StatelessWidget {
   final Capo c0;
   const DettaglioCapo(this.c0, {super.key});
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
-        final c = app.capo(c0.id) ?? c0; // undo rebuilds the objects
+  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (ctx, _) {
+        final attuale = app.capo(c0.id), presente = attuale != null, c = attuale ?? c0; // undo rebuilds the objects
         Widget stat(String a, String b) => Expanded(child: Statistica(a, b));
         return Pagina(children: [
           const SizedBox(height: 14),
@@ -165,7 +165,7 @@ class DettaglioCapo extends StatelessWidget {
               height: 310,
               child: Stack(alignment: Alignment.center, children: [
                 Padding(padding: const EdgeInsets.all(30), child: In(da: .8, child: CapoImg(c))),
-                if (!c.desiderato) Positioned(right: 14, top: 14, child: Tondo(L.heart, label: 'Salva', s: 44, bg: c.salvato ? C.bordeaux : C.crema, fg: c.salvato ? Colors.white : C.bordeaux, onTap: () => app.act(() => c.salvato = !c.salvato))),
+                if (!c.desiderato) Positioned(right: 14, top: 14, child: Tondo(L.heart, label: 'Salva', s: 44, bg: c.salvato ? C.bordeaux : C.crema, fg: c.salvato ? Colors.white : C.bordeaux, onTap: !presente ? null : () => app.act(() => c.salvato = !c.salvato))),
               ]),
             ),
           ),
@@ -183,45 +183,46 @@ class DettaglioCapo extends StatelessWidget {
             Text('È nei Desideri: non fa parte del tuo guardaroba finché non lo compri.', style: t(13, 400, C.testo)),
             const SizedBox(height: 14),
             if (foto[c.id] case final b?) ...[
-              Btn('Abbinamenti e acquisto', icon: L.layers, onTap: () => go(Abbinamenti(c, 'data:image/webp;base64,${base64Encode(b)}'), bar: false)),
+              Btn('Abbinamenti e acquisto', icon: L.layers, onTap: !presente ? null : () => go(Abbinamenti(c, 'data:image/webp;base64,${base64Encode(b)}'), bar: false)),
               const SizedBox(height: 10),
             ],
-            Btn('Togli dai Desideri', icon: L.trash2, tono: Tono.chiaro, onTap: () {
+            Btn('Togli dai Desideri', icon: L.trash2, tono: Tono.chiaro, onTap: !presente ? null : () {
               final u = app.act(() => app.rimuovi(c.id));
-              nav.currentState!.pop();
+              if (ctx.mounted) Navigator.of(ctx).pop();
               toast('“${c.nome}” tolto dai Desideri', undo: u, icon: L.heart);
             }),
           ] else ...[
           if (c.deposito) ...[
             Text('È nel deposito: non entra negli outfit finché non lo rimetti nell’armadio.', style: t(13, 400, C.testo)),
             const SizedBox(height: 10),
-            Btn('Rimetti nell’armadio', icon: L.undo2, onTap: () => rimetti([c])),
+            Btn('Rimetti nell’armadio', icon: L.undo2, onTap: !presente ? null : () => rimetti([c])),
             const SizedBox(height: 10),
           ],
           if (c.attesa.isNotEmpty) ...[CartaAttesa(c, onVia: () => nav.currentState!.pop()), const SizedBox(height: 10)],
           Row(children: [stat('${c.volte}', 'volte indossato'), const SizedBox(width: 8), stat(c.ultimoTxt, 'ultimo uso'), const SizedBox(width: 8), stat(c.casa.isEmpty ? '—' : c.casa, 'dove si trova')]),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: Btn('Modifica', icon: L.penLine, tono: Tono.chiaro, onTap: () => go(ModificaCapo(c), bar: false))),
+            Expanded(child: Btn('Modifica', icon: L.penLine, tono: Tono.chiaro, onTap: !presente ? null : () => go(ModificaCapo(c), bar: false))),
             if (c.attesa.isEmpty) const SizedBox(width: 10),
-            if (c.attesa.isEmpty) Expanded(child: Btn('Seconda vita', icon: L.refreshCw, tono: Tono.chiaro, fs: 13, onTap: () => secondaVita(c))),
+            if (c.attesa.isEmpty) Expanded(child: Btn('Seconda vita', icon: L.refreshCw, tono: Tono.chiaro, fs: 13, onTap: !presente ? null : () => secondaVita(c))),
           ]),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: Btn(c.lavare ? 'È pulito' : 'Da lavare', icon: L.washingMachine, tono: Tono.chiaro, onTap: () {
+            Expanded(child: Btn(c.lavare ? 'È pulito' : 'Da lavare', icon: L.washingMachine, tono: Tono.chiaro, onTap: !presente ? null : () {
               final era = c.lavare, u = app.act(() => era ? app.pulisci([c.id]) : c.lavare = true);
               toast('“${c.nome}” segnato come ${era ? 'pulito' : 'da lavare'}', undo: u);
             })),
             const SizedBox(width: 10),
-            Expanded(child: Btn('Rimuovi capo', icon: L.trash2, tono: Tono.chiaro, fs: 13, onTap: () async {
-              if (!await conferma('Rimuovere il capo?', 'Sei sicuro di voler rimuovere il capo dal tuo guardaroba?', 'Rimuovi capo')) return;
+            Expanded(child: Btn('Rimuovi capo', icon: L.trash2, tono: Tono.chiaro, fs: 13, onTap: !presente ? null : () async {
+              if (!await conferma('Rimuovere il capo?', 'Sei sicuro di voler rimuovere “${c.nome}” dal tuo guardaroba?', 'Rimuovi capo')) return;
+              if (app.capo(c.id) == null) return;
               final u = app.act(() => app.rimuovi(c.id));
-              nav.currentState!.pop();
+              if (ctx.mounted) Navigator.of(ctx).pop();
               toast('“${c.nome}” rimosso dal guardaroba', undo: u);
             })),
           ]),
           const SizedBox(height: 10),
-          if (!c.deposito) Btn('Crea outfit con questo capo', onTap: () {
+          if (!c.deposito) Btn('Crea outfit con questo capo', onTap: !presente ? null : () {
             final l = abbinamenti(c);
             l.isEmpty ? toast('Servono altri capi puliti per un abbinamento', icon: L.info) : go(IlTuoOutfit(l.first, con: [c.id]), bar: false);
           }),
@@ -322,7 +323,9 @@ class CambioStagione extends StatefulWidget {
 
 class _CambioStagioneState extends State<CambioStagione> {
   late final st = app.stagioneOra();
-  late final Set<String> via = {for (final c in app.posseduti) if (c.stag.isNotEmpty && !c.stag.contains(st)) c.id};
+  late final Set<String> via = app.stagioneFatta == st
+      ? {for (final c in app.posseduti) if (c.deposito) c.id}
+      : {for (final c in app.posseduti) if (c.stag.isNotEmpty && !c.stag.contains(st)) c.id};
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
         final fer = app.fermi, l = [for (final c in app.posseduti) if (!fer.contains(c) && c.attesa.isEmpty) c]; // undecided and pending garments stay out of both lists
@@ -338,6 +341,7 @@ class _CambioStagioneState extends State<CambioStagione> {
               for (final c in l) {
                 c.deposito = via.contains(c.id);
               }
+              app.stagioneFatta = st;
             });
             indietro();
             toast('Cambio di stagione salvato.', undo: u);
