@@ -474,9 +474,9 @@ function staccaTesta(o, tutta) { // tutta: a mesh that is only head and neck goe
   const L = tutta ? su : giu; for (let i = 0; i < L.length; i += 3) for (let k = 0; k < 3; k++) bordi.add(chi(L[i + (k + 1) % 3]) + '|' + chi(L[i + k]));
   const orlo = []; for (let i = 0; i < su.length; i += 3) for (let k = 0; k < 3; k++) { const a = su[i + k], b = su[i + (k + 1) % 3]; if (tutta ? !di(a) && !di(b) && !bordi.has(chi(a) + '|' + chi(b)) : bordi.has(chi(a) + '|' + chi(b))) orlo.push(orlo[0] ?? a, a, b); }
   const g = new THREE.BufferGeometry(); for (const k in o.geometry.attributes) g.setAttribute(k, o.geometry.attributes[k]); g.setIndex(su); o.geometry.setIndex(giu);
-  if (orlo.length) { // the lid has its own points, all with the skin colour of one of them
+  if (orlo.length) { // the lid has its own points; on a face they would cross the lips, so there all take the skin colour of one
     const n = p.count; for (const k in o.geometry.attributes) { const A = o.geometry.attributes[k], B = new THREE.BufferAttribute(new A.array.constructor((n + orlo.length) * A.itemSize), A.itemSize, A.normalized);
-      for (let v = 0; v < n + orlo.length; v++) for (let c = 0; c < A.itemSize; c++) B.setComponent(v, c, A.getComponent(v < n ? v : /uv|normal|tangent/.test(k) ? orlo[0] : orlo[v - n], c)); o.geometry.setAttribute(k, B); }
+      for (let v = 0; v < n + orlo.length; v++) for (let c = 0; c < A.itemSize; c++) B.setComponent(v, c, A.getComponent(v < n ? v : tutta && /uv|normal|tangent/.test(k) ? orlo[0] : orlo[v - n], c)); o.geometry.setAttribute(k, B); }
     o.geometry.setIndex([...giu, ...orlo.map((_, i) => n + i)]);
   }
   const h = new THREE.SkinnedMesh(g, o.material); h.name = 'testa'; h.bind(o.skeleton, o.bindMatrix); h.position.copy(o.position); h.quaternion.copy(o.quaternion); h.scale.copy(o.scale); h.castShadow = true; h.frustumCulled = false;
