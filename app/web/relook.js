@@ -139,17 +139,17 @@ async function nuvola(big, url) {
 /* The cutout redrawn straight, ironed and sharp by an image model on Relook's bridge. The model shifts colours a little: they are brought back to
    the photo's average. Returns '' whenever anything is missing or the result looks like another kind of garment: then the cutout stays as it is. */
 const media = c => { const s = fit(c, 160), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data, t = [0, 0, 0]; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { n++; for (let j = 0; j < 3; j++) t[j] += d[i + j]; } return t.map(v => v / (n || 1)); };
-async function stira(src, tipo, cat, ponte, url) {
+async function stira(src, tipo, cat, denim, ponte, url) {
   try {
     const da = fit(await load(src), 470), q = cv(510, 510), g = q.getContext('2d'); // the model takes less than 512 px
     g.fillStyle = '#fff'; g.fillRect(0, 0, 510, 510); g.drawImage(da, (510 - da.width) / 2, (510 - da.height) / 2);
-    const jpg = await new Promise(ok => q.toBlob(ok, 'image/jpeg', .92)), r = await timeout(fetch(ponte + '/stira?tipo=' + encodeURIComponent(tipo), { method: 'POST', body: jpg }), 20000);
+    const jpg = await new Promise(ok => q.toBlob(ok, 'image/jpeg', .92)), r = await timeout(fetch(ponte + '/stira?tipo=' + encodeURIComponent(tipo) + (denim ? '&denim=1' : ''), { method: 'POST', body: jpg }), 20000);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const u = URL.createObjectURL(await r.blob()); let big; try { big = fit(await load(u), 1024); } finally { URL.revokeObjectURL(u); }
     const k = await nuvola(big, url), gruppo = c => [0, 2, 3, 7].includes(c) ? 0 : c;
     if (!k || k.r.ai && k.r.conf >= SICURO && !k.r.incerto && gruppo(k.r.cat) !== gruppo(cat)) return '';
-    const o = fit(k, 640), a = media(da), b = media(o), f = a.map((v, j) => Math.min(1.5, Math.max(.6, v / Math.max(1, b[j])))), x = o.getContext('2d'), im = x.getImageData(0, 0, o.width, o.height), d = im.data;
-    for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) d[i + j] *= f[j];
+    const o = fit(k, 640), a = media(da), b = media(o), k1 = (v, w) => Math.min(1.5, Math.max(.6, v / Math.max(1, w))), f = a.map((v, j) => k1(v, b[j])), l = k1(a[0] + a[1] + a[2], b[0] + b[1] + b[2]), tinta = Math.max(24, Math.max(...b) - Math.min(...b)), x = o.getContext('2d'), im = x.getImageData(0, 0, o.width, o.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const w = Math.min(1, (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / tinta); for (let j = 0; j < 3; j++) d[i + j] *= l + (f[j] - l) * w; } // greys and whites only get lighter or darker, never tinted
     x.putImageData(im, 0, 0); const w = o.toDataURL('image/webp', .86); return w.startsWith('data:image/webp') ? w : o.toDataURL('image/png');
   } catch (e) { console.warn('stira', e); return ''; }
 }

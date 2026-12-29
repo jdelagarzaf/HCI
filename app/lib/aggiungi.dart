@@ -296,6 +296,12 @@ bool? daControllare(Map m, Map? ia, String? motivo, bool chiesto) {
   return m['bg'] != true || (ia == null ? chiesto || m['dubbio'] == true : !si);
 }
 
+/// Denim by name, or by the closest catalogue garment of the same kind: in a blurred photo its weave is gone and the image model would draw plain cotton.
+bool sembraDenim(Map m, Map? ia) {
+  final n = m['n'], v = n is int && n >= 0 && n < _esempi.length ? _esempi[n] : null;
+  return haTinta('${ia?['nome']}', 'Denim') || (v != null && v.cat == tipi['${ia?['tipo']}'.toLowerCase()]?.$1 && haTinta(v.nome, 'Denim'));
+}
+
 Future<void> salvaFoto(Capo c, String img) async {
   foto[c.id] = dataUrl(img);
   await js('put', [c.id, img]).catchError((_) => '');
@@ -329,13 +335,17 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
     try {
       final j = jsonDecode(await js('analyze', [widget.img, widget.multi, Ia.taglio]));
       final motivo = j['motivo'] as String?;
+      var denim = false;
       var tipo = ''; // what Relook AI saw: a guess of the device is not enough to redraw a garment
       final l = (await Future.wait([
         for (final m in j['capi'] as List)
           () async {
             final ia = await Ia.riconosci(widget.multi ? m['img'] : widget.img).timeout(const Duration(seconds: 15), onTimeout: () => null);
             final d = daControllare(m, ia, motivo, Ia.foto && Ia.attiva);
-            if (m['certo'] != true && tipi.containsKey('${ia?['tipo']}'.toLowerCase())) tipo = '${ia!['tipo']}'.toLowerCase();
+            if (m['certo'] != true && tipi.containsKey('${ia?['tipo']}'.toLowerCase())) {
+              tipo = '${ia!['tipo']}'.toLowerCase();
+              denim = sembraDenim(m, ia);
+            }
             return d == null ? null : (c: bozza(m, ia), img: m['img'] as String, b: dataUrl(m['img']), dubbio: d);
           }(),
       ])).nonNulls.toList();
@@ -344,17 +354,17 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
         r = l;
         if (l.isEmpty) ko = motivo ?? 'niente';
       });
-      if (!widget.multi && l.isNotEmpty && tipo.isNotEmpty) _stira(l.first.img, tipo, l.first.c.cat).ignore();
+      if (!widget.multi && l.isNotEmpty && tipo.isNotEmpty) _stira(l.first.img, tipo, l.first.c.cat, denim).ignore();
     } catch (e) {
       debugPrint('$e');
       if (mounted) setState(() => ko = 'errore');
     }
   }
 
-  Future<void> _stira(String img, String tipo, int cat) async {
+  Future<void> _stira(String img, String tipo, int cat, bool denim) async {
     if (!mounted || Ia.taglio.isEmpty) return;
     setState(() => stiro = true);
-    final s = await Ia.stira(img, tipo, cat).catchError((_) => '');
+    final s = await Ia.stira(img, tipo, cat, denim).catchError((_) => '');
     if (!mounted) return;
     setState(() {
       stiro = false;

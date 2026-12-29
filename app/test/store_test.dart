@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:relook/aggiungi.dart' show bozza, conColore, daControllare;
+import 'package:relook/aggiungi.dart' show bozza, conColore, daControllare, sembraDenim;
 import 'package:relook/data.dart';
 import 'package:relook/ia.dart';
 import 'package:relook/js.dart';
+import 'package:relook/seconda_vita.dart' show ideePer;
 
 void main() {
   setUp(() => app.reset());
@@ -333,6 +334,25 @@ void main() {
     final i = Store.capiEsempio().indexWhere((c) => c.cat == 1), e = Store.capiEsempio()[i], b = bozza({...m, 'n': i}, {'tipo': 'nessuno', 'nome': 'nessuno'});
     expect(b.nome, isNot('nessuno'));
     expect([b.pk, b.stag, b.occ, b.dress], ['pants', e.stag, e.occ, e.dress]);
+  });
+  test('reuse ideas: broken answers are dropped, every kind of garment has its own fallback', () {
+    expect(riusoDa(null), null);
+    expect(riusoDa({'idee': 'boh'}), null);
+    expect(riusoDa({'idee': [{'titolo': 'Vuota', 'passi': []}, {'passi': ['x']}, 3]}), null);
+    final r = riusoDa({'consiglio': ' Tienilo. ', 'idee': [{'titolo': 'Borsa', 'info': '1 ora', 'passi': ['1. Taglia', 4, 'Cuci']}]})!;
+    expect([r.consiglio, r.idee.single.$1, r.idee.single.$3.join('|')], ['Tienilo.', 'Borsa', 'Taglia|Cuci']);
+    for (var i = 0; i < categorie.length; i++) {
+      final c = Store.capiEsempio().firstWhere((c) => c.cat == i);
+      expect(ideePer(c).length, 3);
+    }
+    expect(ideePer(Store.capiEsempio().firstWhere((c) => c.cat == 4)).any((x) => x.$1.contains('Gilet')), false);
+  });
+  test('denim is told by name or by the closest catalogue garment of the same kind', () {
+    final j = Store.capiEsempio().indexWhere((c) => c.cat == 1 && c.nome.contains('Jeans'));
+    expect(sembraDenim({'n': -1}, {'tipo': 'pantaloni', 'nome': 'Jeans chiari'}), true);
+    expect(sembraDenim({'n': j}, {'tipo': 'pantaloni', 'nome': 'Pantaloni blu'}), true);
+    expect(sembraDenim({'n': j}, {'tipo': 'borsa', 'nome': 'Borsa blu'}), false);
+    expect(sembraDenim({}, {'tipo': 'pantaloni', 'nome': 'Pantaloni neri'}), false);
   });
   test('a hand is not a garment, however sure the device is', () {
     const m = {'bg': true, 'dubbio': false}, mano = {'tipo': 'nessuno'}, capo = {'tipo': 'Maglione'};

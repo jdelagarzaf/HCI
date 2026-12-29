@@ -4,7 +4,7 @@ const MODELLO = '@cf/google/gemma-4-26b-a4b-it'; // reads text and photos
 const TETTO = 450, PERSONA = 150; // requests per day: everybody, one network address (a classroom shares one)
 // Garment photos made tidy (straight, ironed, sharp). About 110 of the 10,000 free neurons each, shared with the model above: hence the low limits.
 const PITTORE = '@cf/black-forest-labs/flux-2-klein-4b', STIRA = 40, STIRA_PERSONA = 25;
-const CAPI = { giacca: 'jacket', cappotto: 'coat', pantaloni: 'pair of trousers', gonna: 'skirt', 't-shirt': 'top', maglione: 'sweater', felpa: 'hoodie or sweatshirt', scarpe: 'pair of shoes', borsa: 'bag', cappello: 'hat', abito: 'dress', camicia: 'shirt' };
+const CAPI = { giacca: 'jacket', cappotto: 'coat', pantaloni: 'pair of trousers', jeans: 'pair of denim jeans, with visible denim weave, seams and rivets', gonna: 'skirt', 't-shirt': 'top', maglione: 'sweater', felpa: 'hoodie or sweatshirt', scarpe: 'shoe', borsa: 'bag', cappello: 'hat', abito: 'dress', camicia: 'shirt' };
 const ORIGINI = /^(https:\/\/jdelagarzaf\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 
 /** Only what the app sends: 1-2 short messages, at most one small photo inside the request. Returns null for anything else. */
@@ -28,10 +28,10 @@ export function pulisci(messages) {
 }
 
 /** The request is written here, never by the caller: this must not become a free image generator. Null = not a known garment or not a small JPEG. */
-export function modulo(tipo, foto) {
+export function modulo(tipo, foto, denim) {
   if (!Object.hasOwn(CAPI, tipo) || !foto?.length || foto.length > 300000 || foto[0] !== 0xff || foto[1] !== 0xd8) return null;
   const f = new FormData();
-  f.append('prompt', `Edit this photo of a ${CAPI[tipo]}. Straighten it upright, smooth out the wrinkles and creases, and make it sharp, as a clean catalog product photo ${tipo === 'scarpe' ? 'seen from the same side as in the photo' : 'seen from the front'} on a pure white background, without shadows. Keep the fabric: denim stays denim, knit stays knit, leather stays leather. It must remain the very same item: same type, silhouette, length, pattern, material and details, and exactly the same color shade as in the photo. Do not add or remove anything.`);
+  f.append('prompt', `Edit this photo of a ${denim ? tipo === 'pantaloni' ? CAPI.jeans : 'denim ' + CAPI[tipo] : CAPI[tipo]}. Straighten it upright, smooth out the wrinkles and creases, and make it sharp, as a clean catalog product photo ${tipo === 'scarpe' ? 'seen from the same side as in the photo' : 'seen from the front'} on a pure white background, without shadows. Keep the fabric: denim stays denim, knit stays knit, leather stays leather. It must remain the very same item: same type, silhouette, length, pattern, material and details, and exactly the same color shade as in the photo. Do not add or remove anything.`);
   f.append('input_image_0', new Blob([foto], { type: 'image/jpeg' }), 'capo.jpg'); f.append('width', '1024'); f.append('height', '1024');
   return f;
 }
@@ -50,7 +50,7 @@ export default {
     const url = new URL(req.url), stira = url.pathname === '/v1/stira';
     if (req.method !== 'POST' || !(stira || url.pathname === '/v1/chat/completions')) return manda(404);
     if (+(req.headers.get('Content-Length') || 0) > 500000) return manda(413);
-    let messages, form; try { if (stira) form = modulo(url.searchParams.get('tipo'), new Uint8Array(await req.arrayBuffer())); else messages = pulisci(JSON.parse(await req.text()).messages); } catch { }
+    let messages, form; try { if (stira) form = modulo(url.searchParams.get('tipo'), new Uint8Array(await req.arrayBuffer()), url.searchParams.has('denim')); else messages = pulisci(JSON.parse(await req.text()).messages); } catch { }
     if (!messages && !form) return manda(400);
     try {
       const giorno = new Date().toISOString().slice(0, 10);

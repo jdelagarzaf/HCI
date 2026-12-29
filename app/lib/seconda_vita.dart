@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'data.dart';
+import 'ia.dart';
 import 'icons.dart';
 import 'js.dart';
 import 'ponte.dart';
@@ -7,10 +8,20 @@ import 'ui.dart';
 
 void secondaVita(Capo c) {
   var s = 0;
+  final consiglio = Ia.riuso(c);
   foglio((k) => StatefulBuilder(builder: (k, set) {
         Widget v(int i, IconData ic, String a, String b) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Carta(pad: const EdgeInsets.all(12), r: 18, on: s == i, onTap: () => set(() => s = i), child: Row(children: [Icon(ic, size: 20, color: C.bordeaux), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a, style: t(14, 600)), Text(b, style: t(12, 400, C.testo))]))])));
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [SizedBox(width: 56, height: 60, child: CapoImg(c)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Seconda vita', style: t(20, 700)), Text(c.nome, style: t(13, 400, C.testo))]))]),
+          FutureBuilder(
+            future: consiglio,
+            builder: (_, f) => AnimatedSize(
+              duration: const Duration(milliseconds: 320),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: (f.data?.consiglio ?? '').isEmpty ? const SizedBox(width: double.infinity) : Padding(padding: const EdgeInsets.only(top: 12), child: ConsiglioIa(f.data!.consiglio)),
+            ),
+          ),
           const SizedBox(height: 14),
           v(0, L.scissors, 'Come riusarlo · DIY', 'Trasformalo in qualcosa di nuovo'),
           Padding(padding: const EdgeInsets.fromLTRB(4, 6, 0, 8), child: Text('Alternative', style: t(12, 600, C.testo))),
@@ -97,12 +108,41 @@ class InAttesa extends StatelessWidget {
       });
 }
 
-const _idee = [
-  ('Gilet senza maniche', '30 min · facile · forbici e ago', ['Segna la linea delle spalle con il gesso.', 'Taglia le maniche lasciando 1 cm di margine.', 'Ripiega il bordo e fissalo con un punto nascosto.']),
-  ('Toppe sui gomiti', '20 min · facile · scampoli', ['Ritaglia due ovali di 10 × 13 cm da uno scampolo.', 'Indossa il capo e segna il punto del gomito.', 'Cuci il contorno a punto festone.']),
-  ('Cuscino in maglia', '1 ora · media · imbottitura', ['Ritaglia due quadrati uguali dal busto.', 'Cucili al rovescio lasciando un’apertura.', 'Rivolta, imbottisci e chiudi.']),
-  ('Fascia e scaldacollo', '15 min · facile · solo forbici', ['Taglia una striscia da una manica.', 'Taglia un anello dal busto.', 'Lascia arrotolare i bordi: non serve orlo.']),
-];
+/// Ideas by kind of garment, for when Relook AI is off or does not answer.
+List<Idea> ideePer(Capo c) => switch (c.cat) {
+      1 => const [
+          ('Pantaloncini o gonna più corta', '30 min · facile · forbici e ago', ['Indossa il capo e segna la nuova lunghezza con il gesso.', 'Taglia 3 cm sotto il segno.', 'Ripiega il bordo due volte e cucilo, oppure sfrangialo se è denim.']),
+          ('Borsa di stoffa', '1 ora · media · ago e filo', ['Taglia la parte alta, sotto il cavallo o a metà gonna.', 'Cuci il fondo al rovescio.', 'Ricava i manici da una striscia avanzata e fissali.']),
+          ('Toppa decorativa', '20 min · facile · scampoli', ['Ritaglia uno scampolo più grande di 2 cm rispetto alla zona.', 'Fissalo dall’interno con gli spilli.', 'Cuci punti dritti paralleli in un colore a contrasto.']),
+        ],
+      4 => const [
+          ('Lacci nuovi', '10 min · facile · lacci colorati', ['Togli i lacci e lava gli occhielli.', 'Scegli lacci della stessa lunghezza in un altro colore.', 'Allacciali con un intreccio diverso.']),
+          ('Rinfrescale a fondo', '40 min · facile · bicarbonato', ['Spazzola via lo sporco a secco.', 'Pulisci la suola con bicarbonato e poca acqua.', 'Asciugale all’ombra, riempite di carta.']),
+          ('Dipinte a mano', '2 ore · media · colori per tessuto o pelle', ['Pulisci e proteggi la suola con il nastro.', 'Disegna il motivo a matita.', 'Stendi due mani sottili e lascia asciugare un giorno.']),
+        ],
+      5 => const [
+          ('Un dettaglio nuovo', '15 min · facile · foulard', ['Pulisci il capo con un panno umido.', 'Annoda un foulard dove vuoi coprire l’usura.', 'Fissalo con un punto nascosto.']),
+          ('Contenitore per l’armadio', '10 min · facile · carta', ['Svuotalo e puliscilo bene.', 'Riempilo di carta per tenere la forma.', 'Usalo per cinture, foulard o calze.']),
+          ('Spilla o portachiavi', '30 min · facile · forbici e colla', ['Ritaglia una parte in buono stato.', 'Rifinisci il bordo.', 'Incolla una base da spilla o aggiungi un anello.']),
+        ],
+      0 || 3 => const [
+          ('Gilet senza maniche', '30 min · facile · forbici e ago', ['Segna la linea delle spalle con il gesso.', 'Taglia le maniche lasciando 1 cm di margine.', 'Ripiega il bordo e fissalo con un punto nascosto.']),
+          ('Toppe sui gomiti', '20 min · facile · scampoli', ['Ritaglia due ovali di 10 × 13 cm da uno scampolo.', 'Indossa il capo e segna il punto del gomito.', 'Cuci il contorno a punto festone.']),
+          ('Cuscino', '1 ora · media · imbottitura', ['Ritaglia due quadrati uguali dal busto.', 'Cucili al rovescio lasciando un’apertura.', 'Rivolta, imbottisci e chiudi.']),
+        ],
+      _ => const [
+          ('Versione più corta', '30 min · facile · forbici e ago', ['Indossa il capo e segna la nuova lunghezza.', 'Taglia 2 cm sotto il segno.', 'Ripiega il bordo due volte e cucilo.']),
+          ('Borsa senza cuciture', '15 min · facile · solo forbici', ['Taglia via maniche e scollo.', 'Taglia il fondo a frange di 2 × 8 cm.', 'Annoda le frange a due a due.']),
+          ('Fascia per capelli', '15 min · facile · ago e filo', ['Taglia una striscia di 50 × 12 cm.', 'Piegala a metà e cuci il lato lungo.', 'Rivolta e unisci le estremità.']),
+        ],
+    };
+
+class ConsiglioIa extends StatelessWidget {
+  final String testo;
+  const ConsiglioIa(this.testo, {super.key});
+  @override
+  Widget build(BuildContext context) => Carta(bg: C.giallino, pad: const EdgeInsets.all(12), r: 18, child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Icon(L.sparkles, size: 18, color: C.bordeaux), const SizedBox(width: 10), Expanded(child: Text(testo, style: t(13, 500)))]));
+}
 
 class Riuso extends StatefulWidget {
   final Capo c;
@@ -113,14 +153,28 @@ class Riuso extends StatefulWidget {
 
 class _RiusoState extends State<Riuso> {
   int ap = 0;
+  List<Idea>? idee; // null while Relook AI thinks
+  bool ia = false;
+  @override
+  void initState() {
+    super.initState();
+    Ia.riuso(widget.c).timeout(const Duration(seconds: 15), onTimeout: () => null).then((r) {
+      if (mounted) setState(() {
+        idee = r?.idee ?? ideePer(widget.c);
+        ia = r != null;
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Pagina(
         titolo: 'Come riusarlo',
-        sotto: 'Idee per ${widget.c.nome.toLowerCase()}',
+        sotto: idee == null ? 'Penso a idee per questo capo…' : '${ia ? 'Idee di Relook AI' : 'Idee'} per: ${widget.c.nome}',
         bar: false,
         fondo: Btn('Ho trasformato il capo', icon: L.scissors, onTap: () => _via(widget.c, '“${widget.c.nome}” trasformato e tolto dal guardaroba')),
         children: [
-          for (final (i, x) in _idee.indexed)
+          if (idee == null) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(color: C.bordeaux))),
+          for (final (i, x) in (idee ?? const <Idea>[]).indexed)
             In(
               i: i,
               child: Padding(
@@ -138,7 +192,7 @@ class _RiusoState extends State<Riuso> {
                         const SizedBox(height: 10),
                         for (final (n, p) in x.$3.indexed) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('${n + 1}. $p', style: t(13))),
                         const SizedBox(height: 6),
-                        Btn('Guarda un tutorial', icon: L.play, h: 38, fs: 13, tono: Tono.chiaro, onTap: () => js('open', ['https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent('${x.$1} fai da te vecchio maglione')}']).ignore()),
+                        Btn('Guarda un tutorial', icon: L.play, h: 38, fs: 13, tono: Tono.chiaro, onTap: () => js('open', ['https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent('${x.$1} fai da te ${widget.c.nome}')}']).ignore()),
                       ]),
                     ),
                   ]),

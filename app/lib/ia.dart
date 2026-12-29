@@ -65,6 +65,22 @@ class Ia {
     return (m['testo'] as String, outfitDa(m));
   }
 
+  static final _riusi = <String, Future<({String consiglio, List<Idea> idee})?>>{};
+
+  /// Advice and reuse ideas for one garment. Only its name, category and how much it was worn are sent. Asked once per garment.
+  static Future<({String consiglio, List<Idea> idee})?> riuso(Capo c) => _riusi['${c.id}|${c.nome}'] ??= () async {
+        final r = riusoDa(await _json([
+          {
+            'role': 'user',
+            'content': 'Sei Relook AI, esperta di riuso dei vestiti. Capo: ${c.nome} (${categorie[c.cat]}), stagioni: ${c.stag.join(', ')}; ${c.volte == 0 ? 'mai indossato' : 'indossato ${c.volte} volte'}, fermo da ${c.fermoGiorni} giorni. '
+                'Rispondi in italiano, dando del tu, solo con JSON: {"consiglio":"massimo 2 frasi: se conviene tenerlo, venderlo, regalarlo, donarlo o trasformarlo, e perché proprio per questo capo","idee":[{"titolo":"massimo 4 parole","info":"tempo · difficoltà · materiali","passi":["...","...","..."]}]}. '
+                'Esattamente 3 idee fai da te, realizzabili in casa e adatte al tipo, al tessuto e al colore di QUESTO capo, diverse tra loro: almeno una lo lascia indossabile. 3 passi per idea, massimo 14 parole ciascuno, con misure quando servono. Non inventare difetti, marca o tessuti che non conosci.',
+          },
+        ]));
+        if (r == null) _riusi.remove('${c.id}|${c.nome}'); // try again next time
+        return r;
+      }();
+
   /// The past goes in as notes, not as chat turns: shown its old plain sentences, the model copies them and drops the JSON.
   static String richiesta(String domanda, List<List<String>> storia) {
     final io = [for (final x in storia) if (x[0] == 'io') x[1]], ai = [for (final x in storia) if (x[0] == 'ai') x[1]];
@@ -120,7 +136,7 @@ class Ia {
   static String get taglio => foto && url == ponte.$1 ? ritaglio : '';
 
   /// The cutout made straight, ironed and sharp. Empty = not available, keep the photo.
-  static Future<String> stira(String img, String tipo, int cat) async => taglio.isEmpty ? '' : js('stira', [img, tipo, cat, url, taglio]);
+  static Future<String> stira(String img, String tipo, int cat, bool denim) async => taglio.isEmpty ? '' : js('stira', [img, tipo, cat, denim, url, taglio]);
 
   /// The whole photo, not the cutout: a bad cutout must not spoil the recognition too.
   static Future<Map?> riconosci(String img) async {
@@ -129,7 +145,7 @@ class Ia {
       {
         'role': 'user',
         'content': [
-          {'type': 'text', 'text': 'Sei l’assistente di un’app di guardaroba. Riconosci il capo principale della foto: se ce ne sono più di uno, quello più in evidenza al centro. Ignora sfondo e persone. Una mano, un braccio, un viso, un animale, un mobile o un altro oggetto non sono capi, e non conta la manica di chi mostra la mano. Solo JSON: {"nome":"nome breve in italiano, tipo + colore, per esempio Top giallo o Jeans chiari","tipo":"...","stagioni":["..."],"occasioni":["..."],"dresscode":["..."]}. Metti tutte le stagioni, le occasioni e i dresscode adatti, almeno uno ciascuno. Tipo, uno solo tra: ${tipi.keys.join(', ')}; se il soggetto della foto non è un capo scrivi "nessuno". Stagioni: ${stagioni.join(', ')}. Occasioni: ${occasioni.join(', ')}. Dresscode: ${dresscode.join(', ')}.'},
+          {'type': 'text', 'text': 'Sei l’assistente di un’app di guardaroba. Riconosci il capo principale della foto: se ce ne sono più di uno, quello più in evidenza al centro. Ignora sfondo e persone. Una mano, un braccio, un viso, un animale, un mobile o un altro oggetto non sono capi, e non conta la manica di chi mostra la mano. Solo JSON: {"nome":"nome breve in italiano, tipo + colore, per esempio Top giallo o Jeans chiari","tipo":"...","stagioni":["..."],"occasioni":["..."],"dresscode":["..."]}. I pantaloni di denim si chiamano Jeans. Metti tutte le stagioni, le occasioni e i dresscode adatti, almeno uno ciascuno. Tipo, uno solo tra: ${tipi.keys.join(', ')}; se il soggetto della foto non è un capo scrivi "nessuno". Stagioni: ${stagioni.join(', ')}. Occasioni: ${occasioni.join(', ')}. Dresscode: ${dresscode.join(', ')}.'},
           {
             'type': 'image_url',
             'image_url': {'url': await js('small', [img, 640])},
@@ -147,6 +163,19 @@ class Ia {
   List<String> l(String k) => [for (final x in m[k] is List ? m[k] as List : const []) ...noti.where((n) => n.toLowerCase() == '$x'.toLowerCase())].toSet().toList();
   final si = l('colori');
   return (stagione: st, motivo: m['motivo'] is String ? m['motivo'] : '', si: si, no: [for (final x in l('evita')) if (!si.contains(x)) x]);
+}
+
+typedef Idea = (String titolo, String info, List<String> passi);
+
+/// Reuse ideas, cleaned: an idea without a title or steps is dropped. Null = nothing usable.
+({String consiglio, List<Idea> idee})? riusoDa(Map? m) {
+  String s(Object? x) => x is String ? x.trim() : '';
+  final idee = <Idea>[
+    for (final x in m?['idee'] is List ? m!['idee'] as List : const [])
+      if (x is Map && s(x['titolo']).isNotEmpty && x['passi'] is List)
+        if ([for (final p in x['passi'] as List) if (s(p).isNotEmpty) s(p).replaceFirst(RegExp(r'^\d+[.)]\s*'), '')] case final p when p.isNotEmpty) (s(x['titolo']), s(x['info']), p.take(6).toList()),
+  ];
+  return idee.isEmpty ? null : (consiglio: s(m?['consiglio']), idee: idee.take(4).toList());
 }
 
 /// Free models often wrap JSON in prose or code fences.

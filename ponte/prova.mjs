@@ -12,7 +12,7 @@ assert.equal(await chiama('1'), 429); assert.equal(await chiama('2'), 200);
 for (let i = 0; i < 400; i++) await chiama('ip' + i);
 assert.equal(await chiama('nuovo'), 429);
 const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0]);
-assert(modulo('scarpe', jpg).get('prompt').includes('same side') && modulo('gonna', jpg).get('prompt').includes('a skirt'));
+assert(modulo('scarpe', jpg).get('prompt').includes('same side') && modulo('gonna', jpg).get('prompt').includes('a skirt') && modulo('pantaloni', jpg, true).get('prompt').includes('denim jeans') && modulo('gonna', jpg, true).get('prompt').includes('denim skirt'));
 for (const [t, f] of [['drago', jpg], ['constructor', jpg], [null, jpg], ['gonna', new Uint8Array(9)], ['gonna', new Uint8Array(0)]]) assert.equal(modulo(t, f), null);
 env.AI.run = async () => ({ image: btoa('ciao') });
 const stira = (ip, tipo = 'gonna', origin = 'https://jdelagarzaf.github.io') => ponte.fetch(new Request('https://x/v1/stira?tipo=' + tipo, { method: 'POST', headers: { Origin: origin, 'CF-Connecting-IP': ip }, body: jpg }), env, { waitUntil() { } });
