@@ -12,7 +12,7 @@ const tipi = {'giacca': (0, 'jacket'), 'cappotto': (0, 'coat'), 'pantaloni': (1,
 const ponte = ('https://relook-ai.pages.dev/v1', 'relook');
 
 /// Address of ritaglio/worker.js once deployed (https://relook-ritaglio.NAME.workers.dev). Empty: cutouts are made on the device.
-const ritaglio = '';
+const ritaglio = 'https://relook-ritaglio.ruggi180405.workers.dev';
 
 /// Relook's bridge, OpenRouter or any OpenAI-compatible server. Everything has a local fallback, so null simply means "use the built-in rules".
 class Ia {
