@@ -15,7 +15,6 @@ class Shopping extends StatelessWidget {
         Widget fila(double h, List<Widget> l) => SizedBox(height: h, child: ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: l.length, separatorBuilder: (_, _) => const SizedBox(width: 12), itemBuilder: (_, i) => In(i: i, child: SizedBox(width: 112, child: l[i]))));
         Widget sez(String a, String b) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 9), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a, style: t(16, 700)), const SizedBox(height: 2), Text(b, style: t(11.5, 400, C.testo))]));
         Widget carta(Widget img, String nome, VoidCallback f) => Carta(pad: const EdgeInsets.fromLTRB(8, 9, 8, 8), r: 26, onTap: f, child: Column(children: [Expanded(child: img), const SizedBox(height: 5), SizedBox(height: 30, child: Text(nome, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: t(11.5, 500).copyWith(height: 1.25)))]));
-        final moda = [for (final o in app.outfit) if (o.occ == 'Look' && app.pezzi(o).length == o.capi.length) o];
         return Pagina(logo: true, children: [
           const SizedBox(height: 14),
           Tap(
@@ -38,10 +37,6 @@ class Shopping extends StatelessWidget {
           fila(140, [for (final p in negozio) if (!app.scartati.contains(p.id)) carta(FotoProdotto(p), '${p.nome} · ${p.brand}', () => apriProdotto(p))]),
           sez('Outfit completi da acquistare', 'Tutti i capi sono da comprare, scelti per il tuo stile.'),
           fila(140, [for (final p in negozioLook) carta(FotoProdotto(p), p.nome, () => apriProdotto(p))]),
-          if (moda.isNotEmpty) ...[
-            sez('Look per te', 'Composti con capi che hai già.'),
-            fila(140, [for (final o in moda) carta(OutfitView(o), o.nome, () => go(DettaglioOutfit(o.id)))]),
-          ],
           Padding(padding: const EdgeInsets.only(top: 14), child: Text('Foto e prezzi dei negozi, letti il 29/12/2026: fa fede il loro sito. Relook non è affiliata.', textAlign: TextAlign.center, style: t(11.5, 400, C.testo))),
         ]);
       });
