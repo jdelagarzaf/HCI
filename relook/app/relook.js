@@ -35,10 +35,13 @@ function parts(m, w, h) { // connected foreground blobs, biggest first
     if (px.length > w * h * .008) out.push({ px, x0, x1, y0, y1 }); }
   return out.sort((a, b) => b.px.length - a.px.length);
 }
-function cut(c, alpha) { // apply alpha with a soft 1px edge, crop to content
-  const { width: w, height: h } = c, o = cv(w, h), g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0); const im = g.getImageData(0, 0, w, h); let x0 = w, x1 = 0, y0 = h, y1 = 0, n = 0;
+function cut(c, alpha, big = c) { // mask found on the small frame, soft 1px edge, garment cropped from the sharp one
+  const { width: w, height: h } = c, o = cv(w, h), g = o.getContext('2d'), im = g.createImageData(w, h); let x0 = w, x1 = 0, y0 = h, y1 = 0, n = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; let a = alpha[i]; if (a) { const e = Math.min(x ? alpha[i - 1] : 0, x < w - 1 ? alpha[i + 1] : 0, y ? alpha[i - w] : 0, y < h - 1 ? alpha[i + w] : 0); a = (a + e) / 2; } im.data[i * 4 + 3] = a; if (a > 60) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
-  if (x1 <= x0 || y1 <= y0) return null; g.putImageData(im, 0, 0); const r = cv(x1 - x0 + 1, y1 - y0 + 1); r.getContext('2d', { willReadFrequently: true }).drawImage(o, -x0, -y0); r.cover = n / (w * h); return r;
+  if (x1 <= x0 || y1 <= y0) return null; g.putImageData(im, 0, 0);
+  const k = big.width / w, bw = x1 - x0 + 1, bh = y1 - y0 + 1, r = cv(bw * k, bh * k), q = r.getContext('2d', { willReadFrequently: true });
+  q.drawImage(big, x0 * k, y0 * k, bw * k, bh * k, 0, 0, r.width, r.height); q.globalCompositeOperation = 'destination-in'; q.imageSmoothingQuality = 'high'; q.drawImage(o, x0, y0, bw, bh, 0, 0, r.width, r.height); q.globalCompositeOperation = 'source-over';
+  r.cover = n / (w * h); return r;
 }
 const NOMI = [['nero', 24, 24, 26], ['antracite', 62, 64, 68], ['grigio', 140, 142, 146], ['bianco', 242, 242, 242], ['panna', 236, 226, 206], ['beige', 205, 184, 152], ['cammello', 184, 134, 84], ['marrone', 104, 70, 48], ['bordeaux', 104, 24, 48], ['rosso', 196, 32, 40], ['arancione', 236, 126, 36], ['giallo', 246, 212, 74], ['verde', 40, 140, 78], ['verde oliva', 98, 104, 62], ['verde lime', 154, 196, 60], ['celeste', 160, 194, 230], ['blu', 32, 84, 184], ['navy', 26, 34, 62], ['denim', 84, 118, 156], ['lilla', 186, 160, 222], ['viola', 112, 60, 146], ['rosa', 240, 160, 180], ['fucsia', 222, 40, 128], ['bordeaux', 62, 28, 38], ['marrone', 52, 38, 30], ['navy', 42, 57, 80], ['azzurro', 182, 200, 228], ['azzurro', 154, 170, 198], ['panna', 216, 208, 198], ['rosa', 232, 212, 208], ['denim', 134, 152, 170], ['lilla', 198, 183, 217]];
 const lab = (...c) => { const f = c.map(v => (v /= 255) > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92), t = v => v > .008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116, y = t(f[0] * .2126 + f[1] * .7152 + f[2] * .0722); return [116 * y - 16, 500 * (t((f[0] * .4124 + f[1] * .3576 + f[2] * .1805) / .9505) - y), 200 * (y - t((f[0] * .0193 + f[1] * .1192 + f[2] * .9505) / 1.089))]; };
@@ -56,6 +59,7 @@ function forma(c) { // silhouette fallback when the classifier is unsure
 }
 /* The generic classifier's whole score vector is compared with the 111 labelled garments of the catalogue (ai/capi.json: category, preset, aspect, 40 strongest scores).
    Leave-one-out on that catalogue: 98/111 right, against about 2 in 3 with the label table alone. */
+const SFONDO = .35, SICURO = .5; // similarity to the closest catalogue garment below which the app asks to check
 let capi; const catalogo = () => capi ||= fetch(AI + 'capi.json').then(r => r.json()).catch(e => { capi = null; throw e; });
 async function classify(c) {
   const flat = cv(224, 224), g = flat.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 224, 224); const k = 200 / Math.max(c.width, c.height); g.drawImage(c, 112 - c.width * k / 2, 112 - c.height * k / 2, c.width * k, c.height * k);
@@ -63,27 +67,46 @@ async function classify(c) {
   try { r = (await timeout(classifier(), 25000)).classify(flat).classifications[0].categories; } catch (e) { console.warn('classifier', e); }
   if (r) try {
     const v = []; for (const x of r) v[x.index] = Math.sqrt(Math.max(0, x.score));
-    const near = (await catalogo()).map(o => { let d = 0; for (let i = 0; i < o.s.length; i += 2) d += (v[o.s[i]] || 0) * o.s[i + 1] / 1000; return { ...o, d: d - .3 * Math.abs(Math.log(c.height / c.width / o.a)) }; }).sort((a, b) => b.d - a.d).slice(0, 3);
-    for (const o of near) sc[o.c] += Math.exp(o.d * 20); const cat = sc.indexOf(Math.max(...sc)); return { cat, pk: near.find(o => o.c === cat).p, conf: near[0].d, label: '', ai: true };
+    const near = (await catalogo()).map((o, n) => { let d = 0; for (let i = 0; i < o.s.length; i += 2) d += (v[o.s[i]] || 0) * o.s[i + 1] / 1000; return { ...o, n, d: d - .3 * Math.abs(Math.log(c.height / c.width / o.a)) }; }).sort((a, b) => b.d - a.d).slice(0, 3);
+    for (const o of near) sc[o.c] += Math.exp(o.d * 20); const cat = sc.indexOf(Math.max(...sc)); const vic = near.find(o => o.c === cat); return { cat, pk: vic.p, n: vic.n, conf: near[0].d, label: '', ai: true };
   } catch (e) { console.warn('catalogue', e); }
   let label = ''; for (const { categoryName: n, score } of r || []) { const l = LAB.find(([re]) => re.test(n)); if (l) { sc[l[1]] += score; label ||= n; } }
   sc[forma(c)] += .12; const cat = sc.indexOf(Math.max(...sc)); return { cat, conf: sc[cat], label, ai: !!r };
 }
+function tocca(s, c, x, y) { // tap-to-segment: alpha of whatever is under that point, null when it is the background
+  const { width: w, height: h } = c, r = s.segment(c, { keypoint: { x, y } }), mk = r.confidenceMasks[r.confidenceMasks.length - 1], f = mk.getAsFloat32Array(), a = new Uint8Array(w * h); let bordo = 0, n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = f[(y * mk.height / h | 0) * mk.width + (x * mk.width / w | 0)]; a[y * w + x] = v > .5 ? 255 : v > .25 ? (v - .25) * 1020 : 0; if (v > .5) { n++; if (!x || !y || x === w - 1 || y === h - 1) bordo++; } }
+  r.close(); return bordo > (w + h) * .9 ? null : { a, n: n / (w * h) };
+}
+const respira = () => new Promise(ok => setTimeout(ok)); // lets the scan animation draw between two heavy steps
 async function analyze(src, multi) {
-  const img = await load(src), c = fit(img, 640), { width: w, height: h } = c; let cuts = [];
-  if (!multi) try { // tap-to-segment model, tapped at the centre of the frame
+  const big = fit(await load(src), 1024), c = fit(big, 640), { width: w, height: h } = c, l = lum(c); let cuts = [];
+  if (l.avg < 38 || l.dev < 7) return JSON.stringify({ capi: [], motivo: l.avg < 38 ? 'buio' : 'piatto' });
+  const pieno = new Uint8Array(w * h); // pixels already given to a garment
+  const metti = async a => {
+    let gia = 0, n = 0; for (let i = 0; i < a.length; i++) if (a[i] > 127) { n++; if (pieno[i]) gia++; }
+    if (gia > n * .3) return;
+    const k = cut(c, a, big); if (!k || k.cover > .93 || k.cover < (multi ? .012 : .03)) return;
+    await respira(); k.r = await classify(k);
+    if (multi && k.r.ai && k.r.conf < SFONDO) return; // a piece of floor or bed: leave the room to real garments
+    for (let i = 0; i < a.length; i++) if (a[i] > 127) pieno[i] = 1;
+    k.bg = true; cuts.push(k);
+  };
+  const sparsi = async () => { for (const p of parts(flood(c), w, h).slice(0, multi ? 8 : 1)) { const a = new Uint8Array(w * h); for (const i of p.px) a[i] = 255; await metti(a); } };
+  try {
     const s = await timeout(segmenter(), 25000);
-    for (const [x, y] of [[.5, .5], [.5, .64], [.5, .36], [.38, .55]]) { // the centre can fall on the background, e.g. inside a bag's handle: then the mask holds the frame's border
-      const r = s.segment(c, { keypoint: { x, y } }), mk = r.confidenceMasks[r.confidenceMasks.length - 1], f = mk.getAsFloat32Array(), a = new Uint8Array(w * h); let bordo = 0;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = f[(y * mk.height / h | 0) * mk.width + (x * mk.width / w | 0)]; a[y * w + x] = v > .5 ? 255 : v > .25 ? (v - .25) * 1020 : 0; if (v > .5 && (!x || !y || x === w - 1 || y === h - 1)) bordo++; }
-      r.close(); if (bordo > (w + h) * .9) continue;
-      const k = cut(c, a); if (k && k.cover > .03 && k.cover < .93) { k.bg = true; cuts = [k]; break; }
+    if (!multi) { // the centre can fall on the background, e.g. inside a bag's handle
+      for (const [x, y] of [[.5, .5], [.5, .64], [.5, .36], [.38, .55]]) { const r = tocca(s, c, x, y); if (r) await metti(r.a); if (cuts.length) break; }
+    } else for (const y of [.12, .27, .42, .57, .72, .87]) for (const x of [.14, .32, .5, .68, .86]) { // tap a grid, keep the objects that do not overlap
+      if (pieno[(y * h | 0) * w + (x * w | 0)] || cuts.length > 7) continue;
+      await respira(); const r = tocca(s, c, x, y); if (r && r.n < .6) await metti(r.a);
     }
   } catch (e) { console.warn('segmenter', e); }
-  if (!cuts.length) { const m = flood(c), P = parts(m, w, h); for (const p of multi ? P.slice(0, 8) : P.slice(0, 1)) { const a = new Uint8Array(w * h); for (const i of p.px) a[i] = 255; const k = cut(c, a); if (k && k.cover < .93 && (!multi || k.cover > .012)) { k.bg = true; cuts.push(k); } } }
-  if (!cuts.length) { c.bg = false; cuts = [c]; }
-  const l = lum(c), out = []; for (const k of cuts) { const t = fit(k, 520); out.push({ img: t.toDataURL('image/webp', .86).startsWith('data:image/webp') ? t.toDataURL('image/webp', .86) : t.toDataURL('image/png'), ...colore(k), ...await classify(k), bg: !!k.bg }); }
-  return JSON.stringify({ capi: out, buio: l.avg < 38, piatto: l.dev < 7 });
+  if (multi && cuts.length < 8) await sparsi(); // plain background: whatever blob the taps missed
+  if (!multi && !cuts.length) await sparsi();
+  if (!cuts.length) { big.bg = false; cuts = [big]; }
+  const out = []; for (const k of cuts) { await respira(); const t = fit(k, 640), u = t.toDataURL('image/webp', .86), r = k.r || await classify(k); out.push({ img: u.startsWith('data:image/webp') ? u : t.toDataURL('image/png'), ...colore(k), ...r, bg: !!k.bg, dubbio: !k.bg || !r.ai || r.conf < SICURO }); }
+  return JSON.stringify({ capi: out });
 }
 function lum(c) { const s = fit(c, 48), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data; let a = 0, b = 0, n = d.length / 4; for (let i = 0; i < d.length; i += 4) { const v = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; a += v; b += v * v; } a /= n; return { avg: a, dev: Math.sqrt(Math.max(0, b / n - a * a)) }; }
 async function skin(src) { // mean skin tone inside the oval -> undertone and depth
@@ -122,7 +145,7 @@ const api = {
   get: async u => { const r = await timeout(fetch(u), 9000); if (!r.ok) throw new Error(r.status); return r.text(); },
   img: async u => { const r = await timeout(fetch(u), 12000); const b = await r.blob(); if (!b.type.startsWith('image/')) throw new Error('not an image'); const o = URL.createObjectURL(b); const d = fit(await load(o), 1024).toDataURL('image/jpeg', .9); URL.revokeObjectURL(o); return d; },
   // OpenAI-compatible endpoint (FreeLLMAPI). URL and key come from this device's settings, never from the build.
-  llm: async (base, key, messages) => { const r = await timeout(fetch(base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model: base.includes('openrouter.ai') ? 'openrouter/free' : 'auto', messages, temperature: .4 }) }), 45000); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).choices[0].message.content; },
+  llm: async (base, key, messages) => { const r = await timeout(fetch(base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model: base.includes('openrouter.ai') ? 'openrouter/free' : 'auto', messages, temperature: .4 }) }), 20000); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).choices[0].message.content; },
   small: async (d, max) => { const c = fit(await load(d), max), o = cv(c.width, c.height), g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0); return o.toDataURL('image/jpeg', .8); },
   geo: () => new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude + ',' + p.coords.longitude), e => ok(e.code === 1 ? 'denied' : ''), { timeout: 9000 }) : ok('')),
   share: async (title, text, img) => { const d = { title, text }; if (img) try { const f = new File([await (await fetch(img)).blob()], 'relook.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [f] })) d.files = [f]; } catch {} if (!navigator.share) return 'no'; try { await navigator.share(d); return 'ok'; } catch (e) { return e.name === 'AbortError' ? 'cancel' : 'no'; } },
