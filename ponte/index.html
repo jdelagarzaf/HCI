@@ -32,6 +32,10 @@
   .g em { font-style: normal; font-size: 13px; opacity: 0; } .g:last-child em, .g:hover em, .g:focus-visible em { opacity: 1; }
   .g:hover i, .g:focus-visible i { background: var(--scuro); }
   .g small { font-size: 13px; color: var(--testo); margin-top: 6px; }
+  #accesso { margin-top: 28px; } #accesso div { display: flex; gap: 8px; margin: 6px 0 10px; }
+  #accesso input { flex: 1; min-width: 0; font: inherit; color: inherit; padding: 12px 16px; border: 1px solid #b99aa2; border-radius: 24px; background: #fff; }
+  #accesso button { font: inherit; font-weight: 600; color: #fff8ef; background: #6b1937; border: 0; border-radius: 24px; padding: 12px 24px; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--barra); outline-offset: 2px; }
   #errore { margin-top: 20px; padding: 12px 16px; border-radius: 12px; background: #fff4dd; }
   @media (prefers-reduced-motion: reduce) { .pista i { transition: none; } }
 </style>
@@ -40,6 +44,11 @@
 <main>
   <h1>Crediti AI di Relook</h1>
   <p id="errore" role="alert" hidden>Dati non disponibili in questo momento. Riprovo da solo tra un minuto.</p>
+  <form id="accesso" hidden>
+    <label for="pw">Password</label>
+    <div><input id="pw" type="password" autocomplete="current-password" required><button>Entra</button></div>
+    <p id="no" role="alert" hidden>Password sbagliata.</p>
+  </form>
   <div id="dati" hidden>
     <p id="crediti"></p>
     <p id="di"></p>
@@ -61,9 +70,14 @@ const $ = id => document.getElementById(id), num = n => n.toLocaleString('it-IT'
 const pista = v => `<i style="width:${100 * v.usati / v.tetto}%"></i>`;
 const voce = (nome, v, periodo, nota) => `<div class="voce"><div class="testa"><b>${nome}</b><span>${v.usati < v.tetto ? `${num(v.tetto - v.usati)} rimaste` : 'Finite'}</span></div>
   <div class="pista" role="img" aria-label="${num(v.usati)} usate su ${num(v.tetto)}">${pista(v)}</div><p class="nota">${num(v.usati)} usate su ${num(v.tetto)} ${periodo}. ${nota}</p></div>`;
+let pw = localStorage.getItem('pw') || '';
+function chiedi(sbagliata) { localStorage.removeItem('pw'); pw = ''; $('dati').hidden = $('errore').hidden = true; $('accesso').hidden = false; $('no').hidden = !sbagliata; $('pw').select(); }
+$('accesso').onsubmit = e => { e.preventDefault(); pw = $('pw').value.trim(); carica(); };
 async function carica() {
+  if (!pw) return $('accesso').hidden && chiedi();
   try {
-    const r = await fetch('/uso'); if (!r.ok) throw r.status;
+    const r = await fetch('/uso', { headers: { Authorization: 'Bearer ' + encodeURIComponent(pw) } }); if (r.status === 401) return chiedi(true); if (!r.ok) throw r.status;
+    localStorage.setItem('pw', pw); $('accesso').hidden = true;
     const d = await r.json(), c = d.crediti, resto = c.tetto - c.usati, ora = new Date(); ora.setUTCHours(24, 0, 0, 0);
     $('crediti').textContent = num(resto);
     $('di').textContent = resto ? `crediti rimasti oggi su ${num(c.tetto)}` : 'Crediti finiti: fino al rinnovo l’app usa le regole sul dispositivo.';
