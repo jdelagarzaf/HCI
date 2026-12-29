@@ -15,6 +15,6 @@ mkdir "$W/relook"; rsync -a --exclude .DS_Store dist/ "$W/relook/"
 git -C "$W" add -A relook
 git -C "$W" diff --cached --quiet && { echo "Il sito è già aggiornato."; exit 0; }
 git -C "$W" commit -q -m "Aggiorna il prototipo Relook"
-[ -z "$PROVA" ] || { git -C "$W" diff-tree -r --name-status HEAD | cut -f1 | sort | uniq -c; git -C "$W" diff-tree -r --name-only HEAD | grep -v '^relook/' || echo "Fuori da relook/: nessuna modifica"; echo "Prova: niente pubblicato."; exit 0; }
+[ -z "$PROVA" ] || { git -C "$W" diff-tree --no-commit-id -r --name-status HEAD | cut -f1 | sort | uniq -c; git -C "$W" diff-tree --no-commit-id -r --name-only HEAD | grep -v '^relook/' || echo "Fuori da relook/: nessuna modifica"; echo "Prova: niente pubblicato."; exit 0; }
 git -C "$W" push origin HEAD:web
 echo "Fatto: il sito si aggiorna in un paio di minuti."
