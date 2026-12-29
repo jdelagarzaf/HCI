@@ -508,28 +508,57 @@ class ScopriStagione extends StatelessWidget {
         frontale: true,
         ovale: true,
         onFoto: (s) async {
-          final r = await js('skin', [s]).catchError((_) => '');
-          if (r.isEmpty) return toast('Non vedo bene il viso: prova con più luce', icon: L.triangleAlert);
-          final v = await go<String>(SeiStagione(jsonDecode(r)['stagione'], jsonDecode(r)['hex']), bar: false);
+          final ai = Ia.attiva && await conferma('Analisi con l’AI', 'L’AI guarda insieme pelle, occhi e capelli. La foto del viso viene inviata al servizio AI e Relook non la salva. Senza AI uso solo il tono della pelle, sul dispositivo.', 'Usa l’AI', no: 'Senza AI');
+          final v = await go<String>(SeiStagione(_stagione(s, ai)), bar: false);
           if (v != null) nav.currentState!.pop(v);
         },
       );
 }
 
+typedef Stagione = ({String stagione, String motivo, List<String> si, List<String> no, String hex});
+
+/// Asks the AI when allowed; without it, or if it does not answer, the skin tone measured on the device decides. Null = no face.
+Future<Stagione?> _stagione(String img, bool ai) async {
+  final a = ai ? armocromiaDa(await Ia.armocromia(img, tinte.keys), tinte.keys) : null;
+  final r = await js('skin', [img]).catchError((_) => ''), p = r.isEmpty ? null : jsonDecode(r) as Map;
+  if (a != null) return (stagione: a.stagione, motivo: a.motivo, si: a.si, no: a.no, hex: '${p?['hex'] ?? ''}');
+  return p == null ? null : (stagione: '${p['stagione']}', motivo: '', si: const <String>[], no: const <String>[], hex: '${p['hex']}');
+}
+
 class SeiStagione extends StatelessWidget {
-  final String s, hex;
-  const SeiStagione(this.s, this.hex, {super.key});
+  final Future<Stagione?> f;
+  const SeiStagione(this.f, {super.key});
   @override
-  Widget build(BuildContext context) => Pagina(
-        titolo: 'Sei $s',
-        sotto: 'Stima dal tono della pelle con questa luce. Questi colori ti illuminano.',
-        bar: false,
-        fondo: Column(children: [Btn('Usa $s', icon: L.check, onTap: () => nav.currentState!.pop(s)), const SizedBox(height: 10), Btn('Rifai la foto', tono: Tono.vuoto, onTap: indietro)]),
-        children: [
-          Center(child: Container(width: 92, height: 92, decoration: BoxDecoration(color: Color(int.parse('ff$hex', radix: 16)), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 5), boxShadow: ombra))),
-          const SizedBox(height: 26),
-          Wrap(alignment: WrapAlignment.center, spacing: 16, runSpacing: 16, children: [for (final (i, c) in palette[s]!.indexed) In(i: i + 2, da: .2, child: Container(width: 64, height: 64, decoration: BoxDecoration(color: Color(c), shape: BoxShape.circle, boxShadow: ombra)))]),
-        ],
+  Widget build(BuildContext context) => FutureBuilder(
+        future: f,
+        builder: (_, k) {
+          final r = k.data, fine = k.connectionState == ConnectionState.done;
+          Widget cerchi(List<(String, int)> l, double d) => Wrap(alignment: WrapAlignment.center, spacing: 14, runSpacing: 14, children: [
+                for (final (i, (n, c)) in l.indexed)
+                  In(i: i + 2, da: .2, child: SizedBox(width: 78, child: Column(children: [
+                    Container(width: d, height: d, decoration: BoxDecoration(color: Color(c), shape: BoxShape.circle, border: Border.all(color: C.scuro.withValues(alpha: .12)), boxShadow: ombra)),
+                    if (n.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(n, textAlign: TextAlign.center, style: t(12, 500))),
+                  ]))),
+              ]);
+          return Pagina(
+            titolo: !fine ? 'Guardo i tuoi colori…' : r == null ? 'Non vedo bene il viso' : 'Sei ${r.stagione}',
+            sotto: !fine ? 'Pelle, occhi, capelli e contrasto' : r == null ? 'Riprova con più luce, il viso dentro l’ovale.' : r.motivo.isEmpty ? 'Stima dal tono della pelle con questa luce. Questi colori ti illuminano.' : '${r.motivo} È un’indicazione: la luce della foto conta.',
+            bar: false,
+            fondo: !fine ? null : Column(children: [
+              if (r != null) ...[Btn('Usa ${r.stagione}', icon: L.check, onTap: () => nav.currentState!.pop(r.stagione)), const SizedBox(height: 10)],
+              Btn('Rifai la foto', tono: Tono.vuoto, onTap: indietro),
+            ]),
+            children: [
+              if (!fine) const Padding(padding: EdgeInsets.only(top: 90), child: Center(child: CircularProgressIndicator(color: C.bordeaux))),
+              if (r != null) ...[
+                if (r.hex.isNotEmpty) Center(child: Container(width: 76, height: 76, decoration: BoxDecoration(color: Color(int.parse('ff${r.hex}', radix: 16)), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 5), boxShadow: ombra))),
+                const SizedBox(height: 22),
+                cerchi(r.si.length < 3 ? [for (final c in palette[r.stagione]!) ('', c)] : [for (final n in r.si) (n, tinte[n]!.$1)], 60),
+                if (r.no.isNotEmpty) ...[const SizedBox(height: 24), Text('Meglio lontano dal viso', textAlign: TextAlign.center, style: t(14, 700)), const SizedBox(height: 12), cerchi([for (final n in r.no) (n, tinte[n]!.$1)], 40)],
+              ],
+            ],
+          );
+        },
       );
 }
 
@@ -631,7 +660,7 @@ class Privacy extends StatelessWidget {
   const Privacy({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) => Pagina(titolo: 'Impostazioni e privacy', bar: false, children: [
-        Carta(child: Text('Guardaroba, foto e preferenze restano su questo dispositivo. Il riconoscimento gira nel browser. Le foto dello Shopping arrivano dai siti dei negozi. Escono solo: coordinate della casa verso Open-Meteo per il meteo e, quando scrivi a Relook AI, la richiesta con i nomi dei capi e la fascia d’età, se l’hai indicata. Le foto vanno all’AI solo se lo attivi. Puoi scollegarla da Profilo › Relook AI.', style: t(13.5))),
+        Carta(child: Text('Guardaroba e preferenze restano su questo dispositivo, e le foto sono salvate solo qui. Le foto dello Shopping arrivano dai siti dei negozi. Escono solo: coordinate della casa verso Open-Meteo per il meteo e, quando scrivi a Relook AI, la richiesta con i nomi dei capi e la fascia d’età, se l’hai indicata. Quando scansioni un capo, la sua foto ritagliata va all’AI per riconoscerlo: puoi spegnerlo in Relook AI e il riconoscimento resta nel browser. La foto del viso per l’armocromia va all’AI solo se dici di sì. Puoi scollegarla da Profilo › Relook AI.', style: t(13.5))),
         const SizedBox(height: 14),
         riga(L.userRound, 'Il mio nome', app.nome, () async {
           final v = await chiedi('Il tuo nome', 'Nome', iniziale: app.nome);
@@ -664,7 +693,7 @@ class _AiutoState extends State<Aiuto> {
   static const faq = [
     ('Come fotografo bene un capo?', 'Stendilo su uno sfondo uniforme e chiaro, con luce naturale, e inquadralo tutto.'),
     ('Come nascono gli outfit?', 'Da occasione, dresscode, meteo, colori amati e da quanto tempo non usi un capo. I capi da lavare sono esclusi.'),
-    ('Dove finiscono le mie foto?', 'Restano nel browser di questo dispositivo. Se cancelli i dati del sito, si perdono.'),
+    ('Dove finiscono le mie foto?', 'Sono salvate solo nel browser di questo dispositivo. Per riconoscere un capo la foto ritagliata passa dal servizio AI di Relook, che non la salva: puoi spegnerlo in Relook AI. Se cancelli i dati del sito, si perdono.'),
     ('Come provo gli occhiali e lo Smart Mirror?', 'Apri Relook da computer: trovi un iPhone e una stanza 3D con visore e specchio.'),
     ('Come la metto nella schermata Home?', 'Profilo › Installa Relook.'),
   ];

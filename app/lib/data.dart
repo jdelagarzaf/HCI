@@ -81,7 +81,7 @@ const negozio = [
   Prodotto('p_polo', 'Polo verde', 'Ecoalf', 89.9, 'polo_verde', foto: 'https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAPOPATRI0845W25-424_10325.jpg?width=500', url: 'https://ecoalf.com/products/patrick-polo-man-asteroid-aw25'),
   Prodotto('p_sneakers', 'Sneakers rosa', 'Superga', 75, 'sneakers_rosa', foto: 'https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS000010___AX5_46ae50ef-3434-49c5-bfc3-c61c3f303e85.jpg?width=500', url: 'https://www.superga.com/products/le-superga-unisex-2750-cotu-classic-pink-lilac-favorio-s000010-ax5'),
   Prodotto('p_gonna', 'Gonna denim', 'Alohas', 72.5, 'gonna_denim', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/Carmina-Light-Blue-Denim-Skirt-1.jpg?width=500', url: 'https://alohas.com/products/carmina-light-blue-denim-skirt'),
-  Prodotto('p_plisse', 'Gonna lunga bianca', 'Laagam', 55.97, 'gonna_plisse', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/LILA-WHITE-MIDI-SKIRT-4M.jpg?width=500', url: 'https://laagam.com/products/lila-white-midi-skirt'),
+  Prodotto('p_plisse', 'Gonna lunga bianca', 'Laagam', 55.97, 'gonna_bianca', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/LILA-WHITE-MIDI-SKIRT-4M.jpg?width=500', url: 'https://laagam.com/products/lila-white-midi-skirt'),
 ];
 const negozioLook = [
   Prodotto('l_trench', 'Trench e denim', 'Laagam · Colorful Standard · Alohas', 354.98, '', img: 'lezione', pezzi: ['trench_corto', 'maglione_panna', 'denim_indaco', 'stivaletti_cuoio'], articoli: [

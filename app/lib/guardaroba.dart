@@ -24,7 +24,7 @@ class _GuardarobaState extends State<Guardaroba> {
         if (casa != null && !app.case_.any((c) => c.nome == casa)) casa = null;
         final trovati = q.text.trim().isEmpty ? null : app.cerca(q.text), lav = app.daLavare.length;
         List<Capo> di(int i) => [for (final c in app.attivi) if (c.cat == i && (casa == null || c.casa == casa)) c];
-        return Pagina(logo: true, children: [
+        return Pagina(indietro_: false, children: [
           const SizedBox(height: 14),
           Row(children: [
             ChipX('Tutti', pieno: true, on: casa == null, onTap: () => setState(() => casa = null)),

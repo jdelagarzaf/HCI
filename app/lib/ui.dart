@@ -471,7 +471,7 @@ class Pagina extends StatelessWidget {
           if (logo) const Padding(padding: EdgeInsets.only(left: 10), child: Logo()) else if (indietro_) Tap(scala: .86, label: 'Indietro', onTap: onBack ?? () => indietro(), child: Container(width: 34, height: 34, decoration: BoxDecoration(shape: BoxShape.circle, color: C.bg, border: Border.all(color: C.scuro)), child: const Icon(L.arrowLeft, size: 19, color: C.scuro))),
           const Spacer(),
           ?azione,
-          if (logo && profilo && bar) Padding(padding: const EdgeInsets.only(right: 10), child: _campanella()),
+          if ((logo || !indietro_) && profilo && bar) Padding(padding: const EdgeInsets.only(right: 10), child: _campanella()),
           if (profilo) Tap(scala: .88, label: 'Profilo', onTap: () => apriProfilo(), child: iconaPersona(33)),
         ]),
       ),

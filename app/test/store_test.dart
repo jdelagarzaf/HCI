@@ -58,6 +58,13 @@ void main() {
     expect(b.capi.map((id) => app.capo(id)!.slot).toSet(), {'fuori', 'sopra', 'sotto', 'scarpe'});
   });
 
+  test('colour season: only known seasons and colours get through', () {
+    final a = armocromiaDa({'stagione': 'inverno', 'motivo': 'Alto contrasto.', 'colori': ['nero', 'Fucsia', 'Fucsia', 'Turchese strano'], 'evita': ['Beige', 'Nero', 3]}, ['Nero', 'Fucsia', 'Beige'])!;
+    expect([a.stagione, a.si, a.no], ['Inverno', ['Nero', 'Fucsia'], ['Beige']]);
+    expect(armocromiaDa({'stagione': 'nessuna'}, ['Nero']), isNull);
+    expect(armocromiaDa(null, ['Nero']), isNull);
+  });
+
   test('forecast starts from the place\'s current hour', () {
     final ore = [for (var i = 0; i < 48; i++) '2026-12-${24 + i ~/ 24}T${'${i % 24}'.padLeft(2, '0')}:00'], z = List.filled(48, 0);
     final m = Meteo.da('Milano', {

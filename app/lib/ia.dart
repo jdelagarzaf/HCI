@@ -15,14 +15,14 @@ const ponte = ('https://relook-ai.pages.dev/v1', 'relook');
 class Ia {
   static const _k = 'relook.ia'; // kept apart from the wardrobe save: it holds the key
   static String url = '', key = '';
-  static bool foto = false;
+  static bool foto = true; // garment photos too, unless switched off in Relook AI
   static void load() {
     try {
       final m = jsonDecode(lsGet(_k) ?? '{}');
       final nuovo = m['url'] == null || '${m['url']}'.contains(':8124'); // never set, or the old bridge on the Mac; after "Scollega" it is empty, not missing
       url = nuovo ? ponte.$1 : m['url'];
       key = nuovo ? ponte.$2 : m['key'] ?? '';
-      foto = m['foto'] ?? false;
+      foto = nuovo || (m['foto'] ?? true);
     } catch (_) {}
   }
 
@@ -97,6 +97,22 @@ class Ia {
     return Outfit(id: 'g${ids.join('-').hashCode.toRadixString(36)}', nome: m['nome'] is String && m['nome'] != '' ? m['nome'] : '$occ ${dr.toLowerCase()}', occ: occ, dress: dr, capi: ids, tag: [occ, dr]);
   }
 
+  /// Colour season from a face photo. Called only after the user agreed to send that photo.
+  static Future<Map?> armocromia(String img, Iterable<String> colori) async => _json([
+        {
+          'role': 'user',
+          'content': [
+            {'type': 'text', 'text': 'Sei un consulente di armocromia. Guarda sottotono della pelle, occhi, capelli e contrasto, tenendo conto della luce della foto. Non dire altro della persona (né età, né origine, né identità). '
+                'Rispondi solo con JSON: {"stagione":"una tra ${stagioni.join(', ')}","motivo":"massimo 2 frasi in italiano, dando del tu, su sottotono, occhi, capelli e contrasto","colori":["6 colori che la illuminano"],"evita":["3 colori da evitare vicino al viso"]}. '
+                'Colori solo tra: ${colori.join(', ')}. Se nella foto non c’è un viso ben visibile scrivi {"stagione":"nessuna"}.'},
+            {
+              'type': 'image_url',
+              'image_url': {'url': await js('small', [img, 640])},
+            },
+          ],
+        },
+      ]);
+
   static Future<Map?> riconosci(String img) async {
     if (!foto || !attiva) return null;
     return _json([
@@ -112,6 +128,15 @@ class Ia {
       },
     ]);
   }
+}
+
+/// Answer about the colour season, cleaned: only known seasons and colours the app can draw. Null = no face or nonsense.
+({String stagione, String motivo, List<String> si, List<String> no})? armocromiaDa(Map? m, Iterable<String> noti) {
+  final s = '${m?['stagione']}'.toLowerCase(), st = stagioni.where((x) => x.toLowerCase() == s).firstOrNull;
+  if (m == null || st == null) return null;
+  List<String> l(String k) => [for (final x in m[k] is List ? m[k] as List : const []) ...noti.where((n) => n.toLowerCase() == '$x'.toLowerCase())].toSet().toList();
+  final si = l('colori');
+  return (stagione: st, motivo: m['motivo'] is String ? m['motivo'] : '', si: si, no: [for (final x in l('evita')) if (!si.contains(x)) x]);
 }
 
 /// Free models often wrap JSON in prose or code fences.
@@ -182,7 +207,7 @@ class _ImpostaIaState extends State<ImpostaIa> {
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Btn('Scollega', tono: Tono.vuoto, onTap: () {
-                Ia.set('', '', false);
+                Ia.set('', '', true);
                 app.save();
                 indietro();
                 toast('Relook AI scollegata');
@@ -200,11 +225,11 @@ class _ImpostaIaState extends State<ImpostaIa> {
             child: Row(children: [
               Spunta(foto),
               const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Usala anche per le foto dei capi', style: t(14, 600)), Text('Le foto ritagliate vengono inviate al servizio AI. Altri servizi gratuiti possono conservarle.', style: t(12, 400, C.testo))])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Usala anche per le foto dei capi', style: t(14, 600)), Text('Più preciso. Le foto ritagliate dei capi vengono inviate al servizio AI: se preferisci tenerle qui, spegnilo.', style: t(12, 400, C.testo))])),
             ]),
           ),
           if (esito.isNotEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(esito, textAlign: TextAlign.center, style: t(13, 600, C.bordeaux))),
-          Padding(padding: const EdgeInsets.all(8), child: Text('Quando scrivi a Relook AI, la richiesta, i nomi dei capi e la fascia d’età vengono inviati al servizio (quello di Relook gira su Cloudflare). Una tua eventuale chiave resta su questo dispositivo.', textAlign: TextAlign.center, style: t(12, 400, C.testo))),
+          Padding(padding: const EdgeInsets.all(8), child: Text('Quando scrivi a Relook AI, la richiesta, i nomi dei capi e la fascia d’età vengono inviati al servizio (quello di Relook gira su Cloudflare e non le salva). Altri servizi gratuiti possono conservare i dati. Una tua eventuale chiave resta su questo dispositivo.', textAlign: TextAlign.center, style: t(12, 400, C.testo))),
         ],
       );
 }

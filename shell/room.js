@@ -149,10 +149,15 @@ const WARD = {
 };
 const foto = new THREE.TextureLoader();
 function capo(spec, parent, list, x, y, z, ry = 0, extra = {}) { // hung from y; shoes and bags stand on y
-  const [slug, type, hex, name] = spec.split(':'), su = type === 'shoes' || type === 'bag', h = ALT[type] || 0.66, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
+  const [slug, type, hex, name] = spec.split(':'), su = type === 'shoes' || type === 'bag', h = ALT[type] || 0.66, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); let pieno = null;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x8c8c8c, emissive: 0xffffff, emissiveIntensity: 0.4, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 })); m.visible = false; m.castShadow = true; m.position.y = su ? h / 2 : -h / 2 - 0.05;
-  foto.load('app/assets/assets/capi/' + slug + '.webp', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.material.map = m.material.emissiveMap = t; m.material.needsUpdate = true; const k = t.image.width / t.image.height, a = Math.min(h, (type === 'bag' ? 0.3 : type === 'coat' ? 0.7 : 0.56) / k); m.scale.set(a * k, a, 1); m.position.y = su ? a / 2 : -a / 2 - 0.05; m.visible = true; });
+  foto.load('app/assets/assets/capi/' + slug + '.webp', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.material.map = m.material.emissiveMap = t; m.material.needsUpdate = true; const k = t.image.width / t.image.height, a = Math.min(h, (type === 'bag' ? 0.3 : type === 'coat' ? 0.7 : 0.56) / k); m.scale.set(a * k, a, 1); m.position.y = su ? a / 2 : -a / 2 - 0.05; m.visible = true;
+    const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(t.image, 0, 0, 64, 64); pieno = q.getImageData(0, 0, 64, 64).data.filter((_, i) => i % 4 === 3); });
   m.userData = { act: 'wear', type, slug, hex: parseInt(hex, 16), name, ...extra }; list.push(m); g.add(m);
+  m.raycast = function (r, out) { // the photo's empty corners overlap the neighbours: only the visible cloth can be aimed at
+    if (!pieno) return; const hits = []; THREE.Mesh.prototype.raycast.call(this, r, hits);
+    for (const h of hits) if (pieno[(63 - Math.min(63, h.uv.y * 64 | 0)) * 64 + Math.min(63, h.uv.x * 64 | 0)] > 40) out.push(h);
+  };
   if (!su) { box(0.3, 0.012, 0.02, mat(0xb08a5c, 0.5), 0, -0.055, -0.012, g); box(0.005, 0.06, 0.005, mat(0xb9bcc0, 0.25, 1), 0, -0.025, -0.012, g); }
   return g;
 }
@@ -594,14 +599,14 @@ function lens(dir) {
   return lflusso;
 }
 function drawLens() {
-  const sel = lente === 'user', H = innerHeight, w = Math.min(innerWidth, H * 2 / 3), h = w * 1.5, pl = cur.planes[0].constant, mir = phoneMir.visible, vis = visorG.visible, nas = cur.hide.map(o => o.visible);
+  const sel = lente === 'user', H = innerHeight, w = Math.min(innerWidth, H * 2 / 3), h = w * 1.5, pl = cur.planes[0].constant, mir = phoneMir.visible, vis = visorG.visible, nas = cur.hide.map(o => o.visible), bor = [bordo.visible, spigoli.visible]; bordo.visible = spigoli.visible = false; // never in the photos
   if (sel) { lcam.layers.enable(3); cur.B.Head.b.getWorldPosition(_n); lcam.position.set(Math.sin(P.yaw) * -0.62, 0.05, Math.cos(P.yaw) * -0.62).add(_n); lcam.lookAt(_n.x, _n.y - 0.1, _n.z); cur.planes[0].constant = 1000; cur.hide.forEach(o => o.visible = true); phoneMir.visible = visorG.visible = false; }
   else { lcam.layers.set(0); lcam.position.copy(camera.position); lcam.quaternion.copy(camera.quaternion); }
   lcam.updateMatrixWorld(); const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(null);
   renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true); renderer.clear(); renderer.render(scene, lcam);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, H); renderer.shadowMap.autoUpdate = au;
   const c = renderer.domElement, q = c.height / H; lcx.drawImage(c, 0, c.height - h * q, w * q, h * q, 0, 0, 640, 960);
-  cur.planes[0].constant = pl; phoneMir.visible = mir; visorG.visible = vis; cur.hide.forEach((o, i) => o.visible = nas[i]);
+  cur.planes[0].constant = pl; phoneMir.visible = mir; visorG.visible = vis; cur.hide.forEach((o, i) => o.visible = nas[i]); [bordo.visible, spigoli.visible] = bor;
 }
 function drawHand(dt) {
   const on = locked && !tp && !!cur && hand.want && camerino?.device !== 'occhiali';
@@ -726,7 +731,7 @@ const STZ = 60, stG = new THREE.Group(); stG.position.z = STZ; scene.add(stG);
   const vendi = (spec, x, y, z, ry, id, prezzo) => { const c = capo(spec, g, extraTargets, x, y, z, ry, { act: 'capo', id }); if (!id) return;
     const su = /:(shoes|bag):/.test(spec), t = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.075), new THREE.MeshBasicMaterial({ map: canvasTex(320, 120, (k, w, h) => { k.fillStyle = '#fffcf7'; k.fillRect(0, 0, w, h); k.fillStyle = '#450d1d'; k.textAlign = 'center'; k.font = '600 36px "DM Sans", sans-serif'; k.fillText(spec.split(':')[3], w / 2, 48); k.fillStyle = '#6b1937'; k.font = '700 40px "DM Sans", sans-serif'; k.fillText(prezzo, w / 2, 98); }, null) }));
     t.position.set(0, su ? -0.05 : 0.1, su ? 0.06 : 0.03); c.add(t); };
-  [['trench:coat:c9ae8c:Trench', 'p_trench', '79 €'], ['maglione_bordeaux:top:4b1b24:Maglione bordeaux'], ['polo_verde:shirt:117444:Polo verde', 'p_polo', '85 €'], ['cappotto_bordeaux:coat:4f1c27:Cappotto bordeaux'], ['gonna_denim:skirt:6f849a:Minigonna denim', 'p_gonna', '35,99 €'], ['giacca_pelle:jacket:4d372c:Giacca pelle'], ['gonna_plisse:skirt:191919:Gonna a pieghe', 'p_plisse', '29,95 €'], ['felpa_gialla:hoodie:f6d154:Felpa gialla'], ['abito_rosso:dress:981b22:Abito rosso']].forEach(([c, id, p], i) => vendi(c, -3.4 + i * 0.85, 2.04, -2.3, 0, id, p));
+  [['trench:coat:c9ae8c:Trench cammello', 'p_trench', '71,98 €'], ['maglione_bordeaux:top:4b1b24:Maglione bordeaux'], ['polo_verde:shirt:117444:Polo verde', 'p_polo', '89,90 €'], ['cappotto_bordeaux:coat:4f1c27:Cappotto bordeaux'], ['gonna_denim:skirt:6f849a:Gonna denim', 'p_gonna', '72,50 €'], ['giacca_pelle:jacket:4d372c:Giacca pelle'], ['gonna_bianca:skirt:ede9e4:Gonna bianca', 'p_plisse', '55,97 €'], ['felpa_gialla:hoodie:f6d154:Felpa gialla'], ['abito_rosso:dress:981b22:Abito rosso']].forEach(([c, id, p], i) => vendi(c, -3.4 + i * 0.85, 2.04, -2.3, 0, id, p));
   for (let i = 0; i < 6; i++) rbox(0.5, 0.1, 0.35, 0.04, fabric([0x2a2a2c, 0x8a8277, 0xd9d3c6][i % 3]), -3.3 + i * 0.28 * 0 + (i % 3) * 0.6, 2.52 + Math.floor(i / 3) * 0.1, -2.7, g);
   // left display rack
   add(new THREE.CylinderGeometry(0.014, 0.014, 4.4, 12), steel, -3.9, 1.9, 0.6, g).rotation.x = Math.PI / 2;
@@ -737,7 +742,7 @@ const STZ = 60, stG = new THREE.Group(); stG.position.z = STZ; scene.add(stG);
   [[0.8, 0x15110e], [0.95, 0x6e5f52]].forEach(([x, c], i) => { rbox(0.06, 0.12, 0.05, 0.01, mat(c, 0.2, 0.6), 0.65 + x * 0.3 + i * 0.1, 1.0, 0.7, g); });
   lamp(g, 1.0, 1.05, 1.0, 0xffd49a, 0.1);
   add(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 20), mat(0xb08850, 0.3, 1), 1.0, 0.96, 1.0, g);
-  [['sneakers_rosa:shoes:e6d3d0:Sneakers rosa', 'p_sneakers', '125 €'], ['anfibi:shoes:131312:Anfibi'], ['decollete:shoes:111111:Décolleté'], ['borsa_gialla:bag:e6b519:Borsa', 'p_borsa', '45 €']].forEach(([c, id, p], i) => vendi(c, -0.9 + i * 0.6, 0.935, 1.36, 0, id, p));
+  [['sneakers_rosa:shoes:e6d3d0:Sneakers rosa', 'p_sneakers', '75 €'], ['anfibi:shoes:131312:Anfibi'], ['decollete:shoes:111111:Décolleté'], ['borsa_gialla:bag:e6b519:Borsa gialla', 'p_borsa', '245 €']].forEach(([c, id, p], i) => vendi(c, -0.9 + i * 0.6, 0.935, 1.36, 0, id, p));
   // trees
   for (const x of [-3.4, 3.4]) { add(new THREE.CylinderGeometry(0.03, 0.04, 2.6, 8), mat(0x4a3b2e, 1), x, 1.4, 3.6, g); add(new THREE.CylinderGeometry(0.28, 0.22, 0.4, 20), steel, x, 0.2, 3.6, g);
     for (let i = 0; i < 40; i++) { const r = 0.9 * Math.cbrt(Math.random()), a = Math.random() * 6.28; add(new THREE.IcosahedronGeometry(0.17 + Math.random() * 0.1, 1), leafM[i % 3], x + Math.cos(a) * r, 2.5 + (Math.random() - 0.3) * 0.9, 3.6 + Math.sin(a) * r, g); } }
@@ -920,7 +925,7 @@ function updateHdr() {
 const HOME = [[X0 + 0.3, ZP + 0.35, X1 - 0.3, ZF - 0.35], [TVX - 3.5 + 0.3, -1.9, TVX + 3.4, 4.95]];
 const ZONES = { home: HOME, store: [[-3.7, STZ - 1.6, 3.7, STZ + 4.6]], city: [[-12, CZ - 18, 12, CZ + 18]], beach: [[-12, BZ - 12, 9.6, BZ + 12]], roof: [[RX - 6.6, RZ - 5.6, RX + 6.6, RZ + 5.6]] };
 const OUTDOOR = { city: [0, 0, CZ], beach: [0, 0, BZ], roof: [RX, 0, RZ] };
-const SPAWN = { bed: [-2.7, 2.6, 0], tv: [TVX, 2.3, 0], door: [TVX + 1.0, 4.0, 0], store: [0, STZ + 4.0, 0], city: [0, CZ + 14, 0], beach: [-5, BZ + 2.8, -Math.PI / 2], roof: [RX + 4.5, RZ + 1, Math.PI / 2] };
+const SPAWN = { bed: [MX, ZP + 1.75, 0], tv: [TVX, 2.3, 0], door: [TVX + 1.0, 4.0, 0], store: [0, STZ + 4.0, 0], city: [0, CZ + 14, 0], beach: [-5, BZ + 2.8, -Math.PI / 2], roof: [RX + 4.5, RZ + 1, Math.PI / 2] };
 const walkOk = (x, z) => ZONES[zone].some(([a, b, c, d]) => x >= a && x <= c && z >= b && z <= d) && !(zone === 'home' && x > BED.x0 && x < BED.x1 && z > BED.z0 && z < ZF) && !(zone === 'home' && BLOCK_W.some(([a, b, c, d]) => x > a && x < c && z > b && z < d)) && !(zone === 'home' && BLOCK_LIV.some(([a, b, c, d]) => x - TVX > a && x - TVX < c && z > b && z < d));
 let zone = 'home';
 const bedLights = [sun, ...wardLights, wLampLight, bedLight, ...ceilLights], livLights = []; tvG.traverse(o => { if (o.isLight) livLights.push(o); });
@@ -1357,7 +1362,7 @@ function updatePool() {
 setQuality(quality);
 
 /* ───────── player / input ───────── */
-const P = { x: -2.7, z: 2.6, yaw: 0, pitch: 0, ph: 0, speed: 0, bodyYaw: 0 };
+const P = { x: MX, z: ZP + 1.75, yaw: 0, pitch: 0, ph: 0, speed: 0, bodyYaw: 0 };
 const keys = {}; let locked = false, paused = false;
 const AIM = { x: 0, y: 0, px: innerWidth / 2, py: innerHeight / 2 };
 const startEl = document.getElementById('start'), cross = document.getElementById('cross');
@@ -1404,6 +1409,18 @@ addEventListener('pointerup', () => { if (drag && drag.d < 12) tap(); drag = nul
 addEventListener('keydown', e => { if (locked && e.code === 'Escape') enter(false); });
 addEventListener('wheel', e => { if (grabbing) { homeDist = THREE.MathUtils.clamp(homeDist + e.deltaY * 0.002, 0.6, 3); return; } if (tp) { tpDist = THREE.MathUtils.clamp(tpDist + e.deltaY * 0.002, 0.35, 3); return; } if (locked) S.todT = THREE.MathUtils.clamp(S.todT + e.deltaY * 0.0015, 0, 2); }, { passive: true });
 
+/* white outline around the garment you aim at: its own photo, whitened and drawn a little larger all around */
+const bordo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }));
+const spigoli = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, toneMapped: false })); // drawers have no photo
+bordo.visible = spigoli.visible = false;
+function evidenzia(o) {
+  bordo.visible = spigoli.visible = false; const u = o?.userData; if (!u || (u.act !== 'wear' && u.act !== 'capo')) return;
+  if (!o.material.map || !u.slug) { spigoli.geometry.dispose(); spigoli.geometry = new THREE.EdgesGeometry(o.geometry, 40); o.add(spigoli); spigoli.visible = true; return; }
+  u.bordo ||= (() => { const i = o.material.map.image, W = 256 * o.scale.x / o.scale.y, B = 0.012 * 256 / o.scale.y, w = W + B * 4, h = 256 + B * 4, t = canvasTex(Math.round(w), Math.round(h), g => {
+    for (let k = 0; k < 24; k++) g.drawImage(i, B * 2 + Math.cos(k * Math.PI / 12) * B, B * 2 + Math.sin(k * Math.PI / 12) * B, W, 256);
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }); return { t, sx: w / W, sy: h / 256 }; })();
+  bordo.material.map = u.bordo.t; bordo.material.needsUpdate = true; bordo.scale.set(u.bordo.sx, u.bordo.sy, 1); bordo.position.z = -0.003; o.add(bordo); bordo.visible = true;
+}
 const ray = new THREE.Raycaster(); ray.far = 5;
 bLamp.userData.act = 'lamp'; wLamp.userData.act = 'wlamp';
 const targets = [dL.m, dR.m, ...buttons, bLamp, wLamp, sheer, ...ceilDiscs, ...extraTargets];
@@ -1522,7 +1539,7 @@ function loop() {
   ceilMat.emissiveIntensity = 3 * S.ceil; ceilLights.forEach(l => l.intensity = 3 * S.ceil);
   applyTod(S.tod, ec);
   // hover feedback
-  const h = aim(); if (h !== hover) { if (hover?.userData.btn) hover.material.emissive.setHex(0); hover = h; if (h?.userData.btn) h.material.emissive.setHex(0x553322); cross.classList.toggle('hot', !!h); }
+  const h = aim(); if (h !== hover) { if (hover?.userData.btn) hover.material.emissive.setHex(0); hover = h; evidenzia(h); if (h?.userData.btn) h.material.emissive.setHex(0x553322); cross.classList.toggle('hot', !!h); }
   P.bodyYaw += Math.atan2(Math.sin(P.yaw - P.bodyYaw), Math.cos(P.yaw - P.bodyYaw)) * Math.min(1, dt * 5);
   if (cur) { const pn = Math.sin(S.pinch * Math.PI), lx = THREE.MathUtils.clamp(P.yaw - P.bodyYaw, -1.2, 1.2);
     animateRig(dt, T, P.speed, pn, lx, P.pitch); if (sitT > 0.002) applySit(sitT); placeAvatar(P.bodyYaw, lx, P.pitch); }
@@ -1539,7 +1556,7 @@ function loop() {
   gradePass.uniforms.time.value = T; if (fpsN === 1) todBar.style.setProperty('--v', (S.tod / 2 * 100) + '%');
   if (fpsN === 1) placeEl.textContent = zone === 'home' ? (P.x < X1 - 0.1 ? (P.z > 5.5 ? 'Bagno' : P.z > 3.85 ? 'Corridoio' : 'Camera') : P.z - 0 > 2.6 ? 'Cucina' : 'Salotto') : { store: 'Negozio A.P.C.', city: 'Milano · A.P.C.', beach: 'Spiaggia', roof: 'Terrazza sul lago' }[zone];
   { const ns = sitting ? null : nearSeat(); if (ns !== lastNear) { lastNear = ns; if (ns) hint('F — siediti sul ' + ns.name); else if (!h?.userData.name) hint(''); } }
-  if (h !== lastHintObj) { lastHintObj = h; if (h?.userData.name) hint(h.userData.name); else if (hintEl.textContent && !hintT) hint(''); }
+  if (h !== lastHintObj) { lastHintObj = h; if (h?.userData.name) hint(h.userData.name + ({ wear: h.userData.type === 'bag' ? '' : S.doors < 0.5 ? '' : ' · clicca per indossare', capo: h.userData.id ? ' · clicca per aprirlo sul telefono' : '' }[h.userData.act] || '')); else if (hintEl.textContent && !hintT) hint(''); }
   drawHand(dt); if (lente && cur && ++lfr % 2) drawLens();
   composer.render();
   updateCss();
@@ -1587,7 +1604,7 @@ async function connect(m) { // {device, looks, current}
   const mine = camerino;
   if (!cur) await choose(genere());
   if (camerino !== mine) return; enter(); if (tp) { tp = false; }
-  if (zone !== 'home' || Math.hypot(P.x - MX, P.z - 2.6) > 0.5) { goZone('bed'); await new Promise(r => setTimeout(r, 700)); } else { P.yaw = 0; P.pitch = 0; }
+  if (zone !== 'home' || Math.hypot(P.x - MX, P.z - SPAWN.bed[1]) > 0.3) { goZone('bed'); await new Promise(r => setTimeout(r, 700)); } else { P.yaw = 0; P.pitch = 0; }
   if (camerino !== mine) return; if (sitting) standUp();
   const ok = () => { mine.ok = true; wearLook(currentLook()); emit({ type: 'connected', device: mine.device }); setFP(true); drawCam(); };
   if (mine.ok) return ok();
@@ -1598,4 +1615,4 @@ function setLooks(m) { if (!camerino) return; camerino.looks = m.looks; camerino
 
 loop();
 window.__dbg = { wear, walkOk, TVX, frontDoor, P, S, camera, dL, dR, scene, choose, get cur() { return cur; }, get src() { return SRC; }, renderer, scene, loader, fridge, openApp, HDRWIN, reHdr() { hdrNow.key = ''; }, home, toggleHome, get homeOpen() { return homeOpen; }, setTp(d) { tpDist = d; }, AV };
-window.relookSimulator = { hand, free: setFree, lens, touch: (x, y) => { hand.tx = THREE.MathUtils.clamp(x * PW, 0.03, 0.045); hand.ty = THREE.MathUtils.clamp(-y * PH, -0.05, 0.03); hand.press = 1; }, connect, setLooks, disconnect, wearLook, pause: v => { if (v) { setFree(false); lens(null); hand.r = 0; } paused = v; if (v) for (const k in keys) keys[k] = false; }, ready: () => !!cur, get camerino() { return camerino; }, go: goZone, toggleHome, choose, genere: async () => { const k = genere(); if (cur?.key !== k) await choose(k); }, setTime: v => { S.todT = THREE.MathUtils.clamp(v, 0, 2); }, setTv, setQuality };
+window.relookSimulator = { hand, free: setFree, lens, foto: () => { if (!lente || !cur) return null; drawLens(); return lcv; }, touch: (x, y) => { hand.tx = THREE.MathUtils.clamp(x * PW, 0.03, 0.045); hand.ty = THREE.MathUtils.clamp(-y * PH, -0.05, 0.03); hand.press = 1; }, connect, setLooks, disconnect, wearLook, pause: v => { if (v) { setFree(false); lens(null); hand.r = 0; } paused = v; if (v) for (const k in keys) keys[k] = false; }, ready: () => !!cur, get camerino() { return camerino; }, go: goZone, toggleHome, choose, genere: async () => { const k = genere(); if (cur?.key !== k) await choose(k); }, setTime: v => { S.todT = THREE.MathUtils.clamp(v, 0, 2); }, setTv, setQuality };
