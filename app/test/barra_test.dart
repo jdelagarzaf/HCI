@@ -111,8 +111,11 @@ void main() {
     addTearDown(w.view.reset);
     app.reset();
     await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Scaffold()));
-    scegliOccasione();
+    scegliOccasione(const Rect.fromLTWH(100, 150, 120, 35));
     await w.pump();
+    await w.pump(const Duration(milliseconds: 100));
+    final menu = find.ancestor(of: find.text('OCCASIONE'), matching: find.byType(ClipRRect)).first;
+    expect(w.getTopLeft(menu).dy, 193); // right under the button
     await w.pump(const Duration(seconds: 1));
     Color sfondo() => w.widget<Tondo>(find.descendant(of: find.byType(Invio), matching: find.byType(Tondo))).bg;
     expect(sfondo(), isNot(C.bordeaux));

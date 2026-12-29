@@ -179,9 +179,9 @@ class _Saluto extends StatelessWidget {
       Row(children: [
         Text(switch (app.occ) { 'Aperitivo' => 'all’', 'Festa' || 'Cerimonia' => 'a una ', _ => 'in ' }, style: big),
         Flexible(
-          child: Tap(
+          child: Builder(builder: (c) => Tap(
             label: 'Cambia occasione',
-            onTap: scegliOccasione,
+            onTap: () => scegliOccasione(posto(c)),
             child: Container(
               height: 35,
               padding: const EdgeInsets.symmetric(horizontal: 9),
@@ -194,18 +194,18 @@ class _Saluto extends StatelessWidget {
                 ]),
               ),
             ),
-          ),
+          )),
         ),
       ]),
     ]);
   });
 }
 
-void scegliOccasione() {
+void scegliOccasione(Rect da) {
   var occ = app.occ, dr = app.dress;
   var tutte = !occasioni.take(4).contains(occ);
   final k = TextEditingController();
-  foglio(alto: true, (c) => StatefulBuilder(builder: (c, set) {
+  foglio(da: da, (c) => StatefulBuilder(builder: (c, set) {
         void chat(String s) {
           if (s.trim().isEmpty) return;
           Navigator.pop(c);

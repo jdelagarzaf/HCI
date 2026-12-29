@@ -610,25 +610,62 @@ class AvvisoView extends StatelessWidget {
 }
 
 // ---------- modals
-/// Comes up from the bottom; [centro] pops in the middle, [alto] slides down from the top.
-Future<R?> foglio<R>(WidgetBuilder b, {bool centro = false, bool alto = false}) => nav.currentState!.push(PageRouteBuilder<R>(
+/// Where a widget is on the app's own canvas, to open a menu from it.
+Rect posto(BuildContext c) {
+  final b = c.findRenderObject() as RenderBox, n = nav.currentContext!.findRenderObject();
+  return Rect.fromPoints(b.localToGlobal(Offset.zero, ancestor: n), b.localToGlobal(b.size.bottomRight(Offset.zero), ancestor: n));
+}
+
+/// Unrolls a menu out of the button above it: a clip that starts as wide as the button and grows to the whole panel.
+class _Tendina extends CustomClipper<RRect> {
+  final Animation<double> a;
+  final double x, w;
+  _Tendina(this.a, this.x, this.w) : super(reclip: a);
+  @override
+  RRect getClip(Size s) => RRect.lerp(RRect.fromRectAndRadius(Rect.fromLTWH(x, 0, w, 0), const Radius.circular(18)), RRect.fromRectAndRadius(Offset.zero & s, const Radius.circular(30)), a.value)!;
+  @override
+  bool shouldReclip(_Tendina o) => o.x != x || o.w != w;
+}
+
+/// Comes up from the bottom; [centro] pops in the middle, [da] drops down from the button at that place.
+Future<R?> foglio<R>(WidgetBuilder b, {bool centro = false, Rect? da}) => nav.currentState!.push(PageRouteBuilder<R>(
       opaque: false,
       barrierDismissible: true,
       barrierLabel: 'Chiudi',
-      barrierColor: const Color(0x73200c12),
+      barrierColor: Color(da == null ? 0x73200c12 : 0x40200c12),
       settings: const RouteSettings(name: 'modal'),
       transitionDuration: const Duration(milliseconds: 520),
       reverseTransitionDuration: const Duration(milliseconds: 240),
-      pageBuilder: (c, _, _) {
+      pageBuilder: (c, a, _) {
         final mq = MediaQuery.of(c);
-        final box = ConstrainedBox(constraints: BoxConstraints(maxHeight: mq.size.height - mq.padding.top - 40 - mq.viewInsets.bottom), child: Material(color: C.bg, clipBehavior: Clip.antiAlias, borderRadius: BorderRadius.circular(30), child: ListenableBuilder(listenable: app, builder: (_, _) => SingleChildScrollView(padding: const EdgeInsets.fromLTRB(22, 22, 22, 22), child: b(c)))));
+        // With the keyboard open there is no room under the button: the menu moves up.
+        final su = da == null ? 0.0 : mq.viewInsets.bottom > 0 ? mq.padding.top + 10 : da.bottom + 8;
+        final box = ConstrainedBox(constraints: BoxConstraints(maxHeight: mq.size.height - (da == null ? mq.padding.top + 40 : su + 14) - mq.viewInsets.bottom), child: Material(color: C.bg, clipBehavior: Clip.antiAlias, borderRadius: BorderRadius.circular(30), child: ListenableBuilder(listenable: app, builder: (_, _) => SingleChildScrollView(padding: const EdgeInsets.fromLTRB(22, 22, 22, 22), child: b(c)))));
         final p = EdgeInsets.fromLTRB(16, 0, 16, max(mq.viewInsets.bottom, mq.padding.bottom) + 14);
-        if (alto) return Padding(padding: EdgeInsets.fromLTRB(16, mq.padding.top + 10, 16, 0), child: Align(alignment: Alignment.topCenter, child: box));
+        if (da != null) {
+          final m = CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+          return AnimatedPadding(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            padding: EdgeInsets.fromLTRB(16, su, 16, 0),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ClipRRect(
+                clipper: _Tendina(m, da.left - 16, da.width),
+                child: Stack(children: [
+                  box,
+                  // Starts in the colour of the button.
+                  Positioned.fill(child: IgnorePointer(child: FadeTransition(opacity: ReverseAnimation(CurvedAnimation(parent: a, curve: const Interval(0, .6))), child: const ColoredBox(color: C.giallo)))),
+                ]),
+              ),
+            ),
+          );
+        }
         if (centro) return Padding(padding: p, child: Center(child: box));
         return Padding(padding: p, child: Align(alignment: Alignment.bottomCenter, child: _Trascina(child: box)));
       },
       transitionsBuilder: (_, a, _, w) {
-        if (alto) return SlideTransition(position: Tween(begin: const Offset(0, -1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic)), child: w);
+        if (da != null) return w; // it animates itself
         final m = CurvedAnimation(parent: a, curve: const Molla(.86), reverseCurve: Curves.easeInCubic);
         return centro ? FadeTransition(opacity: CurvedAnimation(parent: a, curve: const Interval(0, .4)), child: ScaleTransition(scale: Tween(begin: .88, end: 1.0).animate(m), child: w)) : SlideTransition(position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(m), child: w);
       },
