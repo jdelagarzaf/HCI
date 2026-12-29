@@ -66,7 +66,7 @@ class _GuardarobaState extends State<Guardaroba> {
                 ),
             ]),
             const SizedBox(height: 2),
-            Btn('Cambio di stagione', tono: Tono.chiaro, onTap: () => go(const CambioStagione())),
+            Btn('Cambio di stagione', tono: Tono.chiaro, onTap: () => go(const CambioStagione(), bar: false)),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: Btn('$lav cap${lav == 1 ? 'o' : 'i'} a lavare', tono: Tono.chiaro, onTap: () => go(const DaLavare()))),

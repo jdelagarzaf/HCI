@@ -81,7 +81,7 @@ class _RelookAppState extends State<RelookApp> with WidgetsBindingObserver {
         return apriProdotto(p);
       }
       vaiTab(w == 'oggi' ? 0 : 1);
-      if (w == 'stagione') go(const CambioStagione());
+      if (w == 'stagione') go(const CambioStagione(), bar: false);
       if (w == 'fermi') go(const CapiFermi());
       if (w == 'lavare') go(const DaLavare());
     };
