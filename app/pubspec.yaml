@@ -1,0 +1,35 @@
+name: relook
+description: "Relook: il tuo armadio, pronto ogni mattina."
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+dependencies:
+  flutter:
+    sdk: flutter
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: false
+  assets:
+    - assets/capi/
+    - assets/outfit/
+    - assets/img/
+  fonts:
+    - family: DM Sans
+      fonts:
+        - {asset: assets/fonts/DMSans-400.ttf, weight: 400}
+        - {asset: assets/fonts/DMSans-500.ttf, weight: 500}
+        - {asset: assets/fonts/DMSans-600.ttf, weight: 600}
+        - {asset: assets/fonts/DMSans-700.ttf, weight: 700}
+    - family: Playfair
+      fonts:
+        - {asset: assets/fonts/Playfair-800i.ttf, weight: 800, style: italic}
+    - family: Lucide
+      fonts:
+        - asset: assets/fonts/lucide.ttf

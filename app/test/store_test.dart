@@ -1,0 +1,136 @@
+import 'dart:convert';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:relook/aggiungi.dart' show bozza, conColore;
+import 'package:relook/data.dart';
+import 'package:relook/ia.dart';
+import 'package:relook/js.dart';
+
+void main() {
+  setUp(() => app.reset());
+  test('every seeded outfit resolves and has shoes', () {
+    for (final o in app.outfit) {
+      expect(app.pezzi(o).length, o.capi.length, reason: o.id);
+      expect(app.pezzi(o).any((c) => c.slot == 'scarpe'), true, reason: o.id);
+    }
+    for (final x in [...negozio, for (final l in negozioLook) ...l.articoli]) {
+      expect(x.url.startsWith('https://') && x.foto.startsWith('https://'), true, reason: x.id);
+    }
+    for (final p in negozio) {
+      expect(app.capo(p.capo), isNotNull, reason: p.id);
+    }
+  });
+  test('each occasion and dresscode has clean proposals', () {
+    for (final o in occasioni) {
+      for (final d in ['', ...dresscode]) {
+        app.occ = o;
+        app.dress = d;
+        final l = app.proposte();
+        expect(l, isNotEmpty, reason: '$o $d');
+        expect(l.expand(app.pezzi).any((c) => c.lavare || c.deposito), false);
+      }
+    }
+  });
+  test('third wear sends to laundry, undo restores', () {
+    final o = app.look('oggi')!, m = app.capo('maglione_navy')!..usi = 2;
+    final v = m.volte, undo = app.act(() => app.indossa(o));
+    expect(app.capo('maglione_navy')!.lavare, true);
+    expect(app.confermato?.id, 'oggi');
+    undo();
+    expect(app.capo('maglione_navy')!.lavare, false);
+    expect(app.capo('maglione_navy')!.volte, v);
+    expect(app.confermato, isNull);
+  });
+  test('persists and reloads', () {
+    app.act(() => app.nome = 'Prova');
+    app.nome = '';
+    app.load();
+    expect(app.nome, 'Prova');
+  });
+  test('model output is validated', () {
+    expect(leggiJson('Ecco:\n```json\n{"a":1}\n```')!['a'], 1);
+    expect(leggiJson('niente'), isNull);
+    expect(Ia.outfitDa({'capi': ['inventato', 'maglione_panna']}), isNull);
+    final o = Ia.outfitDa({'capi': ['maglione_panna', 'pantaloni_neri', 'mocassini_neri', 'inventato', 'jeans_scuri'], 'occasione': 'Boh'})!;
+    expect(o.capi, ['maglione_panna', 'pantaloni_neri', 'mocassini_neri']);
+    expect(occasioni, contains(o.occ));
+  });
+
+  test('forecast starts from the place\'s current hour', () {
+    final ore = [for (var i = 0; i < 48; i++) '2026-12-${24 + i ~/ 24}T${'${i % 24}'.padLeft(2, '0')}:00'], z = List.filled(48, 0);
+    final m = Meteo.da('Milano', {
+      'current': {'time': '2026-12-24T22:30', 'temperature_2m': 3.1, 'apparent_temperature': -.4, 'wind_speed_10m': 4, 'relative_humidity_2m': 80, 'weather_code': 61, 'is_day': 0},
+      'hourly': {'time': ore, 'temperature_2m': [for (var i = 0; i < 48; i++) i], 'weather_code': z, 'is_day': z, 'precipitation_probability': z},
+      'daily': {'time': ['2026-12-24'], 'temperature_2m_min': [1], 'temperature_2m_max': [6], 'weather_code': [3], 'precipitation_probability_max': [20]},
+    });
+    expect(m.ora, 3);
+    expect(m.sei.map((x) => x.ora), [22, 0, 3, 6, 9, 12]);
+    expect(m.sei[1].temp, 24);
+  });
+
+  test('homes: none at start, the first adopts the garments, any can be deleted', () {
+    expect(app.case_, isEmpty);
+    app.aggiungiCasa(Casa('Roma', '', 41.9, 12.5));
+    final n = app.inCasa('Roma');
+    expect(n, app.attivi.length);
+    app.aggiungiCasa(Casa('Bari', '', 41.1, 16.9));
+    expect([app.casa, app.inCasa('Bari')], ['Bari', 0]);
+    app.eliminaCasa('Roma', 'Bari');
+    expect([app.casa, app.inCasa('Bari')], ['Bari', n]);
+    app.eliminaCasa('Bari', '');
+    expect([app.casa, app.case_.length], ['', 0]);
+  });
+
+  test('proposals follow the sex chosen at sign up', () {
+    app.sesso = 'Uomo';
+    for (final o in occasioni) {
+      app.occ = o;
+      final l = [for (final x in app.proposte()) if (!x.mio) x];
+      expect(l.expand(app.pezzi).any((c) => c.slot == 'abito' || c.pk == 'skirt'), false, reason: o);
+    }
+    app.sesso = '';
+  });
+
+  test('worn outfits are logged once a day and undo removes them', () {
+    final n = app.indossati.length, u = app.act(() => app.indossa(app.look('oggi')!));
+    app.indossa(app.look('lezione')!);
+    expect(app.indossati.length, n + 1);
+    expect(app.indossati.first.$2.id, 'lezione');
+    u();
+    expect(app.indossati.length, n);
+  });
+  test('age is saved, and a save from before it existed keeps its garments', () {
+    app.act(() => app.eta = '25-34');
+    app.eta = '';
+    app.load();
+    expect(app.eta, '25-34');
+    final vecchio = jsonDecode(lsGet('relook.v1')!) as Map..remove('eta')..['nome'] = 'Vecchio';
+    lsSet('relook.v1', jsonEncode(vecchio));
+    app.load();
+    expect([app.nome, app.eta, app.capi.length], ['Vecchio', '', 111]);
+  });
+  test('demo wardrobe can be left out and taken back without touching own garments or the account', () {
+    app.nome = 'Ada';
+    app.aggiungiCasa(Casa('Roma', '', 41.9, 12.5));
+    app.capi.insert(0, Capo(id: 'u1', nome: 'Mio', cat: 2, foto: true, casa: 'Roma'));
+    app.togliEsempio();
+    expect([app.capi.length, app.outfit.length, app.esempio, app.proposte().length], [1, 0, false, 0]);
+    app.caricaEsempio();
+    app.caricaEsempio();
+    expect([app.capi.length, app.inCasa('Roma'), app.nome, app.capo('u1')?.nome], [112, 112, 'Ada', 'Mio']);
+    expect(app.outfit.map((o) => o.id).toSet().length, app.outfit.length);
+  });
+  test('scan draft: photo model first, then closest catalogue garment, unknown types ignored', () {
+    final m = {'cat': 1, 'pk': 'pants', 'n': 0, 'hex': '112233', 'col': 'blu', 'label': ''};
+    final a = bozza(m, {'tipo': 'Gonna', 'nome': 'Gonna blu', 'occasioni': ['Serata', 'Boh']});
+    expect([a.cat, a.pk, a.nome, a.occ], [1, 'skirt', 'Gonna blu', ['Serata']]);
+    final i = Store.capiEsempio().indexWhere((c) => c.cat == 1), e = Store.capiEsempio()[i], b = bozza({...m, 'n': i}, {'tipo': 'nessuno'});
+    expect([b.pk, b.stag, b.occ, b.dress], ['pants', e.stag, e.occ, e.dress]);
+  });
+  test('recognised garments get a name that agrees with the colour', () {
+    expect(conColore('Camicia', 'azzurro'), 'Camicia azzurra');
+    expect(conColore('Scarpe', 'bianco'), 'Scarpe bianche');
+    expect(conColore('Pantaloni', 'grigio'), 'Pantaloni grigi');
+    expect(conColore('Pantaloni', 'marrone'), 'Pantaloni marroni');
+    expect(conColore('Maglione', 'panna'), 'Maglione panna');
+  });
+}

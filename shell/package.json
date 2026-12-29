@@ -1,0 +1,2 @@
+{ "name": "relook-shell", "private": true, "type": "module", "scripts": { "build": "vite build" },
+  "dependencies": { "lucide-static": "^1.80.0", "n8ao": "^2.1.0", "postprocessing": "^6.39.6", "three": "^0.187.0", "vite": "^8.3.8" } }

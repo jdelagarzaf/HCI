@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:relook/aggiungi.dart';
+import 'package:relook/crea.dart';
+import 'package:relook/data.dart';
+import 'package:relook/guardaroba.dart';
+import 'package:relook/home.dart';
+import 'package:relook/ia.dart';
+import 'package:relook/meteo.dart';
+import 'package:relook/onboarding.dart';
+import 'package:relook/profilo.dart';
+import 'package:relook/prova.dart';
+import 'package:relook/seconda_vita.dart';
+import 'package:relook/shopping.dart';
+import 'package:relook/ui.dart';
+
+const _vuoti = ['Oggi', 'Guardaroba', 'Shopping', 'ScegliCapi', 'CreaOccasione', 'MieiOutfit', 'ChatAI', 'Categoria', 'CambioStagione', 'CapiFermi', 'DaLavare', 'ScegliDaLavare', 'Salvati', 'Profilo', 'Case_', 'OutfitIndossati', 'Preferenze', 'Privacy', 'Setup', 'Aggiungi', 'Verifica'];
+
+/// Every page must lay out on a phone, with and without a home, without a single framework error.
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final f = FontLoader('DM Sans'); // the real font: the test one is far wider and overflows where phones do not
+    for (final w in [400, 500, 600, 700]) {
+      f.addFont(rootBundle.load('assets/fonts/DMSans-$w.ttf'));
+    }
+    await f.load();
+  });
+  dettaglio = (c) => const SizedBox();
+  apriProfilo = () {};
+  final pagine = <String, Widget Function()>{
+    'Oggi': () => const Oggi(), 'Guardaroba': () => const Guardaroba(), 'Shopping': () => const Shopping(),
+    'Composto': () => Composto(app.proposte().first), 'ModificaManuale': () => ModificaManuale(app.proposte().first),
+    'IlTuoOutfit': () => IlTuoOutfit(app.proposte().first), 'DettaglioOutfit': () => DettaglioOutfit(app.outfit.first.id),
+    'ScegliCapi': () => const ScegliCapi('Serata', 'Casual'), 'CreaOccasione': () => const CreaOccasione(), 'MieiOutfit': () => const MieiOutfit(), 'ChatAI': () => const ChatAI(),
+    'ScegliProva': () => ScegliProva(app.proposte().first), 'Categoria': () => const Categoria(0),
+    'DettaglioCapo': () => DettaglioCapo(app.capo('trench')!), 'ModificaCapo': () => ModificaCapo(app.capo('trench')!), 'CapoAggiunto': () => CapoAggiunto(app.capo('trench')!, () {}),
+    'CambioStagione': () => const CambioStagione(), 'CapiFermi': () => const CapiFermi(), 'DaLavare': () => const DaLavare(), 'ScegliDaLavare': () => const ScegliDaLavare(), 'Salvati': () => const Salvati(),
+    'Riuso': () => Riuso(app.capo('trench')!), 'Vendi': () => Vendi(app.capo('trench')!), 'Regala': () => Regala(app.capo('trench')!), 'Dona': () => Dona(app.capo('trench')!),
+    'Profilo': () => const Profilo(), 'Case_': () => const Case_(), 'OutfitIndossati': () => const OutfitIndossati(), 'Preferenze': () => const Preferenze(), 'Armocromia': () => const Armocromia(),
+    'ScopriStagione': () => const ScopriStagione(), 'Dispositivi': () => const Dispositivi(), 'Notifiche': () => const Notifiche(), 'Privacy': () => const Privacy(), 'Aiuto': () => const Aiuto(),
+    'ImpostaIa': () => const ImpostaIa(), 'PaginaMeteo': () => const PaginaMeteo(), 'Benvenuto': () => const Benvenuto(), 'Accesso': () => const Accesso(nuovo: true), 'Setup': () => const Setup(), 'CaricaCapi': () => const CaricaCapi(),
+    'Aggiungi': () => const Aggiungi(), 'Verifica': () => const Verifica(),
+  };
+  for (final MapEntry(key: nome, value: f) in pagine.entries) {
+    for (final (casa, vuoto) in [(false, false), (true, false), if (_vuoti.contains(nome)) (true, true)]) {
+      testWidgets('$nome ${casa ? 'with a home' : 'without homes'}${vuoto ? ', empty wardrobe' : ''}', (w) async {
+        w.view.physicalSize = const Size(402, 874);
+        w.view.devicePixelRatio = 1;
+        addTearDown(w.view.reset);
+        app.reset();
+        if (casa) app.aggiungiCasa(Casa('Torino', 'Piemonte', 45.07, 7.69));
+        if (vuoto) app.togliEsempio();
+        await w.pumpWidget(MaterialApp(navigatorKey: nav, home: Material(child: f())));
+        for (var i = 0; i < 4; i++) {
+          await w.pump(const Duration(milliseconds: 500));
+          expect(w.takeException(), isNull);
+        }
+        await w.pumpWidget(const SizedBox());
+        await w.pump(const Duration(seconds: 20));
+        w.takeException();
+      });
+    }
+  }
+
+  testWidgets('sign up: age and an empty wardrobe can be chosen, back and changed', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    app.reset();
+    Future<void> tocca(String s) async {
+      await w.tap(find.text(s));
+      await w.pump(const Duration(milliseconds: 700));
+      await w.pump(const Duration(milliseconds: 700));
+    }
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Material(child: Setup())));
+    await w.pump(const Duration(seconds: 1));
+    await tocca('25-34');
+    await tocca('Continua');
+    await tocca('Parto da zero');
+    expect([app.eta, app.capi.length], ['25-34', 0]);
+    await tocca('Guardaroba demo');
+    expect(app.capi.length, 111);
+    await tocca('Parto da zero');
+    for (var i = 0; i < 7; i++) {
+      await tocca('Continua');
+    }
+    expect(find.text('Lo faccio dopo'), findsOneWidget);
+    expect(app.capi, isEmpty);
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 20));
+  });
+}

@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'aggiungi.dart';
+import 'crea.dart';
+import 'data.dart';
+import 'guardaroba.dart';
+import 'icons.dart';
+import 'js.dart';
+import 'prova.dart';
+import 'ui.dart';
+
+class Shopping extends StatelessWidget {
+  const Shopping({super.key});
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
+        Widget fila(double h, List<Widget> l) => SizedBox(height: h, child: ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: l.length, separatorBuilder: (_, _) => const SizedBox(width: 12), itemBuilder: (_, i) => In(i: i, child: SizedBox(width: 112, child: l[i]))));
+        Widget sez(String a, String b) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 9), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a, style: t(16, 700)), const SizedBox(height: 2), Text(b, style: t(11.5, 400, C.testo))]));
+        Widget carta(Widget img, String nome, VoidCallback f) => Carta(pad: const EdgeInsets.fromLTRB(8, 9, 8, 8), r: 26, onTap: f, child: Column(children: [Expanded(child: img), const SizedBox(height: 5), SizedBox(height: 30, child: Text(nome, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: t(11.5, 500).copyWith(height: 1.25)))]));
+        final moda = [for (final o in app.outfit) if (o.occ == 'Look' && app.pezzi(o).length == o.capi.length) o];
+        return Pagina(logo: true, children: [
+          const SizedBox(height: 14),
+          Tap(
+            scala: .98,
+            label: 'Controlla il prossimo acquisto',
+            onTap: () => go(const Verifica(), bar: false),
+            child: Container(
+              height: 206,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), image: const DecorationImage(image: AssetImage('assets/img/muro.webp'), fit: BoxFit.cover)),
+              child: Stack(children: [
+                SizedBox(width: 260, child: Text('Controlla il prossimo acquisto', style: t(23, 700).copyWith(height: 1.3))),
+                Align(alignment: Alignment.bottomRight, child: SizedBox(width: 130, child: Btn('Apri fotocamera', h: 32, fs: 12, onTap: () => go(const Verifica(), bar: false)))),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text('I tuoi capi all’ultima moda', style: t(20, 700)),
+          sez('Nuovi capi da abbinare', 'Prodotti veri: dalla scheda apri la pagina del negozio.'),
+          fila(140, [for (final p in negozio) if (!app.scartati.contains(p.id)) carta(FotoProdotto(p), '${p.nome} · ${p.brand}', () => apriProdotto(p))]),
+          sez('Outfit completi da acquistare', 'Tutti i capi sono da comprare, scelti per il tuo stile.'),
+          fila(140, [for (final p in negozioLook) carta(FotoProdotto(p), p.nome, () => apriProdotto(p))]),
+          if (moda.isNotEmpty) ...[
+            sez('Look per te', 'Composti con capi che hai già.'),
+            fila(140, [for (final o in moda) carta(OutfitView(o), o.nome, () => go(DettaglioOutfit(o.id)))]),
+          ],
+          Padding(padding: const EdgeInsets.only(top: 14), child: Text('Foto e prezzi dei negozi, letti il 29/12/2026: fa fede il loro sito. Relook non è affiliata.', textAlign: TextAlign.center, style: t(11.5, 400, C.testo))),
+        ]);
+      });
+}
+
+void apriProdotto(Prodotto p) => foglio((c) => ListenableBuilder(listenable: app, builder: (_, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (p.articoli.isEmpty)
+        CartaProdotto(p, h: 230)
+      else ...[
+        Text(p.nome, textAlign: TextAlign.center, style: t(20, 700)),
+        Text('${p.articoli.length} capi · ${p.euro} in tutto', textAlign: TextAlign.center, style: t(13, 400, C.testo)),
+        const SizedBox(height: 12),
+        for (final x in p.articoli)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Carta(pad: const EdgeInsets.all(8), onTap: () => js('open', [x.url]).ignore(), child: Row(children: [SizedBox(width: 54, height: 66, child: FotoProdotto(x)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(x.nome, style: t(14, 600)), Text('${x.euro} · ${x.brand}', style: t(12, 400, C.testo))])), const Icon(L.chevronRight, size: 18, color: C.bordeaux)])),
+          ),
+      ],
+      if (p.img != null) ...[
+        const SizedBox(height: 10),
+        Btn('Prova un look simile', icon: L.scanFace, tono: Tono.chiaro, onTap: () {
+          Navigator.pop(c);
+          provaVirtuale(Outfit(id: p.id, nome: p.nome, occ: 'Look', img: p.img, capi: p.pezzi));
+        }),
+      ],
+      const SizedBox(height: 10),
+      Btn('Chiudi', tono: Tono.vuoto, onTap: () => Navigator.pop(c)),
+    ])));
+
+class Verifica extends StatelessWidget {
+  const Verifica({super.key});
+  @override
+  Widget build(BuildContext context) => PaginaCamera(
+        'Verifica se il tuo prossimo acquisto è quello giusto per te',
+        'Inquadra il capo intero.',
+        onFoto: (s) => go(Riconosco(s, onFatto: (l) => go(Simili(l.first.$1, l.first.$2), bar: false, replace: true)), bar: false, replace: true),
+      );
+}
+
+class Simili extends StatelessWidget {
+  final Capo c;
+  final String img;
+  const Simili(this.c, this.img, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final l = app.simili(c.cat, c.hex);
+    return Pagina(
+      titolo: 'Capi simili nell’armadio',
+      sotto: l.isEmpty ? 'Non hai nulla di simile: può essere un buon acquisto.' : l.any((x) => x.$2 == 'Molto simile') ? 'Ne hai già uno molto simile. Ti serve davvero?' : 'Hai qualcosa di vicino, ma non uguale.',
+      bar: false,
+      fondo: Column(children: [
+        Btn('Scopri gli abbinamenti', icon: L.layers, onTap: () => go(Abbinamenti(c, img), bar: false)),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(child: Btn('Non lo compro', tono: Tono.chiaro, fs: 13, onTap: () {
+            casaBase();
+            toast('Capo scartato · tolto dai suggerimenti');
+          })),
+          const SizedBox(width: 8),
+          Expanded(child: Btn('Alla wishlist', icon: L.heart, tono: Tono.chiaro, fs: 13, onTap: () {
+            salvaFoto(c, img).ignore();
+            c.deposito = true; // wished, not owned: out of outfits, visible in Salvati
+            c.salvato = true;
+            if (!c.tag.contains('Desiderio')) c.tag.add('Desiderio');
+            final u = app.act(() => app.capi.any((x) => x.id == c.id) ? null : app.capi.add(c));
+            casaBase();
+            toast('Aggiunto alla wishlist', undo: u, icon: L.heart);
+          })),
+        ]),
+      ]),
+      children: [
+        Center(child: In(da: .8, child: SizedBox(height: 200, child: Image.memory(dataUrl(img))))),
+        Center(child: Text(c.nome, style: t(16, 700))),
+        const SizedBox(height: 18),
+        for (final (i, (x, why)) in l.indexed)
+          In(i: i + 1, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: Carta(pad: const EdgeInsets.all(12), onTap: () => go(DettaglioCapo(x)), child: Row(children: [SizedBox(width: 62, height: 66, child: CapoImg(x)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(x.nome, style: t(14, 600)), Text('Indossato ${x.volte} volte', style: t(12, 400, C.testo))])), Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(12)), child: Text(why, style: t(11, 600)))])))),
+      ],
+    );
+  }
+}
+
+class Abbinamenti extends StatefulWidget {
+  final Capo c;
+  final String img;
+  const Abbinamenti(this.c, this.img, {super.key});
+  @override
+  State<Abbinamenti> createState() => _AbbinamentiState();
+}
+
+class _AbbinamentiState extends State<Abbinamenti> {
+  late final List<Outfit> l;
+  @override
+  void initState() {
+    super.initState();
+    // The stylist only sees owned garments, so lend it the scanned one for this call.
+    foto[widget.c.id] = dataUrl(widget.img);
+    final gia = app.capi.contains(widget.c);
+    if (!gia) app.capi.add(widget.c);
+    l = abbinamenti(widget.c);
+    if (!gia) app.capi.remove(widget.c);
+  }
+
+  @override
+  Widget build(BuildContext context) => Pagina(
+        titolo: 'Abbinamenti',
+        bar: false,
+        fondo: Btn('Ho comprato il capo', icon: L.shoppingBag, onTap: () {
+          final c = widget.c
+            ..deposito = false
+            ..salvato = false
+            ..tag.remove('Desiderio');
+          salvaFoto(c, widget.img).ignore();
+          app.act(() => app.capi.contains(c) ? null : app.capi.insert(0, c));
+          go(Fatto('Nuovo acquisto salvato!', '“${c.nome}” è nel tuo guardaroba.', img: CapoImg(c), azioni: [
+            Btn('Controlla e modifica i dettagli', icon: L.penLine, onTap: () {
+              casaBase();
+              go(ModificaCapo(c), bar: false);
+            }),
+            Btn('Crea un outfit con il capo', icon: L.layers, tono: Tono.chiaro, onTap: () {
+              final a = abbinamenti(c);
+              if (a.isNotEmpty) go(IlTuoOutfit(a.first, con: [c.id]), bar: false, replace: true);
+            }),
+          ]), bar: false, replace: true);
+        }),
+        children: [
+          Text('Con i capi che hai già', style: t(16, 700)),
+          const SizedBox(height: 10),
+          if (l.isEmpty) Text('Nessun abbinamento con i capi puliti di oggi.', style: t(13, 400, C.testo)),
+          for (final (i, o) in l.indexed)
+            In(
+              i: i,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Carta(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(o.nome, style: t(14, 700)),
+                  const SizedBox(height: 8),
+                  SizedBox(height: 84, child: ListView(scrollDirection: Axis.horizontal, children: [
+                    Container(width: 78, padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(16)), child: CapoImg(widget.c)),
+                    for (final id in o.capi) if (id != widget.c.id && app.capo(id) != null) SizedBox(width: 82, child: Padding(padding: const EdgeInsets.all(6), child: CapoImg(app.capo(id)!))),
+                  ])),
+                ])),
+              ),
+            ),
+          const SizedBox(height: 8),
+          Text('Possibili acquisti da abbinare', style: t(16, 700)),
+          const SizedBox(height: 10),
+          ListenableBuilder(listenable: app, builder: (_, _) => griglia([for (final p in negozio.take(4)) CartaProdotto(p)])),
+        ],
+      );
+}
+

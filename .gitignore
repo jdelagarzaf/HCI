@@ -1,0 +1,4 @@
+node_modules
+dist
+serve
+.DS_Store

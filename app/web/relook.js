@@ -1,0 +1,167 @@
+// Browser side of the Relook app: camera, on-device vision, storage, sharing.
+// Dart calls everything through relook(name, jsonArgs) -> Promise<string>.
+(() => {
+const q = new URLSearchParams(location.search), SIM = q.has('sim'), AI = new URL('ai/', document.baseURI).href;
+const load = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+const cv = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });
+const fit = (img, max) => { const w = img.videoWidth || img.naturalWidth || img.width, h = img.videoHeight || img.naturalHeight || img.height, k = Math.min(1, max / Math.max(w, h)); const c = cv(w * k, h * k); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c; };
+const timeout = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error('timeout')), ms))]);
+
+// ---------- vision models (self-hosted, run on the device: photos never leave it)
+let vis; const vision = () => vis ||= import(AI + 'vision_bundle.mjs').then(async m => ({ m, f: { wasmLoaderPath: AI + 'vision_wasm_internal.js', wasmBinaryPath: AI + 'vision_wasm_internal.wasm' } })).catch(e => { vis = null; throw e; });
+const once = {}; const model = (k, mk) => once[k] ||= vision().then(mk).catch(e => { delete once[k]; throw e; });
+const classifier = () => model('cls', ({ m, f }) => m.ImageClassifier.createFromOptions(f, { baseOptions: { modelAssetPath: AI + 'cls.tflite' }, maxResults: -1, runningMode: 'IMAGE' }));
+const segmenter = () => model('seg', ({ m, f }) => m.InteractiveSegmenter.createFromOptions(f, { baseOptions: { modelAssetPath: AI + 'seg.tflite' }, outputCategoryMask: false, outputConfidenceMasks: true }));
+
+// 0 Giacche 1 Pantaloni/Gonne 2 T-shirt/Top 3 Maglioni 4 Calzature 5 Borse/accessori 6 Vestiti 7 Camicie
+const LAB = [[/trench|fur coat|suit|cloak|poncho|abaya|lab coat|bulletproof/i, 0], [/jean|miniskirt|hoopskirt|overskirt|sarong|trunks/i, 1], [/jersey|t-shirt|maillot|brassiere|bikini/i, 2], [/cardigan|sweatshirt|wool/i, 3], [/shoe|loafer|clog|sandal|boot|sock/i, 4], [/purse|backpack|mailbag|sunglass|hat|bonnet|sombrero|cap\b|wallet|umbrella|scarf|stole|buckle|bow tie|tie/i, 5], [/gown|dress|vestment|kimono/i, 6], [/pajama|shirt/i, 7]];
+
+/** Background = everything reachable from the border with a smooth colour change. */
+function flood(c, tol = 26) {
+  const { width: w, height: h } = c, d = c.getContext('2d').getImageData(0, 0, w, h).data, bg = new Uint8Array(w * h), st = [];
+  const near = (i, j, t) => { const r = d[i * 4] - d[j * 4], g = d[i * 4 + 1] - d[j * 4 + 1], b = d[i * 4 + 2] - d[j * 4 + 2]; return r * r + g * g + b * b < t * t; };
+  let r = 0, g = 0, b = 0, n = 0; const ed = [];
+  for (let x = 0; x < w; x += 2) ed.push(x, (h - 1) * w + x); for (let y = 0; y < h; y += 2) ed.push(y * w, y * w + w - 1);
+  for (const i of ed) { r += d[i * 4]; g += d[i * 4 + 1]; b += d[i * 4 + 2]; n++; } r /= n; g /= n; b /= n;
+  const isB = i => (d[i * 4] - r) ** 2 + (d[i * 4 + 1] - g) ** 2 + (d[i * 4 + 2] - b) ** 2 < 75 * 75;
+  for (const i of ed) if (!bg[i] && isB(i)) { bg[i] = 1; st.push(i); }
+  while (st.length) { const i = st.pop(), x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && !bg[j] && near(i, j, tol) && isB(j)) { bg[j] = 1; st.push(j); } }
+  return bg.map(v => v ? 0 : 255);
+}
+function parts(m, w, h) { // connected foreground blobs, biggest first
+  const seen = new Uint8Array(w * h), out = [];
+  for (let s = 0; s < w * h; s++) if (m[s] && !seen[s]) { const px = [s]; seen[s] = 1; let x0 = w, x1 = 0, y0 = h, y1 = 0;
+    for (let k = 0; k < px.length; k++) { const i = px[k], x = i % w, y = i / w | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && m[j] && !seen[j]) { seen[j] = 1; px.push(j); } }
+    if (px.length > w * h * .008) out.push({ px, x0, x1, y0, y1 }); }
+  return out.sort((a, b) => b.px.length - a.px.length);
+}
+function cut(c, alpha, big = c) { // mask found on the small frame, soft 1px edge, garment cropped from the sharp one
+  const { width: w, height: h } = c, o = cv(w, h), g = o.getContext('2d'), im = g.createImageData(w, h); let x0 = w, x1 = 0, y0 = h, y1 = 0, n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; let a = alpha[i]; if (a) { const e = Math.min(x ? alpha[i - 1] : 0, x < w - 1 ? alpha[i + 1] : 0, y ? alpha[i - w] : 0, y < h - 1 ? alpha[i + w] : 0); a = (a + e) / 2; } im.data[i * 4 + 3] = a; if (a > 60) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  if (x1 <= x0 || y1 <= y0) return null; g.putImageData(im, 0, 0);
+  const k = big.width / w, bw = x1 - x0 + 1, bh = y1 - y0 + 1, r = cv(bw * k, bh * k), q = r.getContext('2d', { willReadFrequently: true });
+  q.drawImage(big, x0 * k, y0 * k, bw * k, bh * k, 0, 0, r.width, r.height); q.globalCompositeOperation = 'destination-in'; q.imageSmoothingQuality = 'high'; q.drawImage(o, x0, y0, bw, bh, 0, 0, r.width, r.height); q.globalCompositeOperation = 'source-over';
+  r.cover = n / (w * h); return r;
+}
+const NOMI = [['nero', 24, 24, 26], ['antracite', 62, 64, 68], ['grigio', 140, 142, 146], ['bianco', 242, 242, 242], ['panna', 236, 226, 206], ['beige', 205, 184, 152], ['cammello', 184, 134, 84], ['marrone', 104, 70, 48], ['bordeaux', 104, 24, 48], ['rosso', 196, 32, 40], ['arancione', 236, 126, 36], ['giallo', 246, 212, 74], ['verde', 40, 140, 78], ['verde oliva', 98, 104, 62], ['verde lime', 154, 196, 60], ['celeste', 160, 194, 230], ['blu', 32, 84, 184], ['navy', 26, 34, 62], ['denim', 84, 118, 156], ['lilla', 186, 160, 222], ['viola', 112, 60, 146], ['rosa', 240, 160, 180], ['fucsia', 222, 40, 128], ['bordeaux', 62, 28, 38], ['marrone', 52, 38, 30], ['navy', 42, 57, 80], ['azzurro', 182, 200, 228], ['azzurro', 154, 170, 198], ['panna', 216, 208, 198], ['rosa', 232, 212, 208], ['denim', 134, 152, 170], ['lilla', 198, 183, 217]];
+const lab = (...c) => { const f = c.map(v => (v /= 255) > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92), t = v => v > .008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116, y = t(f[0] * .2126 + f[1] * .7152 + f[2] * .0722); return [116 * y - 16, 500 * (t((f[0] * .4124 + f[1] * .3576 + f[2] * .1805) / .9505) - y), 200 * (y - t((f[0] * .0193 + f[1] * .1192 + f[2] * .9505) / 1.089))]; };
+const nomeCol = (r, g, b) => { const q = lab(r, g, b); return NOMI.map(([n, ...c]) => { const p = lab(...c); return [n, (q[0] - p[0]) ** 2 * .3 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2]; }).sort((a, b) => a[1] - b[1])[0][0]; };
+function colore(c) { // most common colour bucket of the garment
+  const s = fit(c, 96), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data, H = {};
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const k = (d[i] >> 5) * 64 + (d[i + 1] >> 5) * 8 + (d[i + 2] >> 5), e = H[k] ||= [0, 0, 0, 0]; e[0]++; e[1] += d[i]; e[2] += d[i + 1]; e[3] += d[i + 2]; }
+  const t = Object.values(H).sort((a, b) => b[0] - a[0])[0] || [1, 128, 128, 128], [r, g, b] = [t[1] / t[0], t[2] / t[0], t[3] / t[0]].map(Math.round);
+  return { hex: [r, g, b].map(v => v.toString(16).padStart(2, '0')).join(''), col: nomeCol(r, g, b) };
+}
+function forma(c) { // silhouette fallback when the classifier is unsure
+  const s = fit(c, 80), { width: w, height: h } = s, d = s.getContext('2d').getImageData(0, 0, w, h).data, on = (x, y) => d[(y * w + x) * 4 + 3] > 120, row = f => { const y = Math.min(h - 1, h * f | 0); let n = 0, gaps = 0, was = false; for (let x = 0; x < w; x++) { const o = on(x, y); if (o) { n++; if (!was) gaps++; } was = o; } return { n: n / w, seg: gaps }; };
+  const ar = h / w, low = row(.85), top = row(.3), mid = row(.6);
+  if (ar < .72) return 4; if (ar > 1.35 && low.seg >= 2 && top.seg === 1) return 1; if (ar > 1.75) return low.n > .55 ? 6 : 1; if (ar > 1.35 && low.n > top.n) return 6; return top.n > mid.n ? 2 : 3;
+}
+/* The generic classifier's whole score vector is compared with the 111 labelled garments of the catalogue (ai/capi.json: category, preset, aspect, 40 strongest scores).
+   Leave-one-out on that catalogue: 98/111 right, against about 2 in 3 with the label table alone. */
+const SFONDO = .35, SICURO = .5; // similarity to the closest catalogue garment below which the app asks to check
+let capi; const catalogo = () => capi ||= fetch(AI + 'capi.json').then(r => r.json()).catch(e => { capi = null; throw e; });
+async function classify(c) {
+  const flat = cv(224, 224), g = flat.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 224, 224); const k = 200 / Math.max(c.width, c.height); g.drawImage(c, 112 - c.width * k / 2, 112 - c.height * k / 2, c.width * k, c.height * k);
+  const sc = Array(8).fill(0); let r;
+  try { r = (await timeout(classifier(), 25000)).classify(flat).classifications[0].categories; } catch (e) { console.warn('classifier', e); }
+  if (r) try {
+    const v = []; for (const x of r) v[x.index] = Math.sqrt(Math.max(0, x.score));
+    const near = (await catalogo()).map((o, n) => { let d = 0; for (let i = 0; i < o.s.length; i += 2) d += (v[o.s[i]] || 0) * o.s[i + 1] / 1000; return { ...o, n, d: d - .3 * Math.abs(Math.log(c.height / c.width / o.a)) }; }).sort((a, b) => b.d - a.d).slice(0, 3);
+    for (const o of near) sc[o.c] += Math.exp(o.d * 20); const cat = sc.indexOf(Math.max(...sc)); const vic = near.find(o => o.c === cat); return { cat, pk: vic.p, n: vic.n, conf: near[0].d, label: '', ai: true };
+  } catch (e) { console.warn('catalogue', e); }
+  let label = ''; for (const { categoryName: n, score } of r || []) { const l = LAB.find(([re]) => re.test(n)); if (l) { sc[l[1]] += score; label ||= n; } }
+  sc[forma(c)] += .12; const cat = sc.indexOf(Math.max(...sc)); return { cat, conf: sc[cat], label, ai: !!r };
+}
+function tocca(s, c, x, y) { // tap-to-segment: alpha of whatever is under that point, null when it is the background
+  const { width: w, height: h } = c, r = s.segment(c, { keypoint: { x, y } }), mk = r.confidenceMasks[r.confidenceMasks.length - 1], f = mk.getAsFloat32Array(), a = new Uint8Array(w * h); let bordo = 0, n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = f[(y * mk.height / h | 0) * mk.width + (x * mk.width / w | 0)]; a[y * w + x] = v > .5 ? 255 : v > .25 ? (v - .25) * 1020 : 0; if (v > .5) { n++; if (!x || !y || x === w - 1 || y === h - 1) bordo++; } }
+  r.close(); return bordo > (w + h) * .9 ? null : { a, n: n / (w * h) };
+}
+const respira = () => new Promise(ok => setTimeout(ok)); // lets the scan animation draw between two heavy steps
+async function analyze(src, multi) {
+  const big = fit(await load(src), 1024), c = fit(big, 640), { width: w, height: h } = c, l = lum(c); let cuts = [];
+  if (l.avg < 38 || l.dev < 7) return JSON.stringify({ capi: [], motivo: l.avg < 38 ? 'buio' : 'piatto' });
+  const pieno = new Uint8Array(w * h); // pixels already given to a garment
+  const metti = async a => {
+    let gia = 0, n = 0; for (let i = 0; i < a.length; i++) if (a[i] > 127) { n++; if (pieno[i]) gia++; }
+    if (gia > n * .3) return;
+    const k = cut(c, a, big); if (!k || k.cover > .93 || k.cover < (multi ? .012 : .03)) return;
+    await respira(); k.r = await classify(k);
+    if (multi && k.r.ai && k.r.conf < SFONDO) return; // a piece of floor or bed: leave the room to real garments
+    for (let i = 0; i < a.length; i++) if (a[i] > 127) pieno[i] = 1;
+    k.bg = true; cuts.push(k);
+  };
+  const sparsi = async () => { for (const p of parts(flood(c), w, h).slice(0, multi ? 8 : 1)) { const a = new Uint8Array(w * h); for (const i of p.px) a[i] = 255; await metti(a); } };
+  try {
+    const s = await timeout(segmenter(), 25000);
+    if (!multi) { // the centre can fall on the background, e.g. inside a bag's handle
+      for (const [x, y] of [[.5, .5], [.5, .64], [.5, .36], [.38, .55]]) { const r = tocca(s, c, x, y); if (r) await metti(r.a); if (cuts.length) break; }
+    } else for (const y of [.12, .27, .42, .57, .72, .87]) for (const x of [.14, .32, .5, .68, .86]) { // tap a grid, keep the objects that do not overlap
+      if (pieno[(y * h | 0) * w + (x * w | 0)] || cuts.length > 7) continue;
+      await respira(); const r = tocca(s, c, x, y); if (r && r.n < .6) await metti(r.a);
+    }
+  } catch (e) { console.warn('segmenter', e); }
+  if (multi && cuts.length < 8) await sparsi(); // plain background: whatever blob the taps missed
+  if (!multi && !cuts.length) await sparsi();
+  if (!cuts.length) { big.bg = false; cuts = [big]; }
+  const out = []; for (const k of cuts) { await respira(); const t = fit(k, 640), u = t.toDataURL('image/webp', .86), r = k.r || await classify(k); out.push({ img: u.startsWith('data:image/webp') ? u : t.toDataURL('image/png'), ...colore(k), ...r, bg: !!k.bg, dubbio: !k.bg || !r.ai || r.conf < SICURO }); }
+  return JSON.stringify({ capi: out });
+}
+function lum(c) { const s = fit(c, 48), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data; let a = 0, b = 0, n = d.length / 4; for (let i = 0; i < d.length; i += 4) { const v = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; a += v; b += v * v; } a /= n; return { avg: a, dev: Math.sqrt(Math.max(0, b / n - a * a)) }; }
+async function skin(src) { // mean skin tone inside the oval -> undertone and depth
+  const c = fit(await load(src), 240), g = c.getContext('2d'), { width: w, height: h } = c, d = g.getImageData(0, 0, w, h).data; let r = 0, G = 0, b = 0, n = 0;
+  for (let y = h * .28 | 0; y < h * .68; y++) for (let x = w * .32 | 0; x < w * .68; x++) { const i = (y * w + x) * 4, [R, Q, B] = [d[i], d[i + 1], d[i + 2]]; if (R > 60 && R > Q && Q > B * .8 && R - B > 12 && R - B < 130) { r += R; G += Q; b += B; n++; } }
+  if (n < w * h * .02) return ''; r /= n; G /= n; b /= n;
+  const warm = (r - b) / r > .36, light = r * .3 + G * .59 + b * .11 > 150; // ponytail: 2-axis rule on uncalibrated light; a colour card would be needed for a real analysis
+  return JSON.stringify({ hex: [r, G, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join(''), stagione: warm ? (light ? 'Primavera' : 'Autunno') : (light ? 'Estate' : 'Inverno') });
+}
+
+// ---------- camera
+let stream = null, consenso = false, ultima = null; const host = () => SIM && parent !== window ? parent : null;
+const stop = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; host()?.relookCamera?.(null); };
+window.relookRicam = () => { if (stream && ultima) { consenso = false; cam(...ultima); } };
+async function cam(id, facing) {
+  stop(); const v = document.getElementById(id); if (!v) return 'novideo'; ultima = [id, facing];
+  if (host()?.relookConsenti && !consenso) { if (!await host().relookConsenti('alla fotocamera', 'Serve per fotografare e riconoscere i capi.')) return 'NotAllowedError'; consenso = true; if (!v.isConnected) return 'gone'; }
+  const stanza = host()?.relookCamera?.(facing); // inside the 3D world the phone films the room
+  if (stanza) { stream = stanza; v.srcObject = stanza; v.dataset.mirror = facing === 'user' ? '1' : ''; v.style.transform = facing === 'user' ? 'scaleX(-1)' : ''; await v.play().catch(() => {}); return 'ok'; }
+  if (!navigator.mediaDevices?.getUserMedia) return 'unsupported';
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 1280 } } }); if (!v.isConnected) { s.getTracks().forEach(t => t.stop()); return 'gone'; } stream = s; v.srcObject = s; const real = s.getVideoTracks()[0].getSettings().facingMode; v.dataset.mirror = (real ? real === 'user' : facing === 'user' || SIM) ? '1' : ''; v.style.transform = v.dataset.mirror ? 'scaleX(-1)' : ''; await v.play().catch(() => {}); return 'ok'; }
+  catch (e) { return e.name || 'error'; }
+}
+function snap(id) { const v = document.getElementById(id); if (!v?.videoWidth) return ''; const bw = v.clientWidth, bh = v.clientHeight, k = Math.max(bw / v.videoWidth, bh / v.videoHeight), sw = bw / k, sh = bh / k, s = Math.min(1, 1024 / Math.max(sw, sh)), c = cv(sw * s, sh * s), g = c.getContext('2d'); if (v.dataset.mirror) { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .9); }
+const pick = capture => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (capture) i.capture = 'environment'; i.style.display = 'none'; document.body.append(i); const end = v => { i.remove(); ok(v); }; i.oncancel = () => end(''); i.onchange = async () => { const f = i.files[0]; if (!f) return end(''); const u = URL.createObjectURL(f); try { end(fit(await load(u), 1024).toDataURL('image/jpeg', .9)); } catch { end(''); } URL.revokeObjectURL(u); }; i.click(); });
+
+// ---------- photos in Cache Storage: localStorage is far too small for them
+const KEY = id => new URL('foto/' + id, document.baseURI).href, box = () => caches.open('relook-foto');
+const b64 = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+const api = {
+  cam, stop: () => (stop(), consenso = false, ultima = null, ''), snap, pick, analyze, skin,
+  warm: () => { classifier().catch(() => {}); catalogo().catch(() => {}); segmenter().catch(() => {}); return ''; },
+  put: async (id, d) => { await (await box()).put(KEY(id), new Response(await (await fetch(d)).blob())); return ''; },
+  photos: async () => { const c = await box(), o = {}; for (const r of await c.keys()) o[r.url.split('/foto/')[1]] = await b64(await (await c.match(r)).blob()); return JSON.stringify(o); },
+  wipe: async () => { await caches.delete('relook-foto'); return ''; },
+  get: async u => { const r = await timeout(fetch(u), 9000); if (!r.ok) throw new Error(r.status); return r.text(); },
+  img: async u => { const r = await timeout(fetch(u), 12000); const b = await r.blob(); if (!b.type.startsWith('image/')) throw new Error('not an image'); const o = URL.createObjectURL(b); const d = fit(await load(o), 1024).toDataURL('image/jpeg', .9); URL.revokeObjectURL(o); return d; },
+  // OpenAI-compatible endpoint (FreeLLMAPI). URL and key come from this device's settings, never from the build.
+  llm: async (base, key, messages) => { const r = await timeout(fetch(base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model: base.includes('openrouter.ai') ? 'openrouter/free' : 'auto', messages, temperature: .4 }) }), 45000); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).choices[0].message.content; },
+  small: async (d, max) => { const c = fit(await load(d), max), o = cv(c.width, c.height), g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0); return o.toDataURL('image/jpeg', .8); },
+  geo: () => new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude + ',' + p.coords.longitude), e => ok(e.code === 1 ? 'denied' : ''), { timeout: 9000 }) : ok('')),
+  share: async (title, text, img) => { const d = { title, text }; if (img) try { const f = new File([await (await fetch(img)).blob()], 'relook.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [f] })) d.files = [f]; } catch {} if (!navigator.share) return 'no'; try { await navigator.share(d); return 'ok'; } catch (e) { return e.name === 'AbortError' ? 'cancel' : 'no'; } },
+  copy: async t => { try { await navigator.clipboard.writeText(t); return 'ok'; } catch { return ''; } },
+  paste: async () => { try { return await navigator.clipboard.readText(); } catch { return ''; } },
+  open: u => { if (/^(https:|mailto:)/.test(u)) window.open(u, '_blank', 'noopener'); return ''; },
+  notifyAsk: async () => SIM ? 'granted' : 'Notification' in window ? await Notification.requestPermission() : 'unsupported',
+  notify: async (title, body, where) => { if (SIM) { post({ type: 'notify', title, body, where }); return 'ok'; } if (!('Notification' in window) || Notification.permission !== 'granted') return 'no'; const r = await navigator.serviceWorker?.getRegistration(); if (!r) return 'no'; await r.showNotification(title, { body, icon: 'icons/Icon-192.png', badge: 'icons/Icon-192.png' }); return 'ok'; },
+  env: () => { const p = document.getElementById('sa'), s = getComputedStyle(p); return JSON.stringify({ sim: SIM, standalone: matchMedia('(display-mode: standalone)').matches || !!navigator.standalone, ios: /iPhone|iPad|iPod/.test(navigator.userAgent), t: parseFloat(s.paddingTop), b: parseFloat(s.paddingBottom) }); },
+  install: async () => { if (!window.relookPrompt) return ''; window.relookPrompt.prompt(); return (await window.relookPrompt.userChoice).outcome; },
+  post: m => { post(JSON.parse(m)); return ''; },
+};
+const post = m => { if (parent !== window) parent.postMessage({ relook: 1, ...m }, location.origin); };
+window.relook = async (fn, args) => { const r = await api[fn](...JSON.parse(args)); return r == null ? '' : String(r); };
+addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && parent !== window && e.data?.relook) window.relookOn?.(JSON.stringify(e.data)); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.relookPrompt = e; });
+addEventListener('pagehide', stop);
+if (q.has('test')) window.relookTest = { flood, parts, forma, nomeCol, fit, api };
+})();

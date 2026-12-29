@@ -1,0 +1,191 @@
+import 'package:flutter/material.dart';
+import 'data.dart';
+import 'icons.dart';
+import 'js.dart';
+import 'ponte.dart';
+import 'ui.dart';
+
+void secondaVita(Capo c) {
+  var s = 0;
+  foglio((k) => StatefulBuilder(builder: (k, set) {
+        Widget v(int i, IconData ic, String a, String b) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Carta(pad: const EdgeInsets.all(12), r: 18, on: s == i, onTap: () => set(() => s = i), child: Row(children: [Icon(ic, size: 20, color: C.bordeaux), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a, style: t(14, 600)), Text(b, style: t(12, 400, C.testo))]))])));
+        return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [SizedBox(width: 56, height: 60, child: CapoImg(c)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Seconda vita', style: t(20, 700)), Text(c.nome, style: t(13, 400, C.testo))]))]),
+          const SizedBox(height: 14),
+          v(0, L.scissors, 'Come riusarlo · DIY', 'Trasformalo in qualcosa di nuovo'),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 6, 0, 8), child: Text('Alternative', style: t(12, 600, C.testo))),
+          v(1, L.tag, 'Vendi', 'Prepara l’annuncio'),
+          v(2, L.gift, 'Regala', 'A una persona'),
+          v(3, L.handHeart, 'Dona', 'A un ente benefico'),
+          v(4, L.heart, 'Tieni', 'Rimettilo in gioco'),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: Btn('Annulla', tono: Tono.chiaro, onTap: () => Navigator.pop(k))),
+            const SizedBox(width: 8),
+            Expanded(flex: 2, child: Btn('Conferma', onTap: () {
+              Navigator.pop(k);
+              if (s == 4) {
+                final u = app.act(() => c.ultimo = DateTime.now().millisecondsSinceEpoch);
+                return toast('Tenuto: lo riproporremo nei prossimi outfit', undo: u);
+              }
+              go([Riuso(c), Vendi(c), Regala(c), Dona(c)][s], bar: false);
+            })),
+          ]),
+        ]);
+      }));
+}
+
+void _via(Capo c, String msg) {
+  final u = app.act(() => app.rimuovi(c.id));
+  casaBase();
+  toast(msg, undo: u);
+}
+
+const _idee = [
+  ('Gilet senza maniche', '30 min · facile · forbici e ago', ['Segna la linea delle spalle con il gesso.', 'Taglia le maniche lasciando 1 cm di margine.', 'Ripiega il bordo e fissalo con un punto nascosto.']),
+  ('Toppe sui gomiti', '20 min · facile · scampoli', ['Ritaglia due ovali di 10 × 13 cm da uno scampolo.', 'Indossa il capo e segna il punto del gomito.', 'Cuci il contorno a punto festone.']),
+  ('Cuscino in maglia', '1 ora · media · imbottitura', ['Ritaglia due quadrati uguali dal busto.', 'Cucili al rovescio lasciando un’apertura.', 'Rivolta, imbottisci e chiudi.']),
+  ('Fascia e scaldacollo', '15 min · facile · solo forbici', ['Taglia una striscia da una manica.', 'Taglia un anello dal busto.', 'Lascia arrotolare i bordi: non serve orlo.']),
+];
+
+class Riuso extends StatefulWidget {
+  final Capo c;
+  const Riuso(this.c, {super.key});
+  @override
+  State<Riuso> createState() => _RiusoState();
+}
+
+class _RiusoState extends State<Riuso> {
+  int ap = 0;
+  @override
+  Widget build(BuildContext context) => Pagina(
+        titolo: 'Come riusarlo',
+        sotto: 'Idee per ${widget.c.nome.toLowerCase()}',
+        bar: false,
+        fondo: Btn('Ho trasformato il capo', icon: L.scissors, onTap: () => _via(widget.c, 'Capo trasformato e tolto dal guardaroba attivo')),
+        children: [
+          for (final (i, x) in _idee.indexed)
+            In(
+              i: i,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Carta(
+                  on: ap == i,
+                  onTap: () => setState(() => ap = ap == i ? -1 : i),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(x.$1, style: t(15, 600)), Text(x.$2, style: t(12, 400, C.testo))])), AnimatedRotation(turns: ap == i ? .5 : 0, duration: const Duration(milliseconds: 260), child: const Icon(L.chevronDown, color: C.bordeaux, size: 18))]),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 380),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: ap != i ? const SizedBox(width: double.infinity) : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        const SizedBox(height: 10),
+                        for (final (n, p) in x.$3.indexed) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('${n + 1}. $p', style: t(13))),
+                        const SizedBox(height: 6),
+                        Btn('Guarda un tutorial', icon: L.play, h: 38, fs: 13, tono: Tono.chiaro, onTap: () => js('open', ['https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent('${x.$1} fai da te vecchio maglione')}']).ignore()),
+                      ]),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+          Carta(bg: C.giallino, onTap: () => _via(widget.c, 'Capo tolto dal guardaroba: portalo a un contenitore tessile'), child: Row(children: [const Icon(L.recycle, color: C.bordeaux), const SizedBox(width: 12), Expanded(child: Text('Capo rovinato? Ricicla o smaltisci', style: t(14, 600)))])),
+        ],
+      );
+}
+
+class Vendi extends StatefulWidget {
+  final Capo c;
+  const Vendi(this.c, {super.key});
+  @override
+  State<Vendi> createState() => _VendiState();
+}
+
+class _VendiState extends State<Vendi> {
+  late int prezzo = const [42, 24, 9, 22, 38, 20, 35, 16][widget.c.cat];
+  late final testo = TextEditingController(text: '${widget.c.nome}${widget.c.brand.isEmpty ? '' : ' ${widget.c.brand}'}, taglia ${widget.c.taglia}. Indossato ${widget.c.volte} volte, ottime condizioni.');
+  @override
+  Widget build(BuildContext context) => Pagina(
+        titolo: 'Vendi',
+        bar: false,
+        fondo: Column(children: [
+          Btn('Esporta annuncio Vinted', icon: L.externalLink, onTap: () async {
+            await js('copy', ['${testo.text}\nPrezzo: €$prezzo']).catchError((_) => '');
+            toast('Annuncio copiato: incollalo su Vinted', icon: L.copy);
+            js('open', ['https://www.vinted.it/items/new']).ignore();
+          }),
+          const SizedBox(height: 10),
+          Btn('Venduto ad amici', tono: Tono.chiaro, onTap: () => _via(widget.c, 'Capo segnato come venduto ad amici e rimosso dal guardaroba attivo')),
+        ]),
+        children: [
+          SizedBox(height: 210, child: CapoImg(widget.c)),
+          const SizedBox(height: 12),
+          Carta(child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Tondo(L.minus, label: 'Meno', s: 42, onTap: () => setState(() => prezzo = prezzo > 1 ? prezzo - 1 : 1)),
+            Column(children: [Text('€$prezzo', style: t(32, 700)), Text('Prezzo consigliato', style: t(12, 400, C.testo))]),
+            Tondo(L.plus, label: 'Più', s: 42, onTap: () => setState(() => prezzo++)),
+          ])),
+          etichetta('ANNUNCIO'),
+          Carta(child: TextField(controller: testo, maxLines: 4, cursorColor: C.bordeaux, style: t(14), decoration: const InputDecoration.collapsed(hintText: 'Descrizione'))),
+        ],
+      );
+}
+
+class Regala extends StatefulWidget {
+  final Capo c;
+  const Regala(this.c, {super.key});
+  @override
+  State<Regala> createState() => _RegalaState();
+}
+
+class _RegalaState extends State<Regala> {
+  int a = 0;
+  late final testo = TextEditingController(text: 'Ciao! Non uso più "${widget.c.nome}", taglia ${widget.c.taglia}. Ti piacerebbe averlo?');
+  @override
+  Widget build(BuildContext context) => Pagina(
+        titolo: 'Regala',
+        sotto: 'A chi vuoi proporlo?',
+        bar: false,
+        fondo: Btn('Invia proposta', icon: L.send, onTap: () async {
+          var r = sim ? 'no' : await js('share', ['Un regalo per te', testo.text, null]).catchError((_) => 'no');
+          if (r == 'cancel') return;
+          if (r == 'no') js('open', ['https://wa.me/?text=${Uri.encodeComponent(testo.text)}']).ignore();
+          if (await conferma('L’hai regalato?', 'Se la proposta è stata accettata, tolgo il capo dal guardaroba.', 'Sì, toglilo', no: 'Non ancora')) _via(widget.c, 'Capo regalato e tolto dal guardaroba');
+        }),
+        children: [
+          SizedBox(height: 190, child: CapoImg(widget.c)),
+          const SizedBox(height: 14),
+          Row(children: [for (final (i, n) in const ['Sorella', 'Mamma', 'Altri'].indexed) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: ChipX(n, h: 42, on: a == i, onTap: () => setState(() => a = i))))]),
+          etichetta('MESSAGGIO'),
+          Carta(child: TextField(controller: testo, maxLines: 4, cursorColor: C.bordeaux, style: t(14), decoration: const InputDecoration.collapsed(hintText: 'Messaggio'))),
+        ],
+      );
+}
+
+class Dona extends StatefulWidget {
+  final Capo c;
+  const Dona(this.c, {super.key});
+  @override
+  State<Dona> createState() => _DonaState();
+}
+
+class _DonaState extends State<Dona> {
+  int s = 0;
+  static const enti = [('Croce Rossa Italiana', 'Cerca la sede più vicina'), ('Caritas', 'Cerca la sede più vicina'), ('Humana People to People', 'Cerca il contenitore più vicino')];
+  @override
+  Widget build(BuildContext context) => Pagina(
+        titolo: 'Dona',
+        sotto: 'Scegli dove portarlo. Distanze di esempio: verifica gli orari sulla mappa.',
+        bar: false,
+        fondo: Column(children: [
+          Btn('Segna come donato', icon: L.handHeart, onTap: () => _via(widget.c, 'Capo donato e tolto dal guardaroba')),
+          const SizedBox(height: 10),
+          Btn('Apri nella mappa', icon: L.mapPin, tono: Tono.chiaro, onTap: () => js('open', ['https://www.google.com/maps/search/${Uri.encodeComponent('${enti[s].$1} ${app.casa}')}']).ignore()),
+        ]),
+        children: [
+          SizedBox(height: 180, child: CapoImg(widget.c)),
+          const SizedBox(height: 14),
+          for (final (i, e) in enti.indexed) Padding(padding: const EdgeInsets.only(bottom: 10), child: Carta(on: s == i, onTap: () => setState(() => s = i), child: Row(children: [const Icon(L.mapPin, color: C.bordeaux, size: 20), const SizedBox(width: 12), Expanded(child: Text(e.$1, style: t(14, 600))), Text(e.$2, style: t(12, 400, C.testo))]))),
+        ],
+      );
+}
