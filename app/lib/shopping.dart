@@ -131,13 +131,44 @@ class _AbbinamentiState extends State<Abbinamenti> {
   @override
   void initState() {
     super.initState();
-    // The stylist only sees owned garments, so lend it the scanned one for this call.
     foto[widget.c.id] = dataUrl(widget.img);
-    final gia = app.capi.contains(widget.c);
-    if (!gia) app.capi.add(widget.c);
+    app.prestito = widget.c; // for as long as this page is open
     l = abbinamenti(widget.c);
-    if (!gia) app.capi.remove(widget.c);
   }
+
+  @override
+  void dispose() {
+    if (app.prestito == widget.c) app.prestito = null;
+    super.dispose();
+  }
+
+  /// The whole suggested look; every owned garment opens its page.
+  void _look(Outfit o) => foglio((c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(o.nome, textAlign: TextAlign.center, style: t(20, 700)),
+        const SizedBox(height: 12),
+        SizedBox(height: 250, child: Center(child: OutfitView(o))),
+        const SizedBox(height: 12),
+        for (final x in app.pezzi(o))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Carta(
+              pad: const EdgeInsets.all(8),
+              bg: x.id == widget.c.id ? C.giallo : const Color(0xfffcf7ef),
+              onTap: x.id == widget.c.id ? null : () {
+                Navigator.pop(c);
+                go(DettaglioCapo(x), bar: false);
+              },
+              child: Row(children: [SizedBox(width: 44, height: 50, child: CapoImg(x)), const SizedBox(width: 12), Expanded(child: Text(x.nome, style: t(14, 600))), x.id == widget.c.id ? Text('Da comprare', style: t(12, 600)) : const Icon(L.chevronRight, size: 18, color: C.bordeaux)]),
+            ),
+          ),
+        const SizedBox(height: 4),
+        Btn('Prova il look', icon: L.scanFace, onTap: () {
+          Navigator.pop(c);
+          provaVirtuale(o);
+        }),
+        const SizedBox(height: 10),
+        Btn('Chiudi', tono: Tono.vuoto, onTap: () => Navigator.pop(c)),
+      ]));
 
   @override
   Widget build(BuildContext context) => Pagina(
@@ -157,7 +188,7 @@ class _AbbinamentiState extends State<Abbinamenti> {
             }),
             Btn('Crea un outfit con il capo', icon: L.layers, tono: Tono.chiaro, onTap: () {
               final a = abbinamenti(c);
-              if (a.isNotEmpty) go(IlTuoOutfit(a.first, con: [c.id]), bar: false, replace: true);
+              a.isEmpty ? toast('Servono altri capi puliti per un abbinamento', icon: L.info) : go(IlTuoOutfit(a.first, con: [c.id]), bar: false, replace: true);
             }),
           ]), bar: false, replace: true);
         }),
@@ -170,8 +201,8 @@ class _AbbinamentiState extends State<Abbinamenti> {
               i: i,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Carta(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(o.nome, style: t(14, 700)),
+                child: Carta(onTap: () => _look(o), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [Expanded(child: Text(o.nome, style: t(14, 700))), const Icon(L.chevronRight, size: 18, color: C.bordeaux)]),
                   const SizedBox(height: 8),
                   SizedBox(height: 84, child: ListView(scrollDirection: Axis.horizontal, children: [
                     Container(width: 78, padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(16)), child: CapoImg(widget.c)),
@@ -183,7 +214,7 @@ class _AbbinamentiState extends State<Abbinamenti> {
           const SizedBox(height: 8),
           Text('Possibili acquisti da abbinare', style: t(16, 700)),
           const SizedBox(height: 10),
-          ListenableBuilder(listenable: app, builder: (_, _) => griglia([for (final p in negozio.take(4)) CartaProdotto(p)])),
+          ListenableBuilder(listenable: app, builder: (_, _) => griglia([for (final p in negozio.where((p) => !app.scartati.contains(p.id)).take(4)) CartaProdotto(p)])),
         ],
       );
 }

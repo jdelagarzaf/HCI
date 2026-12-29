@@ -217,15 +217,25 @@ class TabBarV extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 14),
-              Tap(scala: .86, label: 'Aggiungi', onTap: () => menuPiu(bottom), child: const Vetro(child: SizedBox(width: 57, height: 57, child: Icon(L.plus, size: 27, color: Colors.black)))),
+              Tap(scala: .86, label: 'Aggiungi', onTap: () => menuPiu(bottom), child: Vetro(child: SizedBox(width: 57, height: 57, child: ValueListenableBuilder(valueListenable: _menu, builder: (_, m, _) => AnimatedRotation(turns: m == null ? 0 : .125, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic, child: const Icon(L.plus, size: 27, color: Colors.black)))))),
             ]),
           );
         },
       );
 }
 
-/// "+" menu growing out of its button.
-void menuPiu(double bottom) => nav.currentState!.push(PageRouteBuilder(
+final _menu = ValueNotifier<Route?>(null);
+
+/// "+" menu growing out of its button. The bar stays above it, so a second tap closes it.
+void menuPiu(double bottom) {
+  final m = _menu.value;
+  if (m != null) return m.isCurrent ? nav.currentState!.pop() : null;
+  final r = _rottaPiu(bottom);
+  _menu.value = r;
+  nav.currentState!.push(r).whenComplete(() => _menu.value = null);
+}
+
+Route _rottaPiu(double bottom) => PageRouteBuilder(
       opaque: false,
       barrierDismissible: true,
       barrierLabel: 'Chiudi',
@@ -276,4 +286,4 @@ void menuPiu(double bottom) => nav.currentState!.push(PageRouteBuilder(
         );
       },
       transitionsBuilder: (_, _, _, w) => w,
-    ));
+    );

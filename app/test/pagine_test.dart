@@ -7,6 +7,8 @@ import 'package:relook/data.dart';
 import 'package:relook/guardaroba.dart';
 import 'package:relook/home.dart';
 import 'package:relook/ia.dart';
+import 'package:relook/icons.dart';
+import 'package:relook/main.dart';
 import 'package:relook/meteo.dart';
 import 'package:relook/onboarding.dart';
 import 'package:relook/profilo.dart';
@@ -64,6 +66,38 @@ void main() {
     }
   }
 
+  testWidgets('after a possible purchase the suggested looks open, with the garment that is not owned', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    app.reset();
+    final c = app.capo('trench')!, n = app.capi.length;
+    app.capi.remove(c);
+    const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: Abbinamenti(c, px)));
+    await w.pump(const Duration(seconds: 1));
+    expect(app.capi.length, n - 1);
+    await w.tap(find.byIcon(L.chevronRight).first);
+    await w.pump();
+    await w.pump(const Duration(seconds: 1));
+    expect(w.takeException(), isNull);
+    expect((find.text('Prova il look').evaluate().length, find.text('Da comprare').evaluate().length), (1, 1));
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 5));
+    expect(app.capo('trench'), isNull);
+    w.takeException();
+  });
+  testWidgets('the plus button opens and closes one menu', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Scaffold()));
+    for (final aperti in [1, 0, 1, 0]) {
+      menuPiu(0);
+      await w.pumpAndSettle();
+      expect(find.text('Scatta una foto'), findsNWidgets(aperti));
+    }
+  });
   testWidgets('a look worn from the glasses or the mirror comes on screen at once', (w) async {
     w.view.physicalSize = const Size(402, 874);
     w.view.devicePixelRatio = 1;

@@ -1228,8 +1228,9 @@ function openApp(name) {
 }
 function refreshWin(w) { const [html] = APPS_HTML[w.name](); w.el.querySelector('.bd').innerHTML = html; }
 function winAt() { // element under the gaze crosshair
-  const e = document.elementFromPoint(AIM.px, AIM.py); if (!e) return null;
-  const v = e.closest('.vw'); if (!v) return null; return { w: wins.find(w => w.el === v), a: e.closest('[data-a]') };
+  // By position: from some viewpoints the browser's own hit test misses these tiny 3D-scaled elements even though it draws them.
+  const su = e => { const r = e.getBoundingClientRect(); return r.width && AIM.px >= r.left && AIM.px <= r.right && AIM.py >= r.top && AIM.py <= r.bottom; };
+  const w = wins.findLast(w => su(w.el)); return w ? { w, a: [...w.el.querySelectorAll('[data-a]')].findLast(su) } : null;
 }
 function winTap() {
   if (grabWin) { grabWin = null; return true; }

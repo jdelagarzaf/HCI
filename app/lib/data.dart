@@ -99,9 +99,9 @@ const negozioLook = [
     Prodotto('l_oliva_2', 'Pantaloni crema', 'Laagam', 119.95, '', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/FW26_Laagam_ecomm_00017.jpg?width=500', url: 'https://laagam.com/products/noosa-ecru-pants'),
     Prodotto('l_oliva_3', 'Mocassini neri', 'Alohas', 140.25, '', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/aven-nappa-black-leather-loafers-2.jpg?width=500', url: 'https://alohas.com/products/aven-nappa-black-leather-loafers'),
   ]),
-  Prodotto('l_cardigan', 'Cardigan e gonna midi', 'Armedangels · Rouje · Alohas', 430.40, '', img: 'softblue', pezzi: ['camicia_azzurra', 'gonna_plisse', 'mocassini_bordeaux'], articoli: [
+  Prodotto('l_cardigan', 'Cardigan e gonna midi', 'Armedangels · Laagam · Alohas', 321.37, '', img: 'softblue', pezzi: ['camicia_azzurra', 'gonna_plisse', 'mocassini_bordeaux'], articoli: [
     Prodotto('l_cardigan_0', 'Cardigan panna', 'Armedangels', 149.9, '', foto: 'https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30009225-3976_101.jpg?width=500', url: 'https://armedangels.com/products/cotton-vanise-knit-cardigan'),
-    Prodotto('l_cardigan_1', 'Gonna midi', 'Rouje', 165, '', foto: 'https://cdn.shopify.com/s/files/1/0699/2914/0544/files/RESHOOT_1920-SHERYL_ALEXA.jpg?width=500', url: 'https://www.rouje.com/products/sheryl-jupe-midi-denim-bleu'),
+    Prodotto('l_cardigan_1', 'Gonna midi bianca', 'Laagam', 55.97, '', foto: 'https://cdn.shopify.com/s/files/1/2277/5843/files/LILA-WHITE-MIDI-SKIRT-4M.jpg?width=500', url: 'https://laagam.com/products/lila-white-midi-skirt'),
     Prodotto('l_cardigan_2', 'Mocassini marroni', 'Alohas', 115.5, '', foto: 'https://cdn.shopify.com/s/files/1/0762/7039/files/aven-patent-brown-leather-loafers-6.jpg?width=500', url: 'https://alohas.com/products/aven-patent-brown-leather-loafers'),
   ]),
   Prodotto('l_denim', 'Denim e pantaloni écru', 'Laagam · Colorful Standard · Thinking Mu · Superga', 384.85, '', img: 'denim', pezzi: ['giacca_denim', 'tshirt_bianca', 'pantaloni_bianchi', 'mocassini_marroni'], articoli: [
@@ -301,7 +301,8 @@ class Store extends ChangeNotifier {
   }
 
   // ---- derived
-  Capo? capo(String id) => capi.where((c) => c.id == id).firstOrNull;
+  Capo? prestito; // a garment the user may buy: pairings can use it, the wardrobe does not own it
+  Capo? capo(String id) => capi.where((c) => c.id == id).firstOrNull ?? (prestito?.id == id ? prestito : null);
   Outfit? look(String? id) => outfit.where((o) => o.id == id).firstOrNull;
   /// Notices for the bell, following the switches in Notifiche. The key changes with the content, so news counts as unread again.
   List<({String tipo, String chiave, String titolo, String testo})> get notifiche {

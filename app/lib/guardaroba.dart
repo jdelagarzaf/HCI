@@ -469,9 +469,11 @@ class CartaProdotto extends StatelessWidget {
   final Prodotto p;
   final double h;
   const CartaProdotto(this.p, {super.key, this.h = 130});
+  void _apri() => p.articoli.isEmpty ? js('open', [p.url]).ignore() : apriProdotto(p);
   @override
   Widget build(BuildContext context) => Carta(
         pad: const EdgeInsets.all(12),
+        onTap: _apri,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
             height: h,
@@ -487,7 +489,7 @@ class CartaProdotto extends StatelessWidget {
           Text(p.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(13, 600)),
           Text('${p.euro} · ${p.brand}', maxLines: 1, overflow: TextOverflow.ellipsis, style: t(11.5, 400, C.testo)),
           const SizedBox(height: 8),
-          p.articoli.isEmpty ? Btn('Vai al negozio', h: 34, fs: 12, onTap: () => js('open', [p.url]).ignore()) : Btn('Vedi i ${p.articoli.length} capi', h: 34, fs: 12, onTap: () => apriProdotto(p)),
+          Btn(p.articoli.isEmpty ? 'Vai al negozio' : 'Vedi i ${p.articoli.length} capi', h: 34, fs: 12, onTap: _apri),
         ]),
       );
 }
