@@ -31,7 +31,9 @@ class Shopping extends StatelessWidget {
               ]),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          riga(L.heart, 'Desideri', switch (app.quantiDesideri) { 0 => 'Qui trovi ciò che salvi', 1 => '1 salvato', final n => '$n salvati' }, () => go(const Salvati(sez: 0))),
+          const SizedBox(height: 6),
           Text('I tuoi capi all’ultima moda', style: t(20, 700)),
           sez('Nuovi capi da abbinare', 'Prodotti veri: dalla scheda apri la pagina del negozio.'),
           fila(140, [for (final p in app.capiShop) if (!app.scartati.contains(p.id)) carta(FotoProdotto(p), '${p.nome} · ${p.brand}', () => apriProdotto(p))]),
@@ -96,7 +98,7 @@ class Simili extends StatelessWidget {
             toast('Capo scartato · tolto dai suggerimenti');
           })),
           const SizedBox(width: 8),
-          Expanded(child: Btn('Alla wishlist', icon: L.heart, tono: Tono.chiaro, fs: 13, onTap: () {
+          Expanded(child: Btn('Nei Desideri', icon: L.heart, tono: Tono.chiaro, fs: 13, onTap: () {
             salvaFoto(c, img).ignore();
             c.deposito = true; // wished, not owned: out of outfits and counts, visible in Salvati > Desideri
             if (!c.tag.contains('Desiderio')) c.tag.add('Desiderio');

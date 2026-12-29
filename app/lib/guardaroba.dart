@@ -46,6 +46,7 @@ class _GuardarobaState extends State<Guardaroba> {
             const SizedBox(height: 10),
             GrigliaCapi(trovati),
           ] else ...[
+            if (app.inAttesa case final l when l.isNotEmpty) riga(L.clock, 'In attesa · ${l.length}', l.length == 1 ? '“${l.first.nome}”: conferma o annulla' : 'Capi regalati o donati da confermare', () => go(const InAttesa())),
             griglia([
               for (final (i, n) in categorie.indexed)
                 if (i != 6 || !app.uomo || di(i).isNotEmpty) In(
@@ -115,7 +116,7 @@ class GrigliaCapi extends StatelessWidget {
             i: i % 8,
             child: Stack(fit: StackFit.expand, children: [
               CapoCard(c, w: double.infinity, h: double.infinity, on: sel.contains(c.id), box: onTap != null, onTap: () => onTap != null ? onTap!(c) : go(DettaglioCapo(c))),
-              if (c.lavare) const Positioned(left: 10, top: 10, child: Icon(L.washingMachine, size: 16, color: C.bordeaux)),
+              if (c.attesa.isNotEmpty) const Positioned(left: 10, top: 10, child: Icon(L.clock, size: 16, color: C.bordeaux, semanticLabel: 'In attesa')) else if (c.lavare) const Positioned(left: 10, top: 10, child: Icon(L.washingMachine, size: 16, color: C.bordeaux)),
               if (c.salvato && onTap == null) const Positioned(right: 10, top: 10, child: Icon(L.heart, size: 16, color: C.bordeaux)),
             ]),
           );
@@ -135,7 +136,7 @@ class _CategoriaState extends State<Categoria> {
   int f = 0;
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
-        final l = [for (final c in app.attivi) if (c.cat == widget.cat && (widget.casa == null || c.casa == widget.casa) && switch (f) { 1 => c.salvato, 2 => c.lavare, 3 => c.fermoGiorni > 90, _ => true }) c];
+        final l = [for (final c in app.attivi) if (c.cat == widget.cat && (widget.casa == null || c.casa == widget.casa) && switch (f) { 1 => c.salvato, 2 => c.lavare, 3 => app.fermi.contains(c), _ => true }) c];
         return Pagina(titolo: app.categoria(widget.cat), children: [
           SizedBox(height: 32, child: ListView(scrollDirection: Axis.horizontal, children: [for (final (i, n) in const ['Tutti', 'Salvati', 'Da lavare', 'Fermi'].indexed) Padding(padding: const EdgeInsets.only(right: 8), child: ChipX(n, pieno: true, on: f == i, onTap: () => setState(() => f = i)))])),
           const SizedBox(height: 16),
@@ -184,12 +185,13 @@ class DettaglioCapo extends StatelessWidget {
               toast('Tolto dai desideri', undo: u, icon: L.heart);
             }),
           ] else ...[
+          if (c.attesa.isNotEmpty) ...[CartaAttesa(c, onVia: () => nav.currentState!.pop()), const SizedBox(height: 10)],
           Row(children: [stat('${c.volte}', 'volte indossato'), const SizedBox(width: 8), stat(c.ultimoTxt, 'ultimo uso'), const SizedBox(width: 8), stat(c.casa.isEmpty ? '—' : c.casa, 'dove si trova')]),
           const SizedBox(height: 10),
           Row(children: [
             Expanded(child: Btn('Modifica', icon: L.penLine, tono: Tono.chiaro, onTap: () => go(ModificaCapo(c), bar: false))),
-            const SizedBox(width: 10),
-            Expanded(child: Btn('Seconda vita', icon: L.refreshCw, tono: Tono.chiaro, fs: 13, onTap: () => secondaVita(c))),
+            if (c.attesa.isEmpty) const SizedBox(width: 10),
+            if (c.attesa.isEmpty) Expanded(child: Btn('Seconda vita', icon: L.refreshCw, tono: Tono.chiaro, fs: 13, onTap: () => secondaVita(c))),
           ]),
           const SizedBox(height: 10),
           Row(children: [
@@ -310,7 +312,7 @@ class _CambioStagioneState extends State<CambioStagione> {
   late final Set<String> via = {for (final c in app.posseduti) if (c.stag.isNotEmpty && !c.stag.contains(st)) c.id};
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
-        final fer = app.fermi, l = [for (final c in app.posseduti) if (!fer.contains(c)) c]; // undecided garments stay out of both lists
+        final fer = app.fermi, l = [for (final c in app.posseduti) if (!fer.contains(c) && c.attesa.isEmpty) c]; // undecided and pending garments stay out of both lists
         final tieni = [for (final c in l) if (!via.contains(c.id)) c], metti = [for (final c in l) if (via.contains(c.id)) c];
         Widget fila(List<Capo> l) => SizedBox(height: 130, child: ListView.builder(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: l.length, itemBuilder: (_, i) => Padding(padding: const EdgeInsets.only(right: 9), child: CapoCard(l[i], onTap: () => setState(() => via.contains(l[i].id) ? via.remove(l[i].id) : via.add(l[i].id))))));
         Widget sez(String a, String b, List<Capo> l) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$a · ${l.length}', style: t(16, 700)), Text(b, style: t(12, 400, C.testo)), const SizedBox(height: 10), l.isEmpty ? Text('Niente qui', style: t(13, 400, C.testo)) : fila(l), const SizedBox(height: 14)]);

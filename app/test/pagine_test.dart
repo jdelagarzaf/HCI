@@ -39,7 +39,7 @@ void main() {
     'ScegliProva': () => ScegliProva(app.proposte().first), 'Categoria': () => const Categoria(0),
     'DettaglioCapo': () => DettaglioCapo(app.capo('trench')!), 'ModificaCapo': () => ModificaCapo(app.capo('trench')!), 'CapoAggiunto': () => CapoAggiunto(app.capo('trench')!, () {}),
     'CambioStagione': () => const CambioStagione(), 'CapiFermi': () => const CapiFermi(), 'DaLavare': () => const DaLavare(), 'ScegliDaLavare': () => const ScegliDaLavare(), 'Salvati': () => const Salvati(),
-    'Riuso': () => Riuso(app.capo('trench')!), 'Vendi': () => Vendi(app.capo('trench')!), 'Regala': () => Regala(app.capo('trench')!), 'Dona': () => Dona(app.capo('trench')!),
+    'Riuso': () => Riuso(app.capo('trench')!), 'Vendi': () => Vendi(app.capo('trench')!), 'Regala': () => Regala(app.capo('trench')!), 'Dona': () => Dona(app.capo('trench')!), 'InAttesa': () { app.capo('trench')!..attesa = 'dono'..aChi = 'a Caritas'; return const InAttesa(); },
     'Profilo': () => const Profilo(), 'Case_': () => const Case_(), 'OutfitIndossati': () => const OutfitIndossati(), 'Preferenze': () => const Preferenze(), 'Armocromia': () => const Armocromia(),
     'ScopriStagione': () => const ScopriStagione(), 'Dispositivi': () => const Dispositivi(), 'Notifiche': () => const Notifiche(), 'CentroNotifiche': () => const CentroNotifiche(), 'Privacy': () => const Privacy(), 'Aiuto': () => const Aiuto(),
     'ImpostaIa': () => const ImpostaIa(), 'PaginaMeteo': () => const PaginaMeteo(), 'Benvenuto': () => const Benvenuto(), 'Accesso': () => const Accesso(nuovo: true), 'Setup': () => const Setup(), 'CaricaCapi': () => const CaricaCapi(),

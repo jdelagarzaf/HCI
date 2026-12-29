@@ -27,11 +27,13 @@ class Capo {
   int cat, volte, usi, ultimo; // usi = wears since last wash; ultimo = last worn (epoch ms, 0 = never)
   List<String> stag, occ, dress, tag;
   bool salvato, lavare, deposito, foto;
-  Capo({required this.id, required this.nome, required this.cat, this.pk = 'tee', this.hex = 'cccccc', this.casa = '', this.taglia = 'M', this.brand = '', this.volte = 0, this.usi = 0, this.ultimo = 0, List<String>? stag, List<String>? occ, List<String>? dress, List<String>? tag, this.salvato = false, this.lavare = false, this.deposito = false, this.foto = false})
+  String attesa, aChi; // 'regalo' or 'dono' proposed and not confirmed yet, and to whom
+  Capo({required this.id, required this.nome, required this.cat, this.pk = 'tee', this.hex = 'cccccc', this.casa = '', this.taglia = 'M', this.brand = '', this.volte = 0, this.usi = 0, this.ultimo = 0, List<String>? stag, List<String>? occ, List<String>? dress, List<String>? tag, this.salvato = false, this.lavare = false, this.deposito = false, this.foto = false, this.attesa = '', this.aChi = ''})
       : stag = stag ?? [], occ = occ ?? [], dress = dress ?? [], tag = tag ?? [];
-  factory Capo.from(Map m) => Capo(id: m['id'], nome: m['n'], cat: m['c'], pk: m['pk'], hex: m['hx'], casa: m['ca'], taglia: m['t'], brand: m['b'] ?? '', volte: m['v'], usi: m['u'], ultimo: m['l'], stag: [...m['s']], occ: [...m['o']], dress: [...m['d']], tag: [...m['tg']], salvato: m['sv'], lavare: m['lv'], deposito: m['dp'], foto: m['f']);
-  Map toJson() => {'id': id, 'n': nome, 'c': cat, 'pk': pk, 'hx': hex, 'ca': casa, 't': taglia, 'b': brand, 'v': volte, 'u': usi, 'l': ultimo, 's': stag, 'o': occ, 'd': dress, 'tg': tag, 'sv': salvato, 'lv': lavare, 'dp': deposito, 'f': foto};
+  factory Capo.from(Map m) => Capo(id: m['id'], nome: m['n'], cat: m['c'], pk: m['pk'], hex: m['hx'], casa: m['ca'], taglia: m['t'], brand: m['b'] ?? '', volte: m['v'], usi: m['u'], ultimo: m['l'], stag: [...m['s']], occ: [...m['o']], dress: [...m['d']], tag: [...m['tg']], salvato: m['sv'], lavare: m['lv'], deposito: m['dp'], foto: m['f'], attesa: m['at'] ?? '', aChi: m['ac'] ?? '');
+  Map toJson() => {'id': id, 'n': nome, 'c': cat, 'pk': pk, 'hx': hex, 'ca': casa, 't': taglia, 'b': brand, 'v': volte, 'u': usi, 'l': ultimo, 's': stag, 'o': occ, 'd': dress, 'tg': tag, 'sv': salvato, 'lv': lavare, 'dp': deposito, 'f': foto, 'at': attesa, 'ac': aChi};
   bool get desiderato => tag.contains('Desiderio'); // wished, not owned
+  bool get libero => !lavare && !deposito && attesa.isEmpty; // can go in a proposal
   int get fermoGiorni => ultimo == 0 ? 0 : (DateTime.now().millisecondsSinceEpoch - ultimo) ~/ giorno;
   String get slot => switch (cat) { 0 => 'fuori', 1 => 'sotto', 4 => 'scarpe', 6 => 'abito', 5 => pk == 'hat' ? 'testa' : 'borsa', _ => 'sopra' };
   String get ultimoTxt {
@@ -433,6 +435,7 @@ class Store extends ChangeNotifier {
   /// The user's garments, stored ones included: no wishes, no demo garments of the other profile.
   List<Capo> get posseduti => [for (final c in capi) if (!c.desiderato && !_nascosto(c)) c];
   List<Capo> get desiderati => [for (final c in capi) if (c.desiderato) c];
+  int get quantiDesideri => desiderati.length + [...capiShop, ...lookShop].where((p) => desideri.contains(p.id)).length;
   List<Outfit> get looks => [for (final o in outfit) if (!_nascosta(o)) o];
   /// Shop products for the profile; without a choice, or with "Altro", both lines.
   List<Prodotto> get capiShop => [if (!uomo) ...negozio, if (sesso != 'Donna') ...negozioUomo];
@@ -440,7 +443,8 @@ class Store extends ChangeNotifier {
   String categoria(int i) => uomo && i == 1 ? 'Pantaloni' : categorie[i];
   List<Capo> get attivi => [for (final c in posseduti) if (!c.deposito) c];
   List<Capo> get daLavare => [for (final c in posseduti) if (c.lavare) c];
-  List<Capo> get fermi => [for (final c in attivi) if (c.fermoGiorni > 90) c]..sort((a, b) => b.fermoGiorni - a.fermoGiorni);
+  List<Capo> get inAttesa => [for (final c in posseduti) if (c.attesa.isNotEmpty) c];
+  List<Capo> get fermi => [for (final c in attivi) if (c.fermoGiorni > 90 && c.attesa.isEmpty) c]..sort((a, b) => b.fermoGiorni - a.fermoGiorni);
   List<Outfit> get miei => [for (final o in looks) if (o.mio) o];
   List<(String, Outfit)> get indossati => [for (final [g, id] in storia) if (look(id) case final o?) if (!_nascosta(o)) (g, o)];
   int get usatiPct => attivi.isEmpty ? 0 : (100 * attivi.where((c) => c.fermoGiorni <= 90).length / attivi.length).round();
@@ -451,7 +455,7 @@ class Store extends ChangeNotifier {
 
   /// Automatic proposals only: whatever the user picks by hand is never filtered.
   bool _adatto(Capo c) => !uomo || !(c.slot == 'abito' || c.pk == 'skirt');
-  bool _ok(Outfit o) => o.capi.every((id) => capo(id) != null) && !pezzi(o).any((c) => c.lavare || c.deposito);
+  bool _ok(Outfit o) => o.capi.every((id) => capo(id) != null) && pezzi(o).every((c) => c.libero);
 
   /// Looks for the current occasion: saved ones first, then generated so there are always three.
   List<Outfit> proposte() {
@@ -479,7 +483,7 @@ class Store extends ChangeNotifier {
     double voto(Capo c) => (c.occ.contains(occ) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (colori.any((k) => haTinta(c.nome, k)) ? .6 : 0) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
     final fissi = [for (final id in con) ?capo(id)];
     Capo? best(bool Function(Capo) f) {
-      final l = [for (final c in attivi) if (!c.lavare && _adatto(c) && f(c)) c];
+      final l = [for (final c in attivi) if (c.libero && _adatto(c) && f(c)) c];
       if (l.isEmpty) return null;
       final v = {for (final c in l) c: voto(c)};
       return l.reduce((a, b) => v[a]! >= v[b]! ? a : b);

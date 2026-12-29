@@ -41,6 +41,62 @@ void _via(Capo c, String msg) {
   toast(msg, undo: u);
 }
 
+/// Proposed, not gone yet: the garment waits in the wardrobe until the user confirms or cancels.
+void _aspetta(Capo c, String tipo, String aChi) {
+  final u = app.act(() => app.capo(c.id)
+    ?..attesa = tipo
+    ..aChi = aChi);
+  casaBase();
+  toast('“${c.nome}” è in attesa: lo trovi in Guardaroba', undo: u, icon: L.clock);
+}
+
+String _cosa(Capo c) => '${c.attesa == 'dono' ? 'Donazione' : 'Regalo'}${c.aChi.isEmpty ? '' : ' ${c.aChi}'}';
+
+/// What is pending and how to close it, in the garment page and in the list.
+class CartaAttesa extends StatelessWidget {
+  final Capo c;
+  final VoidCallback? onVia; // the page of the garment closes with it
+  const CartaAttesa(this.c, {super.key, this.onVia});
+  @override
+  Widget build(BuildContext context) => Carta(
+        bg: C.giallino,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            SizedBox(width: 56, height: 64, child: CapoImg(c)),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c.nome, style: t(15, 700)), Text(_cosa(c), style: t(12.5, 400, C.testo)), Text('In attesa di conferma', style: t(12.5, 600, C.bordeaux))])),
+          ]),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: Btn('Annulla', tono: Tono.chiaro, h: 42, fs: 13, onTap: () {
+              final u = app.act(() => c
+                ..attesa = ''
+                ..aChi = '');
+              toast('“${c.nome}” resta nel guardaroba', undo: u);
+            })),
+            const SizedBox(width: 8),
+            Expanded(child: Btn('Conferma', icon: L.check, h: 42, fs: 13, onTap: () {
+              final dono = c.attesa == 'dono', u = app.act(() => app.rimuovi(c.id));
+              onVia?.call();
+              toast('“${c.nome}” ${dono ? 'donato' : 'regalato'} e tolto dal guardaroba', undo: u);
+            })),
+          ]),
+        ]),
+      );
+}
+
+class InAttesa extends StatelessWidget {
+  const InAttesa({super.key});
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
+        final l = app.inAttesa;
+        return Pagina(titolo: 'Capi in attesa', sotto: 'Conferma quando il capo è andato via, oppure annulla per tenerlo. Intanto non lo propongo negli outfit.', children: [
+          for (final c in l) Padding(key: ValueKey(c.id), padding: const EdgeInsets.only(bottom: 12), child: CartaAttesa(c)),
+          if (l.isEmpty) Padding(padding: const EdgeInsets.all(40), child: Text('Nessun capo in attesa.', textAlign: TextAlign.center, style: t(15, 600))),
+        ]);
+      });
+}
+
 const _idee = [
   ('Gilet senza maniche', '30 min · facile · forbici e ago', ['Segna la linea delle spalle con il gesso.', 'Taglia le maniche lasciando 1 cm di margine.', 'Ripiega il bordo e fissalo con un punto nascosto.']),
   ('Toppe sui gomiti', '20 min · facile · scampoli', ['Ritaglia due ovali di 10 × 13 cm da uno scampolo.', 'Indossa il capo e segna il punto del gomito.', 'Cuci il contorno a punto festone.']),
@@ -103,13 +159,22 @@ class Vendi extends StatefulWidget {
 
 class _VendiState extends State<Vendi> {
   late int prezzo = const [42, 24, 9, 22, 38, 20, 35, 16][widget.c.cat];
-  late final testo = TextEditingController(text: '${widget.c.nome}${widget.c.brand.isEmpty ? '' : ' ${widget.c.brand}'}, taglia ${widget.c.taglia}. Indossato ${widget.c.volte} volte, ottime condizioni.');
+  late final testo = TextEditingController(text: '${widget.c.nome}${widget.c.brand.isEmpty ? '' : ' ${widget.c.brand}'}, taglia ${widget.c.taglia}. ${widget.c.volte == 0 ? 'Mai indossato' : 'Indossato ${widget.c.volte} volt${widget.c.volte == 1 ? 'a' : 'e'}'}.');
+  String? stato; // chosen by the seller: the ad never makes it up
+  late final stati = [if (widget.c.volte == 0) ...['Nuovo con cartellino', 'Nuovo senza cartellino'], 'Ottime', 'Buone', 'Discrete'];
+  static String _frase(String s) => s.startsWith('Nuovo') ? ' $s.' : ' $s condizioni.';
+  void _scegli(String s) => setState(() {
+        final prima = stato == null ? '' : _frase(stato!), ora = _frase(s);
+        testo.text = prima.isNotEmpty && testo.text.contains(prima) ? testo.text.replaceFirst(prima, ora) : '${testo.text.trimRight()}$ora';
+        stato = s;
+      });
   @override
   Widget build(BuildContext context) => Pagina(
         titolo: 'Vendi',
         bar: false,
         fondo: Column(children: [
-          Btn('Esporta annuncio Vinted', icon: L.externalLink, onTap: () async {
+          if (stato == null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Scegli lo stato del capo per completare l’annuncio.', style: t(12, 500, C.testo))),
+          Btn('Esporta annuncio Vinted', icon: L.externalLink, onTap: stato == null ? null : () async {
             await js('copy', ['${testo.text}\nPrezzo: €$prezzo']).catchError((_) => '');
             toast('Annuncio copiato: incollalo su Vinted', icon: L.copy);
             js('open', ['https://www.vinted.it/items/new']).ignore();
@@ -125,6 +190,8 @@ class _VendiState extends State<Vendi> {
             Column(children: [Text('€$prezzo', style: t(32, 700)), Text('Prezzo consigliato', style: t(12, 400, C.testo))]),
             Tondo(L.plus, label: 'Più', s: 42, onTap: () => setState(() => prezzo++)),
           ])),
+          etichetta('STATO DEL CAPO'),
+          Wrap(spacing: 8, runSpacing: 8, children: [for (final s in stati) ChipX(s, h: 38, on: stato == s, onTap: () => _scegli(s))]),
           etichetta('ANNUNCIO'),
           Carta(child: TextField(controller: testo, maxLines: 4, cursorColor: C.bordeaux, style: t(14), decoration: const InputDecoration.collapsed(hintText: 'Descrizione'))),
         ],
@@ -150,7 +217,7 @@ class _RegalaState extends State<Regala> {
           var r = sim ? 'no' : await js('share', ['Un regalo per te', testo.text, null]).catchError((_) => 'no');
           if (r == 'cancel') return;
           if (r == 'no') js('open', ['https://wa.me/?text=${Uri.encodeComponent(testo.text)}']).ignore();
-          if (await conferma('L’hai regalato?', 'Se la proposta è stata accettata, tolgo il capo dal guardaroba.', 'Sì, toglilo', no: 'Non ancora')) _via(widget.c, 'Capo regalato e tolto dal guardaroba');
+_aspetta(widget.c, 'regalo', const ['a tua sorella', 'a tua mamma', ''][a]);
         }),
         children: [
           SizedBox(height: 190, child: CapoImg(widget.c)),
@@ -178,7 +245,7 @@ class _DonaState extends State<Dona> {
         sotto: 'Scegli dove portarlo. Distanze di esempio: verifica gli orari sulla mappa.',
         bar: false,
         fondo: Column(children: [
-          Btn('Segna come donato', icon: L.handHeart, onTap: () => _via(widget.c, 'Capo donato e tolto dal guardaroba')),
+          Btn('Dona a questo ente', icon: L.handHeart, onTap: () => _aspetta(widget.c, 'dono', 'a ${enti[s].$1}')),
           const SizedBox(height: 10),
           Btn('Apri nella mappa', icon: L.mapPin, tono: Tono.chiaro, onTap: () => js('open', ['https://www.google.com/maps/search/${Uri.encodeComponent('${enti[s].$1} ${app.casa}')}']).ignore()),
         ]),

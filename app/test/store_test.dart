@@ -158,6 +158,19 @@ void main() {
     expect([app.desiderati.first.salvato, app.desiderati.first.deposito], [false, true]);
   });
 
+  test('a garment given away waits in the wardrobe, out of proposals, until confirmed or cancelled', () {
+    app.act(() => app.capo('maglione_navy')!..attesa = 'regalo'..aChi = 'a tua sorella');
+    app.load();
+    expect(app.inAttesa.map((c) => [c.id, c.aChi]), [['maglione_navy', 'a tua sorella']]);
+    expect([app.attivi.any((c) => c.id == 'maglione_navy'), app.fermi.any((c) => c.id == 'maglione_navy')], [true, false]);
+    for (final o in occasioni) {
+      app.occ = o;
+      expect(app.proposte().expand((x) => x.capi).contains('maglione_navy'), false, reason: o);
+    }
+    app.act(() => app.capo('maglione_navy')!..attesa = ''..aChi = '');
+    expect([app.inAttesa.length, app.fermi.any((c) => c.id == 'maglione_navy')], [0, true]);
+  });
+
   test('worn outfits are logged once a day and undo removes them', () {
     final n = app.indossati.length, u = app.act(() => app.indossa(app.look('oggi')!));
     app.indossa(app.look('lezione')!);

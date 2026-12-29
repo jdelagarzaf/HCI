@@ -50,7 +50,7 @@ class Ia {
 
   /// Picks garments for a request. Only names and ids of clean garments are sent.
   static Future<(String, Outfit?)?> stylist(String domanda, List<List<String>> storia) async {
-    final l = [for (final c in app.attivi) if (!c.lavare) c]..sort((a, b) => (b.casa == app.casa ? 1 : 0) - (a.casa == app.casa ? 1 : 0));
+    final l = [for (final c in app.attivi) if (c.libero) c]..sort((a, b) => (b.casa == app.casa ? 1 : 0) - (a.casa == app.casa ? 1 : 0));
     final m = await _json([
       {
         'role': 'system',
@@ -81,7 +81,7 @@ class Ia {
     final visti = <String, Capo>{};
     for (final id in m['capi'] is List ? m['capi'] as List : const []) {
       final c = app.capo('$id');
-      if (c != null && !c.lavare && !c.deposito) visti.putIfAbsent(c.slot, () => c);
+      if (c != null && c.libero) visti.putIfAbsent(c.slot, () => c);
     }
     if (visti.containsKey('abito')) {
       visti.remove('sopra');
