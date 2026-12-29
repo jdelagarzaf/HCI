@@ -493,13 +493,14 @@ class Pagina extends StatelessWidget {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context), kb = mq.viewInsets.bottom;
     final under = (bar ? 84.0 : 20.0) + mq.padding.bottom;
+    final aSinistra = titolo != null && !logo && !indietro_, titoloStile = t(27, 700).copyWith(height: 1.12); // main tabs: title in the header, next to bell and profile
     final testa = Padding(
       padding: EdgeInsets.fromLTRB(18, mq.padding.top + 8, 24, 0),
       child: SizedBox(
         height: 38,
         child: Row(children: [
           if (logo) const Padding(padding: EdgeInsets.only(left: 10), child: Logo()) else if (indietro_) Tap(scala: .86, label: 'Indietro', onTap: onBack ?? () => indietro(), child: Container(width: 34, height: 34, decoration: BoxDecoration(shape: BoxShape.circle, color: C.bg, border: Border.all(color: C.scuro)), child: const Icon(L.arrowLeft, size: 19, color: C.scuro))),
-          const Spacer(),
+          if (aSinistra) Expanded(child: Padding(padding: const EdgeInsets.only(left: 2), child: Semantics(header: true, child: Text(titolo!, maxLines: 1, overflow: TextOverflow.ellipsis, style: titoloStile)))) else const Spacer(),
           ?azione,
           if ((logo || !indietro_) && profilo && bar) Padding(padding: const EdgeInsets.only(right: 10), child: _campanella()),
           if (profilo) Tap(scala: .88, label: 'Profilo', onTap: () => apriProfilo(), child: iconaPersona(33)),
@@ -507,9 +508,9 @@ class Pagina extends StatelessWidget {
       ),
     );
     final list = [
-      if (titolo != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(titolo!, textAlign: TextAlign.center, style: t(27, 700).copyWith(height: 1.12))),
+      if (titolo != null && !aSinistra) Padding(padding: const EdgeInsets.only(top: 14), child: Text(titolo!, textAlign: TextAlign.center, style: titoloStile)),
       if (sotto != null) Padding(padding: const EdgeInsets.fromLTRB(10, 6, 10, 0), child: Text(sotto!, textAlign: TextAlign.center, style: t(13, 400, C.testo))),
-      if (titolo != null) const SizedBox(height: 16),
+      if (titolo != null && !aSinistra) const SizedBox(height: 16),
       ...children,
     ];
     return Material(

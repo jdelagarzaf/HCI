@@ -215,8 +215,8 @@ class _Saluto extends StatelessWidget {
 
 void scegliOccasione(Rect da) {
   var occ = app.occ, dr = app.dress;
-  final mie = app.occasioniMie;
-  var tutte = !mie.take(4).contains(occ);
+  final mie = app.occasioniMie, n = app.posti.where(occasioni.contains).length.clamp(4, occasioni.length);
+  var tutte = n == occasioni.length || !mie.take(n).contains(occ);
   final k = TextEditingController();
   foglio(da: da, (c) => StatefulBuilder(builder: (c, set) {
         void chat(String s) {

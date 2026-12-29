@@ -29,7 +29,7 @@ class _GuardarobaState extends State<Guardaroba> {
         final cat = [for (var i = 0; i < categorie.length; i++) if (i != 6 || !app.uomo || di(i).isNotEmpty) i];
         final mq = MediaQuery.of(context), righe = (cat.length / 2).ceil(), att = app.inAttesa, dep = app.nelDeposito, due = att.isNotEmpty && dep.isNotEmpty;
         final alta = ((mq.size.height - mq.padding.vertical - 142 - 192 - (due ? 50 : att.isNotEmpty || dep.isNotEmpty ? 84 : 0)) / righe - 8).clamp(62.0, 112.0); // 142 = header and tab bar, 192 = chips, search, buttons and gaps
-        return Pagina(indietro_: false, children: [
+        return Pagina(titolo: 'Guardaroba', indietro_: false, children: [
           const SizedBox(height: 8),
           Row(children: [
             ChipX('Tutti', pieno: true, on: casa == null, onTap: () => setState(() => casa = null)),

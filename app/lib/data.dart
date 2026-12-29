@@ -285,6 +285,13 @@ const palette = {
   'Inverno': [0xff111111, 0xffb0002a, 0xff1f3d8f, 0xfff3f4f8, 0xff006b54, 0xff5b1a6e, 0xffd6005f, 0xff8b98a8],
 };
 String _esa(int c) => (c & 0xffffff).toRadixString(16).padLeft(6, '0');
+/// Colours that suit each season of the colour analysis.
+const armocromie = {
+  'Primavera': ['Corallo', 'Pesca', 'Arancione', 'Vaniglia', 'Giallo', 'Menta', 'Lime', 'Beige', 'Cammello', 'Panna'],
+  'Estate': ['Azzurro', 'Denim', 'Navy', 'Lilla', 'Lavanda', 'Cipria', 'Rosa', 'Malva', 'Grigio'],
+  'Autunno': ['Mattone', 'Bordeaux', 'Terracotta', 'Ruggine', 'Senape', 'Ocra', 'Verde oliva', 'Beige', 'Cammello', 'Marrone', 'Cacao', 'Panna'],
+  'Inverno': ['Rosso', 'Verde', 'Blu', 'Navy', 'Viola', 'Prugna', 'Fucsia', 'Bianco', 'Grigio', 'Nero'],
+};
 
 class Store extends ChangeNotifier {
   String nome = '', email = '', casa = '', stagione = '', stagioneFatta = '', occ = 'Università', dress = '', sesso = '', eta = '';
@@ -516,7 +523,7 @@ class Store extends ChangeNotifier {
   /// How much a garment matches favourite colours (up to 2) and colour season (up to .8).
   double gusto(Capo c) => (_amato(c) ? 2 : 0) + _inPalette(c);
   bool _amato(Capo c) => colori.any((k) => haTinta(c.nome, k) || (tinte[k] != null && distanza(c.hex, _esa(tinte[k]!.$1)) < 30));
-  double _inPalette(Capo c) => (palette[stagione] ?? const <int>[]).any((k) => distanza(c.hex, _esa(k)) < 45) ? .8 : 0;
+  double _inPalette(Capo c) => (palette[stagione] ?? const <int>[]).any((k) => distanza(c.hex, _esa(k)) < 45) || (armocromie[stagione] ?? const <String>[]).any((k) => haTinta(c.nome, k)) ? .8 : 0;
 
   /// Season of the clothes for this temperature, as the user feels it.
   int get _gradi => meteo.ora + (freddo - 2) * 2;
@@ -528,7 +535,7 @@ class Store extends ChangeNotifier {
     if (p.isEmpty) return 0;
     double media(double Function(Capo) f) => p.fold(0.0, (a, c) => a + f(c)) / p.length;
     final n = p.where(_amato).length; // one or two garments in a favourite colour, not a head-to-toe look
-    return (s < 0 ? 0 : 2 - s * .3) + (n == 0 ? 0 : n <= 2 ? 1 + n / 2 : 1) + media(_inPalette) * 2 + (meteo.noto || freddo != 2 ? media((c) => c.stag.contains(_stagioneClima) ? 1.5 : 0) : 0);
+    return (s < 0 ? 0 : 2 - s * .3) + (n == 0 ? 0 : n <= 2 ? 1 + n / 2 : 1) + media(_inPalette) * 2 + (meteo.noto || freddo != 2 ? media((c) => c.stag.contains(_stagioneClima) ? 1.5 : 0) - (p.any((c) => c.slot == 'fuori') == _gradi < 17 ? 0 : 1) : 0);
   }
   String categoria(int i) => uomo && i == 1 ? 'Pantaloni' : categorie[i];
   List<Capo> get attivi => [for (final c in posseduti) if (!c.deposito) c];
@@ -570,7 +577,9 @@ class Store extends ChangeNotifier {
   /// Looks for the current occasion, best match with the user's answers first. Without a dresscode the demo looks
   /// follow the chosen styles; generated ones fill in so there are always three.
   List<Outfit> proposte() {
-    final r = [for (final o in looks) if (o.occ == occ && (dress.isEmpty || o.dress == dress) && _ok(o) && (o.mio || pezzi(o).every(_adatto)) && (dress.isNotEmpty || stili.isEmpty || stili.contains(o.dress) || !(_idComuni.contains(o.id) || _idUomo.contains(o.id)))) o];
+    final tutti = [for (final o in looks) if (o.occ == occ && (dress.isEmpty || o.dress == dress) && _ok(o) && (o.mio || pezzi(o).every(_adatto))) o];
+    bool suo(Outfit o) => dress.isNotEmpty || stili.isEmpty || stili.contains(o.dress) || !(_idComuni.contains(o.id) || _idUomo.contains(o.id));
+    final r = tutti.where(suo).toList();
     final ord = _ordina(r, _votoLook);
     // No look with a favourite colour: one place is left for a generated one that has it.
     final colorati = colori.isEmpty || r.any((o) => pezzi(o).any(_amato));
@@ -586,7 +595,7 @@ class Store extends ChangeNotifier {
       }
     }
     final l = _ordina(r, _votoLook);
-    r..clear()..addAll(l);
+    r..clear()..addAll(l)..addAll(_ordina(tutti.where((o) => !suo(o)).toList(), _votoLook).take(max(0, 3 - l.length))); // demo looks of other styles only fill the gaps
     for (final c in diOggi.reversed) {
       if (c.occ == occ && !r.any((o) => o.id == c.id)) r.insert(0, c);
     }

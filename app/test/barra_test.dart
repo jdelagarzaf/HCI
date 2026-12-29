@@ -145,6 +145,8 @@ void main() {
       expect(n, findsOneWidget);
       if (img.evaluate().isNotEmpty) expect(w.getCenter(n).dx, lessThan(w.getCenter(img.first).dx));
     }
+    final voci = [for (final x in w.widgetList<Tap>(find.descendant(of: find.byType(PageView).first, matching: find.byType(Tap)))) x.label];
+    expect([voci.first, voci.where((v) => v == 'Nessuno').length], ['Nessuno', 1]);
     await w.pumpWidget(const SizedBox());
     await w.pump(const Duration(seconds: 5));
   });
