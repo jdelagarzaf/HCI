@@ -32,9 +32,19 @@ const molla = Molla(), mollaDolce = Molla(.95);
 const _shadow = [BoxShadow(color: Color(0x1f450d1d), blurRadius: 5, offset: Offset(0, 3))];
 const ombra = [BoxShadow(color: Color(0x14450d1d), blurRadius: 14, offset: Offset(0, 5))];
 
+/// The back swipe starts within 32 px of the edge instead of 20: Flutter widens it by the left padding, which the page itself must not see.
+class _Pagina<R> extends CupertinoPageRoute<R> {
+  _Pagina({required super.builder, super.settings});
+  @override
+  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    final m = MediaQuery.of(context);
+    return MediaQuery(data: m.copyWith(padding: m.padding.copyWith(left: 32)), child: Builder(builder: (c) => super.buildTransitions(c, animation, secondaryAnimation, MediaQuery(data: m, child: child))));
+  }
+}
+
 final nav = GlobalKey<NavigatorState>();
 Future<R?> go<R>(Widget w, {bool bar = true, bool replace = false}) {
-  final r = CupertinoPageRoute<R>(builder: (_) => w, settings: RouteSettings(name: bar ? 'bar' : 'full'));
+  final r = _Pagina<R>(builder: (_) => w, settings: RouteSettings(name: bar ? 'bar' : 'full'));
   return replace ? nav.currentState!.pushReplacement(r) : nav.currentState!.push(r);
 }
 
@@ -155,6 +165,19 @@ class Tondo extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(duration: const Duration(milliseconds: 260), width: s, height: s, decoration: BoxDecoration(color: bg, shape: BoxShape.circle, border: Border.all(color: bordo)), child: AnimatedSwitcher(duration: const Duration(milliseconds: 260), transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: molla), child: c), child: Icon(icon, key: ValueKey(icon), size: s * .38, color: fg))),
       );
+}
+
+/// Send button of a text field: grey while there is nothing to send, then bordeaux.
+class Invio extends StatelessWidget {
+  final TextEditingController c;
+  final String label;
+  final ValueChanged<String> onTap;
+  const Invio(this.c, this.label, this.onTap, {super.key});
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: c, builder: (_, v, _) {
+        final on = v.text.trim().isNotEmpty, bg = on ? C.bordeaux : const Color(0xffd9d4d1);
+        return AnimatedScale(scale: on ? 1 : .88, duration: const Duration(milliseconds: 260), curve: molla, child: Tondo(L.send, label: label, s: 46, bg: bg, bordo: bg, fg: on ? Colors.white : C.testo, onTap: on ? () => onTap(c.text) : null));
+      });
 }
 
 class ChipX extends StatelessWidget {
@@ -302,7 +325,7 @@ class Campo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         height: h,
-        padding: const EdgeInsets.symmetric(horizontal: 17),
+        padding: EdgeInsets.only(left: 17, right: coda is Invio ? 4 : 17),
         decoration: BoxDecoration(color: C.crema, borderRadius: BorderRadius.circular(h / 2), border: Border.all(color: C.bordo)),
         child: Row(children: [
           if (icon != null) ...[Icon(icon, size: 18, color: C.bordeaux), const SizedBox(width: 11)],
@@ -587,7 +610,8 @@ class AvvisoView extends StatelessWidget {
 }
 
 // ---------- modals
-Future<R?> foglio<R>(WidgetBuilder b, {bool centro = false}) => nav.currentState!.push(PageRouteBuilder<R>(
+/// Comes up from the bottom; [centro] pops in the middle, [alto] slides down from the top.
+Future<R?> foglio<R>(WidgetBuilder b, {bool centro = false, bool alto = false}) => nav.currentState!.push(PageRouteBuilder<R>(
       opaque: false,
       barrierDismissible: true,
       barrierLabel: 'Chiudi',
@@ -599,10 +623,12 @@ Future<R?> foglio<R>(WidgetBuilder b, {bool centro = false}) => nav.currentState
         final mq = MediaQuery.of(c);
         final box = ConstrainedBox(constraints: BoxConstraints(maxHeight: mq.size.height - mq.padding.top - 40 - mq.viewInsets.bottom), child: Material(color: C.bg, clipBehavior: Clip.antiAlias, borderRadius: BorderRadius.circular(30), child: ListenableBuilder(listenable: app, builder: (_, _) => SingleChildScrollView(padding: const EdgeInsets.fromLTRB(22, 22, 22, 22), child: b(c)))));
         final p = EdgeInsets.fromLTRB(16, 0, 16, max(mq.viewInsets.bottom, mq.padding.bottom) + 14);
+        if (alto) return Padding(padding: EdgeInsets.fromLTRB(16, mq.padding.top + 10, 16, 0), child: Align(alignment: Alignment.topCenter, child: box));
         if (centro) return Padding(padding: p, child: Center(child: box));
         return Padding(padding: p, child: Align(alignment: Alignment.bottomCenter, child: _Trascina(child: box)));
       },
       transitionsBuilder: (_, a, _, w) {
+        if (alto) return SlideTransition(position: Tween(begin: const Offset(0, -1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic)), child: w);
         final m = CurvedAnimation(parent: a, curve: const Molla(.86), reverseCurve: Curves.easeInCubic);
         return centro ? FadeTransition(opacity: CurvedAnimation(parent: a, curve: const Interval(0, .4)), child: ScaleTransition(scale: Tween(begin: .88, end: 1.0).animate(m), child: w)) : SlideTransition(position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(m), child: w);
       },

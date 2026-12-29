@@ -328,7 +328,7 @@ class _ChatAIState extends State<ChatAI> {
           ]),
         ),
         SizedBox(height: 34, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 18), children: [for (final c in const ['Più elegante', 'Con il cappotto', 'Cambia colori', 'Per una serata']) Padding(padding: const EdgeInsets.only(right: 8), child: ChipX(c, onTap: () => _chiedi(c)))])),
-        Padding(padding: EdgeInsets.fromLTRB(18, 10, 18, (mq.viewInsets.bottom > 0 ? mq.viewInsets.bottom : mq.padding.bottom) + 12), child: Campo(k, 'Scrivi qui…', invio: true, onSubmit: _chiedi, coda: Tondo(L.send, label: 'Invia', s: 36, bg: C.bordeaux, fg: Colors.white, onTap: () => _chiedi(k.text)))),
+        Padding(padding: EdgeInsets.fromLTRB(18, 10, 18, (mq.viewInsets.bottom > 0 ? mq.viewInsets.bottom : mq.padding.bottom) + 12), child: Campo(k, 'Scrivi qui…', h: 56, invio: true, onSubmit: _chiedi, coda: Invio(k, 'Invia', _chiedi))),
       ]),
     );
   }

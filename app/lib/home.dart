@@ -205,7 +205,7 @@ void scegliOccasione() {
   var occ = app.occ, dr = app.dress;
   var tutte = !occasioni.take(4).contains(occ);
   final k = TextEditingController();
-  foglio(centro: true, (c) => StatefulBuilder(builder: (c, set) {
+  foglio(alto: true, (c) => StatefulBuilder(builder: (c, set) {
         void chat(String s) {
           if (s.trim().isEmpty) return;
           Navigator.pop(c);
@@ -224,7 +224,7 @@ void scegliOccasione() {
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [for (final d in dresscode) ChipX(d, h: 36, on: d == dr, onTap: () => set(() => dr = dr == d ? '' : d))]),
           const SizedBox(height: 18),
-          Campo(k, 'Scrivi qui…', icon: L.sparkles, h: 44, invio: true, onSubmit: chat, coda: Tondo(L.send, label: 'Chiedi a Relook AI', s: 32, bg: C.bordeaux, fg: Colors.white, onTap: () => chat(k.text))),
+          Campo(k, 'Scrivi qui…', icon: L.sparkles, h: 56, invio: true, onSubmit: chat, coda: Invio(k, 'Chiedi a Relook AI', chat)),
           const SizedBox(height: 14),
           Row(children: [
             Expanded(child: Btn('Annulla', tono: Tono.chiaro, onTap: () => Navigator.pop(c))),
@@ -234,7 +234,7 @@ void scegliOccasione() {
                 app.occ = occ;
                 app.dress = dr;
               });
-              Navigator.pop(c);
+              k.text.trim().isEmpty ? Navigator.pop(c) : chat(k.text); // text typed but not sent counts too
             })),
           ]),
         ]);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:relook/crea.dart';
 import 'package:relook/data.dart';
 import 'package:relook/guardaroba.dart';
 import 'package:relook/home.dart';
@@ -87,6 +88,42 @@ void main() {
       await w.pump(const Duration(seconds: 1));
       expect(find.text(o), findsOneWidget);
     }
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 5));
+  });
+  testWidgets('back swipe starts a little inside the edge, a short one springs back', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Text('prima')));
+    go(const Scaffold(body: Text('seconda')));
+    await w.pumpAndSettle();
+    await w.timedDragFrom(const Offset(27, 400), const Offset(90, 0), const Duration(milliseconds: 900));
+    await w.pumpAndSettle();
+    expect(find.text('seconda'), findsOneWidget);
+    await w.timedDragFrom(const Offset(27, 400), const Offset(300, 0), const Duration(milliseconds: 300));
+    await w.pumpAndSettle();
+    expect((find.text('seconda').evaluate().length, find.text('prima').evaluate().length), (0, 1));
+  });
+  testWidgets('Conferma also sends a text that was typed and not sent', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    app.reset();
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Scaffold()));
+    scegliOccasione();
+    await w.pump();
+    await w.pump(const Duration(seconds: 1));
+    Color sfondo() => w.widget<Tondo>(find.descendant(of: find.byType(Invio), matching: find.byType(Tondo))).bg;
+    expect(sfondo(), isNot(C.bordeaux));
+    await w.enterText(find.byType(TextField), 'cena elegante');
+    await w.pump(const Duration(seconds: 1));
+    expect(sfondo(), C.bordeaux);
+    await w.tap(find.text('Conferma'));
+    await w.pump(const Duration(seconds: 1));
+    await w.pump(const Duration(seconds: 1));
+    expect(find.byType(ChatAI), findsOneWidget);
+    expect(find.text('cena elegante'), findsOneWidget);
     await w.pumpWidget(const SizedBox());
     await w.pump(const Duration(seconds: 5));
   });
