@@ -9,7 +9,7 @@ import 'ponte.dart';
 import 'prova.dart';
 import 'ui.dart';
 
-const iconeOcc = {'Università': L.graduationCap, 'Ufficio': L.briefcase, 'Serata': L.moon, 'Sport': L.dumbbell, 'Aperitivo': L.martini, 'Festa': L.sparkles, 'Viaggio': L.plane, 'Cerimonia': L.church};
+const iconeOcc = {'Università': L.graduationCap, 'Ufficio': L.briefcase, 'Serata': L.moon, 'Sport': L.dumbbell, 'Aperitivo': L.martini, 'Festa': L.sparkles, 'Viaggio': L.plane, 'Cerimonia': L.church, 'Casa': L.house};
 
 class CreaOccasione extends StatefulWidget {
   const CreaOccasione({super.key});
@@ -18,7 +18,7 @@ class CreaOccasione extends StatefulWidget {
 }
 
 class _CreaOccasioneState extends State<CreaOccasione> {
-  String occ = app.occ, dr = 'Casual';
+  String occ = app.occ, dr = app.dress.isEmpty ? app.stileMio : app.dress;
   final testo = TextEditingController();
   @override
   Widget build(BuildContext context) => Pagina(
@@ -39,7 +39,7 @@ class _CreaOccasioneState extends State<CreaOccasione> {
         ]),
         children: [
           griglia([
-            for (final (i, o) in occasioni.indexed)
+            for (final (i, o) in app.occasioniMie.indexed)
               In(i: i, child: Scelta(o, icon: iconeOcc[o], on: occ == o, onTap: () => setState(() => occ = o))),
           ]),
           etichetta('DRESSCODE'),
@@ -83,7 +83,7 @@ class _ScegliCapiState extends State<ScegliCapi> {
             SizedBox(
               height: 128,
               child: Builder(builder: (_) {
-                final l = [for (final c in visti) if (c.slot == s) c]..sort((a, b) => (b.occ.contains(widget.occ) ? 1 : 0) - (a.occ.contains(widget.occ) ? 1 : 0));
+                final l = [for (final c in visti) if (c.slot == s) c]..sort((a, b) => ((b.occ.contains(widget.occ) ? 3 : 0) + app.gusto(b)).compareTo((a.occ.contains(widget.occ) ? 3 : 0) + app.gusto(a)));
                 return ListView.builder(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: l.length, itemBuilder: (_, i) => Padding(padding: const EdgeInsets.only(right: 9), child: CapoCard(l[i], box: true, on: sel[s]?.id == l[i].id, onTap: () => setState(() {
                       if (sel[s]?.id == l[i].id) {
                         sel.remove(s);
@@ -260,7 +260,7 @@ class _ChatAIState extends State<ChatAI> {
     final s = d.toLowerCase();
     String? trova(Map<String, String> m) => m.entries.where((e) => RegExp(e.key).hasMatch(s)).firstOrNull?.value;
     final occ = trova(const {'univers|lezione|esame': 'Università', 'uffici|lavor|colloqu|riunion': 'Ufficio', 'aperitiv': 'Aperitivo', 'serata|cena|appuntamento|sera': 'Serata', 'sport|palestr|corsa|allen': 'Sport', 'festa|complean|discotec': 'Festa', 'viagg|treno|aereo|weekend': 'Viaggio', 'cerimon|matrimon|laurea|battesim': 'Cerimonia'}) ?? app.occ;
-    final dr = trova(const {'elegant|raffinat|chic': 'Elegante', 'formal|colloqu|cerimon|matrimon': 'Formale', 'sport|comod|palestr': 'Sportivo', 'casual|semplic': 'Casual'}) ?? (app.dress.isEmpty ? 'Casual' : app.dress);
+    final dr = trova(const {'elegant|raffinat|chic': 'Elegante', 'formal|colloqu|cerimon|matrimon': 'Formale', 'sport|comod|palestr': 'Sportivo', 'casual|semplic': 'Casual'}) ?? (app.dress.isEmpty ? app.stileMio : app.dress);
     final col = RegExp('bordeaux|panna|denim|ner[oa]|bianc[oa]|verde|cammello|rosa|giall[oa]|blu|navy|grigi[oa]|ross[oa]|azzurr[oa]').firstMatch(s)?.group(0);
     final o = app.genera(occ, dr, seed: ++seed * 7 + DateTime.now().second, colore: col, cappotto: s.contains('cappotto') || s.contains('freddo'));
     if (o == null) return ('Per comporre un look mi servono più capi puliti nel guardaroba.', null);

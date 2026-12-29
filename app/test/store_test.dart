@@ -329,4 +329,90 @@ void main() {
     expect(tinte.length % 4, 0);
     expect(tinte.keys, containsAll(['Bordeaux', 'Panna', 'Denim', 'Nero', 'Bianco', 'Verde oliva', 'Cammello', 'Rosa', 'Giallo'])); // already saved by users
   });
+
+  group('sign-up answers', () {
+    List<Outfit> oggi(String occ, {List<String> stili = const [], List<String> colori = const []}) {
+      app.reset();
+      app.posti = [occ];
+      app.stili = [...stili];
+      app.colori = [...colori];
+      app.applicaQuestionario();
+      return app.proposte();
+    }
+
+    test('nothing is chosen on the user\'s behalf', () {
+      expect([app.stili, app.colori, app.posti, app.stagione], [[], [], [], '']);
+    });
+    test('Oggi opens on the main place, or on the one that fits the age', () {
+      app.posti = ['Aperitivo', 'Ufficio'];
+      app.applicaQuestionario();
+      expect(app.occ, 'Aperitivo');
+      expect(app.occasioniMie.take(2), ['Aperitivo', 'Ufficio']);
+      expect(app.occasioniMie.toSet(), occasioni.toSet());
+      app.posti = [];
+      app.eta = '35-44';
+      app.applicaQuestionario();
+      expect(app.occ, 'Ufficio');
+      app.eta = '18-24';
+      app.applicaQuestionario();
+      expect(app.occ, 'Università');
+    });
+    test('the default outfit has the chosen style, everywhere and for everyone', () {
+      for (final s in ['Donna', 'Uomo']) {
+        for (final o in occasioni) {
+          for (final d in dresscode) {
+            app.reset();
+            app.cambiaSesso(s);
+            app.posti = [o];
+            app.stili = [d];
+            app.applicaQuestionario();
+            final l = app.proposte();
+            expect(l, isNotEmpty, reason: '$s $o $d');
+            expect(l.every((x) => x.dress == d), true, reason: '$s $o $d');
+          }
+        }
+      }
+    });
+    test('favourite colours change the default outfit and show in it', () {
+      var cambiati = 0, con = 0, casi = 0, troppi = 0;
+      for (final o in occasioni) {
+        final neutro = oggi(o).first;
+        for (final k in ['Bordeaux', 'Verde', 'Nero', 'Azzurro']) {
+          final x = oggi(o, colori: [k]).first;
+          casi++;
+          if (x.capi.join() != neutro.capi.join()) cambiati++;
+          final n = app.pezzi(x).where((c) => app.gusto(c) >= 2).length;
+          if (n > 0) con++;
+          if (n > 3) troppi++;
+        }
+      }
+      expect(con / casi, greaterThan(.8), reason: '$con/$casi');
+      expect(troppi, 0); // an accent, not a uniform
+      expect(cambiati / casi, greaterThan(.4), reason: '$cambiati/$casi');
+    });
+    test('proposals do not change between one rebuild and the next', () {
+      for (final o in occasioni) {
+        final a = [for (final x in oggi(o, stili: ['Elegante', 'Casual'], colori: ['Blu'])) x.id];
+        expect([for (final x in app.proposte()) x.id], a, reason: o);
+      }
+    });
+    test('feeling the cold brings warmer clothes', () {
+      double caldi(int f) {
+        app.reset();
+        app.freddo = f;
+        final c = [for (final o in occasioni) ...(app..occ = o).proposte().expand(app.pezzi)];
+        return c.where((x) => x.stag.contains('Inverno')).length / c.length;
+      }
+      expect(caldi(0), greaterThan(caldi(4)));
+    });
+    test('sizes reach the demo garments, colours reach Shopping', () {
+      app.taglieTop = 'S · M';
+      app.tagliePant = '38';
+      app.taglieScarpe = '37';
+      app.applicaQuestionario();
+      expect([app.capo('trench')!.taglia, app.capo('jeans_blu')!.taglia, app.capo('chelsea')!.taglia, app.capo('borsa_gialla')!.taglia], ['S', '38', '37', 'Unica']);
+      app.colori = ['Bordeaux'];
+      expect(app.nuoviShop.first.id, 'p_sciarpa');
+    });
+  });
 }

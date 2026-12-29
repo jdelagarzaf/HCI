@@ -57,7 +57,7 @@ class Profilo extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Expanded(child: Text('PREFERENZE ATTIVE', style: t(10.5, 700).copyWith(letterSpacing: .7))), Text('Modifica ›', style: t(11.5, 600, C.bordeaux))]),
               const SizedBox(height: 10),
-              Wrap(spacing: 6, runSpacing: 8, children: [for (final x in app.stili) pill(x, true), pill('Armocromia: ${app.stagione}', false), if (app.colori.isNotEmpty) pill(app.colori.join(' · '), false), if (taglie.isNotEmpty) pill('Taglie: ${taglie.join(' · ')}', false)]),
+              Wrap(spacing: 6, runSpacing: 8, children: [for (final x in app.stili) pill(x, true), pill('Armocromia: ${app.stagione.isEmpty ? 'da scoprire' : app.stagione}', false), if (app.colori.isNotEmpty) pill(app.colori.join(' · '), false), if (taglie.isNotEmpty) pill('Taglie: ${taglie.join(' · ')}', false)]),
             ]),
           ),
           const SizedBox(height: 12),
@@ -399,6 +399,17 @@ Widget sceltaSesso(VoidCallback su) => Row(children: [
       ],
     ]);
 
+const _posti = [('Università', 'Università', L.graduationCap), ('Ufficio', 'Ufficio', L.briefcase), ('Serata', 'Serata', L.moon), ('Sport', 'Sport', L.dumbbell), ('Aperitivo', 'Aperitivo', L.martini), ('Viaggi', 'Viaggio', L.luggage), ('Cerimonie', 'Cerimonia', L.sparkles), ('Casa', 'Casa', L.house)];
+Widget sceltaPosti(VoidCallback su) => LayoutBuilder(
+      builder: (_, k) => Wrap(spacing: 10, runSpacing: 12, children: [
+        for (final (i, (n, id, ic)) in _posti.indexed)
+          SizedBox(width: (k.maxWidth - 10.5) / 2, child: In(i: i, child: Scelta(n, icon: ic, on: app.posti.contains(id), onTap: () {
+            app.posti.contains(id) ? app.posti.remove(id) : app.posti.add(id);
+            su();
+          }))),
+      ]),
+    );
+
 Widget sceltaEta(VoidCallback su) => LayoutBuilder(
       builder: (_, k) => Wrap(spacing: 10, runSpacing: 10, children: [
         for (final v in fasceEta)
@@ -548,11 +559,13 @@ class Preferenze extends StatefulWidget {
 
 class _PreferenzeState extends State<Preferenze> {
   void _s() => setState(() {});
+  final prima = app.occasioneMia;
   @override
   Widget build(BuildContext context) => Pagina(
         titolo: 'Preferenze di stile',
         bar: false,
         fondo: Btn('Salva preferenze', icon: L.check, onTap: () {
+          if (app.occasioneMia != prima) app.occ = app.occasioneMia; // Oggi follows a new main place
           app.save();
           indietro();
           toast('Preferenze salvate');
@@ -562,6 +575,8 @@ class _PreferenzeState extends State<Preferenze> {
           sceltaSesso(_s),
           etichetta('ETÀ'),
           sceltaEta(_s),
+          etichetta('DOVE VAI DI SOLITO'),
+          sceltaPosti(_s),
           etichetta('STILE'),
           scegliStili(app.stili, _s),
           etichetta('COLORI AMATI'),
@@ -570,19 +585,12 @@ class _PreferenzeState extends State<Preferenze> {
           sceltaTaglie(_s),
           const SizedBox(height: 10),
           etichetta('ARMOCROMIA'),
-          riga(L.palette, app.stagione, 'La tua stagione', () => go(const Armocromia(), bar: false).then((_) => mounted ? setState(() {}) : null)),
+          riga(L.palette, app.stagione.isEmpty ? 'Da scoprire' : app.stagione, 'La tua stagione', () => go(const Armocromia(), bar: false).then((_) => mounted ? setState(() {}) : null)),
           const SizedBox(height: 6),
           sliderFreddo(_s),
         ],
       );
 }
-
-const palette = {
-  'Primavera': [0xfff48c6c, 0xfff6c453, 0xff8bc168, 0xff5bc0bc, 0xffffb7a0, 0xfffbe3a2, 0xffe8604c, 0xffc89b5a],
-  'Estate': [0xffa7b8dc, 0xffd9a5b3, 0xff9bb0a0, 0xff836f96, 0xffc4cfe0, 0xffb7879a, 0xff6f87a8, 0xffe5d5dc],
-  'Autunno': [0xff994c21, 0xffb8821b, 0xff6b7532, 0xff6b1937, 0xff1d5b5a, 0xff8c3226, 0xffd3b282, 0xff4b3222],
-  'Inverno': [0xff111111, 0xffb0002a, 0xff1f3d8f, 0xfff3f4f8, 0xff006b54, 0xff5b1a6e, 0xffd6005f, 0xff8b98a8],
-};
 
 class Armocromia extends StatefulWidget {
   const Armocromia({super.key});
@@ -597,7 +605,7 @@ class _ArmocromiaState extends State<Armocromia> {
         titolo: 'La mia armocromia',
         bar: false,
         fondo: Column(children: [
-          Btn('Salva stagione', icon: L.check, onTap: () {
+          Btn('Salva stagione', icon: L.check, onTap: s.isEmpty ? null : () {
             app.act(() => app.stagione = s);
             indietro();
             toast('Stagione salvata: $s');

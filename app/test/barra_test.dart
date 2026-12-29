@@ -138,9 +138,40 @@ void main() {
     await w.pump(const Duration(seconds: 2));
     expect(w.takeException(), isNull);
     expect(find.text('Nessuno'), findsWidgets);
+    // first tile of the choices, left of the worn garment
+    final righe = find.byType(PageView);
+    for (var i = 0; i < righe.evaluate().length; i++) {
+      final n = find.descendant(of: righe.at(i), matching: find.text('Nessuno')), img = find.descendant(of: righe.at(i), matching: find.byType(CapoImg));
+      expect(n, findsOneWidget);
+      if (img.evaluate().isNotEmpty) expect(w.getCenter(n).dx, lessThan(w.getCenter(img.first).dx));
+    }
     await w.pumpWidget(const SizedBox());
     await w.pump(const Duration(seconds: 5));
   });
+  for (final (nome, wd, h, su, giu) in [('simulated iPhone', 402.0, 874.0, 52.0, 18.0), ('iPhone 14', 390.0, 844.0, 47.0, 34.0), ('iPhone SE', 375.0, 667.0, 20.0, 0.0), ('phone browser', 390.0, 664.0, 0.0, 0.0)]) {
+    testWidgets('wardrobe buttons show without scrolling: $nome', (w) async {
+      w.view.physicalSize = Size(wd, h);
+      w.view.devicePixelRatio = 1;
+      w.view.padding = FakeViewPadding(top: su, bottom: giu);
+      addTearDown(w.view.reset);
+      for (final s in ['Donna', 'Uomo']) {
+        for (final (dep, att) in [(false, false), if (h > 800) ...[(true, false), (false, true), (true, true)]]) {
+          app.reset();
+          app.cambiaSesso(s);
+          app.capo('trench')!.deposito = dep;
+          if (att) app.capo('chelsea')!.attesa = 'dono';
+          await w.pumpWidget(MaterialApp(navigatorKey: nav, home: Guardaroba(key: UniqueKey())));
+          await w.pump(const Duration(seconds: 2));
+          expect(w.takeException(), isNull);
+          for (final b in ['Cambio di stagione', 'Capi che non usi più']) {
+            expect(w.getBottomLeft(find.widgetWithText(Btn, b)).dy, lessThanOrEqualTo(h - giu - 84), reason: '$s $b $dep $att');
+          }
+        }
+      }
+      await w.pumpWidget(const SizedBox());
+      await w.pump(const Duration(seconds: 5));
+    });
+  }
 }
 
 void _barra() => testWidgets('tab bar shows after leaving onboarding', (w) async {
