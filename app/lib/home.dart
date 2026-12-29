@@ -195,12 +195,13 @@ class _Saluto extends StatelessWidget {
             label: 'Cambia occasione',
             onTap: () => scegliOccasione(posto(c)),
             child: Container(
-              height: 35,
-              padding: const EdgeInsets.symmetric(horizontal: 9),
-              decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(18)),
+              height: 38,
+              padding: const EdgeInsets.only(left: 14, right: 11),
+              decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(19)),
               child: FittedBox(
+                fit: BoxFit.scaleDown, // same size for every occasion, only very long names shrink
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  AnimatedSwitcher(duration: const Duration(milliseconds: 380), transitionBuilder: (w, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .5), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: molla)), child: w)), child: Text(app.occ, key: ValueKey(app.occ), style: const TextStyle(fontFamily: 'Playfair', fontWeight: FontWeight.w800, fontStyle: FontStyle.italic, fontSize: 22, color: C.bordeaux, height: 1.2))),
+                  AnimatedSwitcher(duration: const Duration(milliseconds: 380), transitionBuilder: (w, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .5), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: molla)), child: w)), child: Text(app.occ, key: ValueKey(app.occ), style: const TextStyle(fontFamily: 'Playfair', fontWeight: FontWeight.w700, fontStyle: FontStyle.italic, fontSize: 25, color: C.bordeaux, height: 1.2))),
                   const SizedBox(width: 5),
                   const Icon(L.chevronDown, size: 18, color: C.bordeaux),
                 ]),

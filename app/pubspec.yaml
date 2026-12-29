@@ -29,7 +29,7 @@ flutter:
         - {asset: assets/fonts/DMSans-700.ttf, weight: 700}
     - family: Playfair
       fonts:
-        - {asset: assets/fonts/Playfair-800i.ttf, weight: 800, style: italic}
+        - {asset: assets/fonts/Playfair-700i.ttf, weight: 700, style: italic}
     - family: Lucide
       fonts:
         - asset: assets/fonts/lucide.ttf
