@@ -10,6 +10,7 @@ import 'ui.dart';
 bool sim = false, standalone = false, ios = false;
 double safeTop = 0, safeBottom = 0;
 final collegato = ValueNotifier<String?>(null); // 'occhiali' | 'specchio'
+final idCollegato = ValueNotifier<String?>(null); // which of the user's devices it is
 String? provaId; // look currently on the avatar
 void Function(String where)? apri;
 VoidCallback? suCollegato, suRifiuto; // the second: "Non ora" on the glasses or the mirror
@@ -68,7 +69,6 @@ void ascolta() => onHost((m) {
       switch (m['type']) {
         case 'connected':
           collegato.value = m['device'];
-          app.act(() => app.dispositivi.contains(m['device']) ? null : app.dispositivi.add(m['device']));
           suRifiuto = null;
           suCollegato?.call();
         case 'disconnected':

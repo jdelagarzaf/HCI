@@ -80,6 +80,29 @@ class Casa {
   Map toJson() => {'n': nome, 'd': desc, 'a': lat, 'o': lon};
 }
 
+/// What each style looks like, by profile and age group (under 25, 25-44, 45 and over). Demo garments only.
+const _stiliDonna = [
+  {'Casual': 'felpa_panna jeans_chiari sneakers_bianche', 'Elegante': 'blazer_bordeaux tshirt_bianca gonna_plisse mocassini_neri', 'Formale': 'blazer_antracite camicia_bianca pantaloni_neri mocassini_bordeaux', 'Sportivo': 'zip_lime cargo_beige sneakers_running'},
+  {'Casual': 'giacca_denim tshirt_bianca pantaloni_bianchi sneakers_bianche', 'Elegante': 'trench_corto maglione_panna denim_indaco stivaletti_cuoio', 'Formale': 'blazer_antracite dolcevita_nero pantaloni_grigi decollete', 'Sportivo': 'felpa_zip_grigia tshirt_bianca cargo_verde sneakers_running'},
+  {'Casual': 'giacca_scamosciata maglione_sabbia jeans_scuri sneakers_bianche', 'Elegante': 'trench blusa_panna pantaloni_panna mocassini_bordeaux', 'Formale': 'cappotto_bordeaux abito_nero decollete', 'Sportivo': 'felpa_beige cargo_beige sneakers_blu'},
+];
+const _stiliUomo = [ // also for "Altro" and for who does not say: nothing here belongs to one sex only
+  {'Casual': 'varsity tshirt_bianca jeans_chiari sneakers_bianche', 'Elegante': 'giacca_scamosciata dolcevita_nero denim_indaco chelsea', 'Formale': 'blazer_antracite camicia_azzurra pantaloni_neri mocassini_neri', 'Sportivo': 'felpa_grigia cargo_verde sneakers_running'},
+  {'Casual': 'giacca_denim tshirt_bianca chino_beige sneakers_bianche', 'Elegante': 'cappotto_navy maglione_panna denim_indaco chelsea', 'Formale': 'blazer_antracite camicia_oxford pantaloni_grigi mocassini_bordeaux', 'Sportivo': 'felpa_zip_grigia tshirt_nera cargo_beige sneakers_blu'},
+  {'Casual': 'giacca_oliva polo_navy chino_beige mocassini_marroni', 'Elegante': 'trench maglione_navy pantaloni_marroni mocassini_neri', 'Formale': 'cappotto_marrone camicia_oxford pantaloni_grigi mocassini_neri', 'Sportivo': 'felpa_blu cargo_beige sneakers_blu'},
+];
+
+/// Glasses or mirror of the user. `tipo` is what the 3D room knows: 'occhiali' or 'specchio'.
+class Dispositivo {
+  final String id, tipo, nome;
+  const Dispositivo(this.id, this.tipo, this.nome);
+  factory Dispositivo.from(Map m) => Dispositivo(m['i'], m['t'], m['n']);
+  Map toJson() => {'i': id, 't': tipo, 'n': nome};
+}
+
+const tipiDispositivo = {'occhiali': ('Occhiali see-through', 'Il camerino nello spazio attorno a te'), 'specchio': ('Smart Mirror', 'Prova i look davanti allo specchio')};
+List<Dispositivo> _dispositiviIniziali() => [for (final e in tipiDispositivo.entries) Dispositivo(e.key, e.key, e.value.$1)];
+
 /// Shop item: not owned until bought.
 class Prodotto {
   final String id, nome, brand, capo;
@@ -305,7 +328,8 @@ class Store extends ChangeNotifier {
   List<Capo> capi = [];
   List<Outfit> outfit = [];
   List<Casa> case_ = [];
-  List<String> desideri = [], scartati = [], dispositivi = [];
+  List<String> desideri = [], scartati = [];
+  List<Dispositivo> dispositivi = _dispositiviIniziali();
   String? oggiId, oggiGiorno;
   Map<String, List<int>> prima = {}; // garments counted by today's confirmations: id -> [last use before, 1 if that put it in the wash list]
   List<List<String>> storia = []; // [day, outfit id], newest first: what was actually worn
@@ -389,10 +413,14 @@ class Store extends ChangeNotifier {
       if (_idCapi.contains(c.id) && c.taglia == (c.cat == 1 ? pd : c.cat == 4 ? sd : '')) c.taglia = c.cat == 1 ? pa : sa;
     }
   }
-  /// A preset look with its garments, also when the demo wardrobe is out.
-  static Outfit lookEsempio(String id) => [..._seedOutfit(), ..._seedUomo()].firstWhere((o) => o.id == id);
-  static List<Capo> capiDi(String id) => [for (final c in _demo) if (lookEsempio(id).capi.contains(c.id)) c];
   static final _demo = capiEsempio();
+  Map<String, String> get _stili => (sesso == 'Donna' ? _stiliDonna : _stiliUomo)[eta.isEmpty ? 1 : fasceEta.indexOf(eta) ~/ 2];
+
+  /// The garments that show [stile] to this user, also when the demo wardrobe is out.
+  List<Capo> esempioStile(String stile) => [for (final id in _stili[stile]!.split(' ')) _demo.firstWhere((c) => c.id == id)];
+
+  /// The garments seen in those pictures weigh a little in the proposals: what was chosen is what comes.
+  bool _daStile(Capo c, String stile) => (eta.isNotEmpty || sesso.isNotEmpty) && (_stili[stile]?.split(' ').contains(c.id) ?? false);
   static final _idCapi = {for (final c in capiEsempio()) c.id};
 
   void reset() {
@@ -414,7 +442,7 @@ class Store extends ChangeNotifier {
     taglieScarpe = '39';
     caricaEsempio();
     scartati = [];
-    dispositivi = [];
+    dispositivi = _dispositiviIniziali();
     chat = [];
     oggiId = oggiGiorno = null;
     prima = {};
@@ -423,7 +451,7 @@ class Store extends ChangeNotifier {
     avviato = casaAuto = false;
   }
 
-  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'sf': stagioneFatta, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'os': occasioniSue, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'pr': prima, 'chat': chat, 'nv': viste, 'mu': true};
+  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'sf': stagioneFatta, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'os': occasioniSue, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': const [], 'dv': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'pr': prima, 'chat': chat, 'nv': viste, 'mu': true};
   void _from(Map m) {
     sesso = m['sesso'] ?? ''; eta = m['eta'] ?? ''; storia = [for (final x in m['storia'] ?? const []) [...x]]; passati = {for (final e in ((m['pa'] ?? const {}) as Map).entries) e.key: {...e.value}};
     nome = m['nome']; email = m['email']; casa = m['casa']; stagione = m['stagione']; occ = m['occ']; dress = m['dress'];
@@ -437,7 +465,7 @@ class Store extends ChangeNotifier {
     for (final c in [...case_]) {
       if (const ['casa principale', 'casa genitori', 'casa al mare'].contains(c.desc)) eliminaCasa(c.nome, case_.where((x) => x.nome != c.nome).firstOrNull?.nome ?? '');
     }
-    desideri = [...m['des']]; scartati = [...m['sca']]; dispositivi = [...m['dis']];
+    desideri = [...m['des']]; scartati = [...m['sca']]; dispositivi = m['dv'] == null ? _dispositiviIniziali() : [for (final x in m['dv']) Dispositivo.from(x)];
     viste = [...?m['nv']];
     oggiId = m['oi']; oggiGiorno = m['og'];
     prima = {for (final e in ((m['pr'] ?? const {}) as Map).entries) e.key: [...e.value]};
@@ -529,6 +557,18 @@ class Store extends ChangeNotifier {
     return n;
   }
 
+  /// Adds a device; without a name it takes the one of its kind. Two devices never share a name.
+  Dispositivo aggiungiDispositivo(String tipo, String nome) {
+    final base = nome.trim().isEmpty ? tipiDispositivo[tipo]!.$1 : nome.trim();
+    var n = base;
+    for (var i = 2; dispositivi.any((d) => d.nome.toLowerCase() == n.toLowerCase()); i++) {
+      n = '$base $i';
+    }
+    final d = Dispositivo('d${DateTime.now().microsecondsSinceEpoch}', tipo, n);
+    dispositivi.add(d);
+    return d;
+  }
+
   void togliOccasione(String n) {
     occasioniSue.remove(n);
     if (occ == n) occ = occasioneMia;
@@ -539,7 +579,7 @@ class Store extends ChangeNotifier {
   String get stileMio => stili.firstOrNull ?? 'Casual';
 
   /// Changes whenever an answer that reorders the proposals changes.
-  String get gusti => '$stili$colori$stagione$freddo$sesso';
+  String get gusti => '$stili$colori$stagione$freddo$sesso$eta';
 
   /// How much a garment matches favourite colours (up to 2) and colour season (up to .8).
   double gusto(Capo c) => (_amato(c) ? 2 : 0) + _inPalette(c);
@@ -633,7 +673,7 @@ class Store extends ChangeNotifier {
     final r = Random(seed * 97 + occ.hashCode % 1000 + dress.hashCode % 100);
     final t = _gradi, st = _stagioneClima, come = occasioni.contains(occ) ? occ : occasioneSimile(occ), inCasa = come == 'Casa';
     var amati = 0; // garments in a favourite colour picked so far: the first counts in full, the second less, then no more
-    double voto(Capo c) => ((inCasa ? c.dress.contains('Casual') || c.dress.contains('Sportivo') : c.occ.contains(occ) || c.occ.contains(come)) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (_amato(c) ? const [2, .6, -2][min(amati, 2)] * pesoGusto : 0) + _inPalette(c) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
+    double voto(Capo c) => ((inCasa ? c.dress.contains('Casual') || c.dress.contains('Sportivo') : c.occ.contains(occ) || c.occ.contains(come)) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (_amato(c) ? const [2, .6, -2][min(amati, 2)] * pesoGusto : 0) + _inPalette(c) + (_daStile(c, dress) ? 1.5 : 0) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
     final fissi = [for (final id in con) ?capo(id)];
     Capo? best(bool Function(Capo) f) {
       final l = [for (final c in attivi) if (c.libero && _adatto(c) && f(c)) c];

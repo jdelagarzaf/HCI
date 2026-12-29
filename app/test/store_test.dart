@@ -444,6 +444,33 @@ void main() {
       expect(troppi, 0); // an accent, not a uniform
       expect(cambiati / casi, greaterThan(.4), reason: '$cambiati/$casi');
     });
+    test('style pictures follow sex and age, with garments that fit the style and the profile', () {
+      final viste = <String>{};
+      for (final s in ['Donna', 'Uomo', 'Altro']) {
+        app.cambiaSesso(s);
+        for (final e in ['', ...fasceEta]) {
+          app.eta = e;
+          for (final d in dresscode) {
+            final l = app.esempioStile(d);
+            expect(l.map((c) => c.slot).toSet(), containsAll(['scarpe', l.any((c) => c.slot == 'abito') ? 'abito' : 'sotto']), reason: '$s $e $d');
+            expect(l.map((c) => c.slot).toSet().length, l.length, reason: '$s $e $d');
+            expect(s == 'Uomo' && !l.every((c) => app.posseduti.any((x) => x.id == c.id)), false, reason: '$s $e $d');
+            viste.add('$s ${l.map((c) => c.id)}');
+          }
+        }
+      }
+      expect(viste.length, 36); // 3 profiles, 3 age groups, 4 styles
+    });
+    test('age changes what Oggi proposes', () {
+      Set<String> con(String e) {
+        app.reset();
+        app.cambiaSesso('Donna');
+        app.eta = e;
+        app.stili = ['Casual'];
+        return {for (final o in ['Aperitivo', 'Festa', 'Viaggio', 'Casa']) (app..occ = o).proposte().first.capi.join()};
+      }
+      expect(con('18-24'), isNot(con('55 o più')));
+    });
     test('proposals do not change between one rebuild and the next', () {
       for (final o in occasioni) {
         final a = [for (final x in oggi(o, stili: ['Elegante', 'Casual'], colori: ['Blu'])) x.id];

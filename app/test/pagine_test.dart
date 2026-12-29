@@ -11,7 +11,7 @@ import 'package:relook/icons.dart';
 import 'package:relook/main.dart';
 import 'package:relook/meteo.dart';
 import 'package:relook/onboarding.dart';
-import 'package:relook/ponte.dart' show suRifiuto;
+import 'package:relook/ponte.dart' show collegato, idCollegato, suRifiuto;
 import 'package:relook/profilo.dart';
 import 'package:relook/prova.dart';
 import 'package:relook/seconda_vita.dart';
@@ -121,6 +121,55 @@ void main() {
     expect(stessa.id, isNot(prima));
     await w.pumpWidget(const SizedBox());
     await w.pump(const Duration(seconds: 20));
+  });
+
+  testWidgets('devices can be added with a name, connected one by one and removed', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    app.reset();
+    Future<void> attendi() async {
+      await w.pump();
+      await w.pump(const Duration(seconds: 1));
+      await w.pump(const Duration(seconds: 1));
+    }
+
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Dispositivi()));
+    await attendi();
+    expect(find.text('Collega'), findsNWidgets(2));
+    await w.tap(find.text('Aggiungi dispositivo'));
+    await attendi();
+    await w.tap(find.descendant(of: find.byType(Scelta), matching: find.text('Smart Mirror')));
+    await w.enterText(find.byType(TextField), 'Specchio in camera');
+    await w.tap(find.text('Aggiungi'));
+    await attendi();
+    expect([for (final d in app.dispositivi) (d.tipo, d.nome)], [('occhiali', 'Occhiali see-through'), ('specchio', 'Smart Mirror'), ('specchio', 'Specchio in camera')]);
+    app.load(); // stays after a restart
+    expect(app.dispositivi.length, 3);
+    collegato.value = 'specchio';
+    idCollegato.value = app.dispositivi.last.id;
+    await attendi();
+    expect(find.text('Collegato · Scollega'), findsOneWidget); // the other mirror is not shown as connected
+    for (final n in ['Specchio in camera', 'Smart Mirror', 'Occhiali see-through']) {
+      await w.tap(find.byWidgetPredicate((x) => x is Tondo && x.label == 'Rimuovi $n'));
+      await attendi();
+      await w.tap(find.text('Rimuovi'));
+      await attendi();
+      expect(app.dispositivi.any((d) => d.nome == n), false);
+      expect(collegato.value, isNull);
+    }
+    expect(find.textContaining('Non hai dispositivi'), findsOneWidget);
+    app.load();
+    expect(app.dispositivi, isEmpty); // the initial ones do not come back
+    expect([app.aggiungiDispositivo('occhiali', '').nome, app.aggiungiDispositivo('occhiali', ' ').nome], ['Occhiali see-through', 'Occhiali see-through 2']);
+    app.dispositivi.clear();
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: ScegliProva(app.proposte().first)));
+    await attendi();
+    expect(find.text('Aggiungi dispositivo'), findsOneWidget);
+    expect(w.takeException(), isNull);
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 20));
+    app.reset();
   });
 
   testWidgets('a refusal on the glasses or the mirror closes the waiting page once', (w) async {

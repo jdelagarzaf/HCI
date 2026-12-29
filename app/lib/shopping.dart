@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'aggiungi.dart';
 import 'crea.dart';
@@ -12,35 +13,50 @@ class Shopping extends StatelessWidget {
   const Shopping({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, _) {
-        Widget fila(double h, List<Widget> l) => SizedBox(height: h, child: ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: l.length, separatorBuilder: (_, _) => const SizedBox(width: 12), itemBuilder: (_, i) => In(i: i, child: SizedBox(width: 112, child: l[i]))));
-        Widget sez(String a, String b) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 9), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a, style: t(16, 700)), const SizedBox(height: 2), Text(b, style: t(11.5, 400, C.testo))]));
-        Widget carta(Widget img, String nome, VoidCallback f) => Carta(pad: const EdgeInsets.fromLTRB(8, 9, 8, 8), r: 26, onTap: f, child: Column(children: [Expanded(child: img), const SizedBox(height: 5), SizedBox(height: 30, child: Text(nome, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: t(11.5, 500).copyWith(height: 1.25)))]));
-        return Pagina(titolo: 'Shopping', indietro_: false, children: [
-          const SizedBox(height: 14),
-          Tap(
-            scala: .98,
-            label: 'Controlla il prossimo acquisto',
-            onTap: () => go(const Verifica(), bar: false),
+        Widget fila(List<Widget> l) => ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: l.length, separatorBuilder: (_, _) => const SizedBox(width: 12), itemBuilder: (_, i) => In(i: i, child: SizedBox(width: 112, child: l[i])));
+        Widget sez(String a, String b, bool basso) => Padding(padding: EdgeInsets.fromLTRB(0, basso ? 8 : 12, 0, 7), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a, style: t(16, 700)), if (!basso) ...[const SizedBox(height: 2), Text(b, maxLines: 1, overflow: TextOverflow.ellipsis, style: t(11.5, 400, C.testo))]]));
+        Widget carta(Widget img, String nome, bool basso, VoidCallback f) => Carta(pad: const EdgeInsets.fromLTRB(8, 9, 8, 8), r: 26, onTap: f, child: Column(children: [Expanded(child: img), const SizedBox(height: 5), SizedBox(height: basso ? 16 : 30, child: Text(nome, textAlign: TextAlign.center, maxLines: basso ? 1 : 2, overflow: TextOverflow.ellipsis, style: t(11.5, 500).copyWith(height: 1.25)))]));
+        // The whole page fits the screen: banner and cards share the height left by the texts. It scrolls only when that would be too little.
+        final mq = MediaQuery.of(context), sotto = 92 + mq.padding.bottom; // tab bar
+        return Pagina(titolo: 'Shopping', indietro_: false, body: LayoutBuilder(builder: (_, k) {
+          final basso = k.maxHeight - sotto < 640, minimo = mq.textScaler.scale(480) + sotto;
+          final fotocamera = SizedBox(width: 130, child: Btn('Apri fotocamera', h: 32, fs: 12, onTap: () => go(const Verifica(), bar: false)));
+          return SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
             child: Container(
-              height: 206,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), image: const DecorationImage(image: AssetImage('assets/img/muro.webp'), fit: BoxFit.cover)),
-              child: Stack(children: [
-                SizedBox(width: 260, child: Text('Controlla il prossimo acquisto', style: t(23, 700).copyWith(height: 1.3))),
-                Align(alignment: Alignment.bottomRight, child: SizedBox(width: 130, child: Btn('Apri fotocamera', h: 32, fs: 12, onTap: () => go(const Verifica(), bar: false)))),
+              height: max(k.maxHeight, minimo),
+              padding: EdgeInsets.fromLTRB(20, 10, 20, sotto),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(
+                  flex: basso ? 5 : 9,
+                  child: Tap(
+                    scala: .98,
+                    label: 'Controlla il prossimo acquisto',
+                    onTap: () => go(const Verifica(), bar: false),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 18, vertical: basso ? 6 : 16),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), image: const DecorationImage(image: AssetImage('assets/img/muro.webp'), fit: BoxFit.cover)),
+                      child: basso
+                          ? Row(children: [Expanded(child: Text('Controlla il prossimo acquisto', maxLines: 2, style: t(17, 700).copyWith(height: 1.15))), const SizedBox(width: 10), fotocamera])
+                          : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                              Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.topLeft, child: Text('Controlla il prossimo acquisto', style: t(23, 700)))),
+                              Align(alignment: Alignment.bottomRight, child: fotocamera),
+                            ]),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                riga(L.heart, 'Desideri', switch (app.quantiDesideri) { 0 => 'Qui trovi ciò che salvi', 1 => '1 salvato', final n => '$n salvati' }, () => go(const Salvati(sez: 0))),
+                if (!basso) Text('Idee per il tuo guardaroba', style: t(20, 700)),
+                sez('Nuovi capi da abbinare', 'Diversi da quelli che hai già. Dalla scheda apri la pagina del negozio.', basso),
+                Expanded(flex: 10, child: fila([for (final p in app.nuoviShop) carta(FotoProdotto(p), basso ? p.nome : '${p.nome} · ${p.brand}', basso, () => apriProdotto(p))])),
+                sez('Outfit completi da acquistare', 'Tutti i capi sono da comprare, scelti per il tuo stile.', basso),
+                Expanded(flex: 10, child: fila([for (final p in app.lookShop) carta(FotoProdotto(p), p.nome, basso, () => apriProdotto(p))])),
+                Padding(padding: const EdgeInsets.only(top: 8), child: Text('Foto e prezzi dei negozi, letti il 29/12/2026: fa fede il loro sito. Relook non è affiliata.', textAlign: TextAlign.center, style: t(10.5, 400, C.testo))),
               ]),
             ),
-          ),
-          const SizedBox(height: 14),
-          riga(L.heart, 'Desideri', switch (app.quantiDesideri) { 0 => 'Qui trovi ciò che salvi', 1 => '1 salvato', final n => '$n salvati' }, () => go(const Salvati(sez: 0))),
-          const SizedBox(height: 6),
-          Text('Idee per il tuo guardaroba', style: t(20, 700)),
-          sez('Nuovi capi da abbinare', 'Diversi da quelli che hai già. Dalla scheda apri la pagina del negozio.'),
-          fila(140, [for (final p in app.nuoviShop) carta(FotoProdotto(p), '${p.nome} · ${p.brand}', () => apriProdotto(p))]),
-          sez('Outfit completi da acquistare', 'Tutti i capi sono da comprare, scelti per il tuo stile.'),
-          fila(140, [for (final p in app.lookShop) carta(FotoProdotto(p), p.nome, () => apriProdotto(p))]),
-          Padding(padding: const EdgeInsets.only(top: 14), child: Text('Foto e prezzi dei negozi, letti il 29/12/2026: fa fede il loro sito. Relook non è affiliata.', textAlign: TextAlign.center, style: t(11.5, 400, C.testo))),
-        ]);
+          );
+        }));
       });
 }
 
