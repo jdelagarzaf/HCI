@@ -214,10 +214,29 @@ class _RegalaState extends State<Regala> {
         sotto: 'A chi vuoi proporlo?',
         bar: false,
         fondo: Btn('Invia proposta', icon: L.send, onTap: () async {
+          if (a < 2) {
+            final chi = a == 0 ? 'a tua sorella' : 'a tua mamma';
+            var chiuso = false;
+            await foglio<void>(centro: true, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 52, height: 52, decoration: const BoxDecoration(color: Color(0xffe6f2f0), shape: BoxShape.circle), child: const Icon(L.circleCheck, size: 28, color: C.teal)),
+                  const SizedBox(height: 14),
+                  Text('Messaggio inviato!', textAlign: TextAlign.center, style: t(20, 700)),
+                  const SizedBox(height: 8),
+                  Text('La proposta per “${widget.c.nome}” è stata inviata $chi. Il capo resterà in attesa finché non confermi.', textAlign: TextAlign.center, style: t(14, 400, C.testo)),
+                  const SizedBox(height: 20),
+                  Btn('Ok', onTap: () {
+                    if (chiuso) return;
+                    chiuso = true;
+                    Navigator.pop(c);
+                  }),
+                ]));
+            _aspetta(widget.c, 'regalo', chi);
+            return;
+          }
           var r = sim ? 'no' : await js('share', ['Un regalo per te', testo.text, null]).catchError((_) => 'no');
           if (r == 'cancel') return;
           if (r == 'no') js('open', ['https://wa.me/?text=${Uri.encodeComponent(testo.text)}']).ignore();
-_aspetta(widget.c, 'regalo', const ['a tua sorella', 'a tua mamma', ''][a]);
+          _aspetta(widget.c, 'regalo', '');
         }),
         children: [
           SizedBox(height: 190, child: CapoImg(widget.c)),

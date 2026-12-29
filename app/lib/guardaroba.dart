@@ -25,10 +25,6 @@ class _GuardarobaState extends State<Guardaroba> {
         if (casa != null && !app.case_.any((c) => c.nome == casa)) casa = null;
         final trovati = q.text.trim().isEmpty ? null : app.cerca(q.text, deposito: true), lav = app.daLavare.length;
         List<Capo> di(int i) => [for (final c in app.attivi) if (c.cat == i && (casa == null || c.casa == casa)) c];
-        // The category cards take what is left of the screen, so the buttons below them show without scrolling.
-        final cat = [for (var i = 0; i < categorie.length; i++) if (i != 6 || !app.uomo || di(i).isNotEmpty) i];
-        final mq = MediaQuery.of(context), righe = (cat.length / 2).ceil(), att = app.inAttesa, dep = app.nelDeposito, due = att.isNotEmpty && dep.isNotEmpty;
-        final alta = ((mq.size.height - mq.padding.vertical - 142 - 192 - (due ? 50 : att.isNotEmpty || dep.isNotEmpty ? 84 : 0)) / righe - 8).clamp(62.0, 112.0); // 142 = header and tab bar, 192 = chips, search, buttons and gaps
         return Pagina(titolo: 'Guardaroba', indietro_: false, children: [
           const SizedBox(height: 8),
           Row(children: [
@@ -50,39 +46,35 @@ class _GuardarobaState extends State<Guardaroba> {
             const SizedBox(height: 10),
             GrigliaCapi(trovati),
           ] else ...[
-            if (due) Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [
-              Expanded(child: Btn('In attesa · ${att.length}', icon: L.clock, h: 42, fs: 13, tono: Tono.chiaro, onTap: () => go(const InAttesa()))),
-              const SizedBox(width: 10),
-              Expanded(child: Btn('Nel deposito · ${dep.length}', icon: L.archive, h: 42, fs: 13, tono: Tono.chiaro, onTap: () => go(const Deposito()))),
-            ])),
-            if (!due && att.isNotEmpty) riga(L.clock, 'In attesa · ${att.length}', att.length == 1 ? '“${att.first.nome}”: conferma o annulla' : 'Capi regalati o donati da confermare', () => go(const InAttesa())),
-            if (!due && dep.isNotEmpty) riga(L.archive, 'Nel deposito · ${dep.length}', 'Capi messi via con il cambio di stagione', () => go(const Deposito())),
-            griglia(gap: 8, [
-              for (final i in cat)
-                In(
+            if (app.inAttesa case final l when l.isNotEmpty) riga(L.clock, 'In attesa · ${l.length}', l.length == 1 ? '“${l.first.nome}”: conferma o annulla' : 'Capi regalati o donati da confermare', () => go(const InAttesa())),
+            if (app.nelDeposito case final l when l.isNotEmpty) riga(L.archive, 'Nel deposito · ${l.length}', 'Capi messi via con il cambio di stagione', () => go(const Deposito())),
+            griglia([
+              for (final (i, n) in categorie.indexed)
+                if (i != 6 || !app.uomo || di(i).isNotEmpty) In(
                   i: i,
                   child: Carta(
                     pad: EdgeInsets.zero,
                     onTap: () => go(Categoria(i, casa: casa)),
                     child: SizedBox(
-                      height: alta,
+                      height: 90,
                       child: Column(children: [
-                        const SizedBox(height: 6),
-                        Expanded(child: di(i).isEmpty ? const Icon(L.plus, color: C.bordo) : Center(child: CapoImg(di(i).firstWhere((c) => c.id == catCover[i], orElse: () => di(i).first)))),
                         const SizedBox(height: 4),
-                        Text(app.categoria(i), style: t(11, 600)),
-                        const SizedBox(height: 5),
+                        Expanded(child: di(i).isEmpty ? const Icon(L.plus, color: C.bordo) : Center(child: CapoImg(di(i).firstWhere((c) => c.id == catCover[i], orElse: () => di(i).first)))),
+                        const SizedBox(height: 2),
+                        Text(app.uomo ? app.categoria(i) : n, style: t(11, 600)),
+                        const SizedBox(height: 4),
                       ]),
                     ),
                   ),
                 ),
-            ]),
-            Btn('Cambio di stagione', h: 42, tono: Tono.chiaro, onTap: () => go(const CambioStagione(), bar: false)),
+            ], gap: 8),
+            const SizedBox(height: 2),
+            Btn('Cambio di stagione', h: 46, tono: Tono.chiaro, onTap: () => go(const CambioStagione(), bar: false)),
             const SizedBox(height: 8),
             Row(children: [
-              Expanded(child: Btn('$lav cap${lav == 1 ? 'o' : 'i'} a lavare', h: 42, tono: Tono.chiaro, onTap: () => go(const DaLavare()))),
+              Expanded(child: Btn('$lav cap${lav == 1 ? 'o' : 'i'} a lavare', h: 46, tono: Tono.chiaro, onTap: () => go(const DaLavare()))),
               const SizedBox(width: 10),
-              Expanded(child: Btn('Capi che non usi più', h: 42, tono: Tono.chiaro, fs: 13, onTap: () => go(const CapiFermi()))),
+              Expanded(child: Btn('Capi che non usi più', h: 46, tono: Tono.chiaro, fs: 13, onTap: () => go(const CapiFermi()))),
             ]),
           ],
         ]);
