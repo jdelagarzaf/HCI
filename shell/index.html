@@ -13,48 +13,53 @@ if (!new URLSearchParams(location.search).has('desktop') && (/iPhone|iPod|iPad|A
 </script>
 <link rel="stylesheet" href="./shell.css">
 <style>
-  :root{--fg:#e9e6e1;--dim:rgba(233,230,225,.55);--faint:rgba(233,230,225,.28);--line:rgba(233,230,225,.22);--bg:rgba(10,11,12,.58)}
-  .room{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg)}
+  /* 3D room chrome: the same paper, burgundy, round shapes and typeface as the app and the landing page */
+  :root{--carta:#fffcf7f0;--crema:#f8f1e7;--bordo:#d9c5bd;--linea:#ece2d8;--bx:#6b1937;--scuro:#450d1d;--testo:#6b5458;--ombra:0 6px 24px #450d1d2e}
+  .room,.room button{font-family:'DM Sans',system-ui,sans-serif;color:var(--scuro)}
   canvas{display:block}
-  .room button{font:inherit;color:inherit;background:none;border:1px solid var(--line);cursor:pointer;letter-spacing:.18em;text-transform:uppercase}
-  .room button:hover{border-color:var(--dim);background:rgba(255,255,255,.04)}
-  i.k{font-style:normal;display:inline-block;min-width:1.4em;padding:1px 5px;border:1px solid var(--faint);text-align:center;color:var(--dim);margin-right:10px;letter-spacing:0}
+  .room button{font-size:15px;font-weight:600;border:0;border-radius:32px;background:none;cursor:pointer;transition:transform .5s var(--spring),background .2s}
+  .room button:not(:disabled):active{transform:scale(.96)}
+  i.k{font-style:normal;font-weight:600;display:inline-block;box-sizing:border-box;min-width:26px;padding:3px 7px;border:1px solid var(--bordo);border-radius:9px;background:var(--crema);text-align:center;color:var(--scuro);margin-right:9px;font-size:12px}
 
-  #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;border:1px solid rgba(255,255,255,.7);pointer-events:none;transition:.15s;z-index:5}
-  #cross.hot{width:16px;height:16px;margin:-8px;background:rgba(255,255,255,.18);border-color:#fff}
+  #cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;box-sizing:border-box;border-radius:50%;background:#fffcf7;box-shadow:0 0 0 1.5px #6b193799;pointer-events:none;transition:width .15s,height .15s,margin .15s;z-index:5}
+  #cross.hot{width:20px;height:20px;margin:-10px;background:#fae59b99;box-shadow:0 0 0 2.5px var(--bx)}
 
-  #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(rgba(8,9,10,.74),rgba(8,9,10,.88));text-align:center;padding:16px;box-sizing:border-box;z-index:10}
-  #start .kicker{font-size:11px;color:var(--dim);letter-spacing:.08em;margin:0 0 22px}
-  #start h1{font-weight:300;letter-spacing:.42em;font-size:40px;margin:0 0 22px;padding-left:.42em}
-  #start .sub{font-size:13px;line-height:1.8;opacity:.85;margin:0 0 34px}
-  #start .label{font-size:11px;letter-spacing:.2em;color:var(--dim);margin:0 0 12px}
-  #enter{position:relative;width:244px;height:46px;font-size:12px;letter-spacing:.32em;overflow:hidden}
-  #enter .fill{position:absolute;inset:0;background:rgba(255,255,255,.09);transform:scaleX(0);transform-origin:left;transition:transform .2s}
-  #enter b{position:relative;font-weight:400}
-  #enter:disabled{cursor:default;color:var(--dim)}
-  #note{font-size:11px;color:var(--dim);margin:10px 0 22px;min-height:14px}
-  #quality{display:flex;gap:4px;justify-content:center;margin-bottom:22px}
-  #quality button{border-color:transparent;font-size:11px;padding:6px 10px;color:var(--dim)}
-  #quality button.on{border-color:var(--dim);color:var(--fg)}
-  #ctrlBtn{font-size:11px;padding:10px 18px;letter-spacing:.08em;text-transform:none}
-  #ctrlList{display:none;margin-top:14px;font-size:11px;color:var(--dim);line-height:2.3;letter-spacing:.1em;text-align:left}
+  #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fffcf7b8;padding:84px calc(16px + var(--dock,0px)) 16px 16px;box-sizing:border-box;z-index:10}
+  #start>div{width:420px;max-width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:32px 30px 26px;background:var(--carta);border:1px solid var(--linea);border-radius:32px;box-shadow:var(--ombra);text-align:center}
+  #start img{width:150px}
+  #start h1{font-size:27px;font-weight:700;line-height:1.15;margin:16px 0 8px;text-wrap:balance}
+  #start p{font-size:15px;line-height:1.5;color:var(--testo);margin:0 0 22px}
+  #enter{position:relative;width:100%;height:56px;overflow:hidden;font-size:16px;background:var(--bx)}
+  #enter:not(:disabled):hover{background:#862247}
+  #enter .fill{position:absolute;inset:0;background:#fff8ef2e;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+  #enter:not(:disabled) .fill{opacity:0}
+  #enter b{position:relative;font-weight:600;color:#fff8ef}
+  #enter:disabled{cursor:default}
+  #start .label{font-size:13px;margin:20px 0 7px}
+  #quality{display:flex;padding:4px;border-radius:32px;background:var(--crema);border:1px solid var(--linea)}
+  #quality button{flex:1;padding:9px 0;font-size:14px;color:var(--testo)}
+  #quality button.on{background:var(--bx);color:#fff8ef}
+  #ctrlBtn{margin-top:14px;padding:10px 18px;color:var(--bx)}#ctrlBtn:hover{background:var(--crema)}
+  #ctrlList{display:none;margin-top:8px;font-size:14px;color:var(--testo);line-height:2.3;text-align:left}
   #ctrlList.open{display:block}
 
   body:not(.in) #hud,body:not(.in) #cross{opacity:0}
-  #hud{position:fixed;transition:opacity .4s;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;font-size:11px;letter-spacing:.18em;color:var(--dim);pointer-events:none;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.6);z-index:4}
-  #hud .row{display:flex;align-items:center;justify-content:flex-end}
-  #hud .row b{font-weight:400;color:var(--fg)}
-  #hud .bar{display:inline-block;width:54px;height:8px;margin-left:10px;background:repeating-linear-gradient(90deg,var(--faint) 0 2px,transparent 2px 5px)}
-  #hud .bar s{display:block;height:100%;width:var(--v,0%);background:repeating-linear-gradient(90deg,var(--fg) 0 2px,transparent 2px 5px)}
-  #hud .fps{font-size:11px;color:var(--faint);margin-top:6px;text-align:right}
-  #hint{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);font-size:11px;letter-spacing:.22em;opacity:0;transition:opacity 1s;pointer-events:none;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.7);text-align:center;width:max-content;max-width:calc(100% - 32px);z-index:4}
-
-  #toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);padding:10px 16px;background:var(--bg);border:1px solid var(--line);font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:0;transition:.3s;pointer-events:none;max-width:calc(100% - 32px);z-index:6}
-  #fade{position:fixed;inset:0;background:#000;opacity:0;transition:opacity .38s;pointer-events:none;z-index:7}
-  #ask{position:fixed;left:50%;top:60%;transform:translateX(-50%);padding:16px 22px;background:var(--bg);border:1px solid var(--line);text-align:center;opacity:0;transition:.25s;pointer-events:none;letter-spacing:.16em;text-transform:uppercase;z-index:6}
-  #ask b{display:block;font-weight:400;font-size:13px;margin-bottom:10px}
-  #ask span{font-size:11px;color:var(--dim)}
-  @media (max-width:640px){#start h1{font-size:28px}#hud{right:12px;font-size:11px}}
+  #hud,#hint,#toast,#ask{background:var(--carta);border:1px solid var(--linea);box-shadow:var(--ombra)}
+  #hud{position:fixed;left:20px;bottom:20px;display:flex;flex-direction:column;gap:7px;padding:16px 18px;border-radius:24px;font-size:13.5px;color:var(--testo);pointer-events:none;transition:opacity .4s;z-index:4}
+  #hud .row{display:flex;align-items:center}
+  #hud .row b{font-size:17px;font-weight:700;color:var(--scuro);margin-bottom:3px}
+  #hud .bar{width:54px;height:7px;margin-left:10px;border-radius:4px;background:#6b19371f;overflow:hidden}
+  #hud .bar s{display:block;height:100%;width:var(--v,0%);border-radius:4px;background:var(--bx)}
+  #hud .fps{font-size:12px}
+  #hint,#toast,#ask{position:fixed;left:calc((100% - var(--dock,0px))/2);transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - var(--dock,0px) - 32px);opacity:0;pointer-events:none;text-align:center}
+  #hint{bottom:26px;padding:11px 20px;border-radius:32px;font-size:14px;font-weight:600;transition:opacity .4s;z-index:4}
+  #toast{top:84px;padding:14px 20px;border-radius:16px;background:#19615c;border:0;color:#fff;font-size:14.5px;font-weight:600;transition:opacity .3s;z-index:6}
+  #fade{position:fixed;inset:0;background:#fffcf7;opacity:0;transition:opacity .38s;pointer-events:none;z-index:7}
+  #ask{top:50%;padding:22px 24px;border-radius:28px;transition:opacity .25s;z-index:25} /* above the hand with the phone */
+  #ask b{display:block;font-size:19px;font-weight:700;margin-bottom:16px}
+  #ask span{display:flex;gap:10px;justify-content:center}
+  #ask button{padding:12px 20px;border:1px solid var(--bordo);background:var(--crema)}#ask button:first-child{background:var(--bx);border-color:var(--bx);color:#fff8ef}
+  @media (max-height:640px){#hud .row:nth-child(n+4){display:none}}
 </style>
 </head>
 <body>
@@ -67,14 +72,13 @@ if (!new URLSearchParams(location.search).has('desktop') && (/iPhone|iPod|iPad|A
   <details><summary>Crediti</summary>Avatar: “Michel” di arthur.bernard1620 e “Mitu girl” di TheMaxtor, Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, texture compresse. Arredi e cieli: Poly Haven, CC0. Animazioni: three.js examples. Icone: Lucide, ISC.</details>
 </main>
 <div class="room" id="room" hidden>
-<div id="cross"></div><div id="toast"></div><div id="ask"><b></b><span><i class="k">Y</i>sì &nbsp; <i class="k">N</i>no</span></div><div id="fade"></div>
+<div id="cross"></div><div id="toast"></div><div id="ask" role="dialog"><b></b><span><button id="askSi"><i class="k">Y</i>Sì, andiamo</button><button id="askNo"><i class="k">N</i>No</button></span></div><div id="fade"></div>
 
 <div id="hud">
   <div class="row"><b id="place">Camera</b></div>
   <div class="row"><i class="k">WASD</i>muovi</div>
   <div class="row"><i class="k">Q</i>visuale libera / telefono</div>
   <div class="row"><i class="k">F</i>siediti</div>
-  <div class="row"><i class="k">H</i>home</div>
   <div class="row"><i class="k">C</i>vista esterna</div>
   <div class="row"><i class="k">T</i>orario<span class="bar"><s id="todBar"></s></span></div>
   <div class="row"><i class="k">1–3</i>luoghi</div>
@@ -83,22 +87,23 @@ if (!new URLSearchParams(location.search).has('desktop') && (/iPhone|iPod|iPad|A
 </div>
 <div id="hint"></div>
 
-<div id="start">
-  <p class="kicker">Prova il tuo look in mixed reality</p>
-  <h1>RELOOK</h1>
-  <p class="sub">Una casa, un armadio, il tuo stile.<br>Collega gli occhiali o lo Smart Mirror dal telefono.</p>
+<div id="start"><div>
+  <img src="./logo.png" alt="Relook">
+  <h1>La tua casa, il tuo armadio</h1>
+  <p id="note">Collega gli occhiali o lo Smart Mirror dal telefono e prova i look addosso.</p>
   <button id="enter" disabled><div class="fill"></div><b>Caricamento</b></button>
-  <p id="note">WebGL · Three.js</p>
-  <div id="quality"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button></div>
-  <button id="ctrlBtn">Comandi +</button>
+  <div class="label" id="ql">Qualità grafica</div>
+  <div id="quality" role="group" aria-labelledby="ql"><button data-q="low">Bassa</button><button data-q="medium">Media</button><button data-q="high">Alta</button></div>
+  <button id="ctrlBtn" aria-expanded="false">Mostra i comandi</button>
   <div id="ctrlList">
     <div><i class="k">WASD</i>muovi · <i class="k">SHIFT</i>corri · trascina per guardare</div>
-    <div><i class="k">CLICK</i>tap / pinch su oggetti, interruttori, app</div>
-    <div><i class="k">F</i>siediti / alzati vicino a divano, sedie, letto · <i class="k">H</i>home visionOS · <i class="k">C</i>vista esterna</div>
+    <div><i class="k">CLICK</i>usa oggetti, interruttori, app</div>
+    <div><i class="k">F</i>siediti / alzati vicino a divano, sedie, letto</div>
+    <div><i class="k">Q</i>visuale libera · <i class="k">C</i>vista esterna</div>
     <div><i class="k">T</i>orario (o rotella)</div>
-    <div><i class="k">1</i>camera <i class="k">2</i>salotto <i class="k">3</i>negozio </div>
+    <div><i class="k">1</i>camera <i class="k">2</i>salotto <i class="k">3</i>negozio</div>
   </div>
-</div>
+</div></div>
 </div>
 <div id="roomLoad" hidden><i></i><span>Preparo la casa…</span></div>
 <nav id="bar3d" hidden><button id="esci3d">Esci dal 3D</button><span class="modi"><button id="usaTel" class="on">Usa il telefono</button><button id="vista">Visuale libera</button></span></nav>
