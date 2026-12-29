@@ -172,6 +172,32 @@ void main() {
     app.reset();
   });
 
+  testWidgets('every size is in sight at sign up, without scrolling', (w) async {
+    w.view.physicalSize = const Size(402, 874);
+    w.view.devicePixelRatio = 1;
+    w.view.padding = const FakeViewPadding(top: 52, bottom: 18);
+    addTearDown(w.view.reset);
+    app.reset();
+    await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Material(child: Setup())));
+    for (var i = 0; i < 6; i++) {
+      await w.tap(find.text('Continua'));
+      await w.pump(const Duration(milliseconds: 700));
+      await w.pump(const Duration(milliseconds: 700));
+    }
+    expect(find.text('Le tue taglie'), findsOneWidget);
+    expect(find.byType(Scelta).hitTestable(), findsNWidgets(8 + 11 + 14));
+    expect(w.getBottomLeft(find.text('47')).dy, lessThan(w.getTopLeft(find.widgetWithText(Btn, 'Continua')).dy));
+    await w.tap(find.text('XXS'));
+    await w.tap(find.text('3XL'));
+    await w.tap(find.text('47'));
+    await w.pump(const Duration(seconds: 1));
+    expect([app.taglieTop, app.taglieScarpe], ['XXS · M · 3XL', '39 · 47']);
+    expect(w.takeException(), isNull);
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 20));
+    app.reset();
+  });
+
   testWidgets('a refusal on the glasses or the mirror closes the waiting page once', (w) async {
     app.reset();
     await w.pumpWidget(MaterialApp(navigatorKey: nav, home: const Material(child: Text('base'))));

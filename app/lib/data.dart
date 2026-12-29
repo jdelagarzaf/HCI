@@ -57,7 +57,7 @@ class Capo {
 }
 
 /// Presets whose photo shows other garments than the listed ones: they are drawn from their pieces, also when already saved on the device.
-const _fotoDiverse = {'weekend', 'softblue', 'denim', 'uni_sport', 'blazer', 'cognac', 'uff_eleg', 'uff_form', 'aperitivo', 'ser_eleg', 'ser_form', 'spo_eleg', 'spo_sport', 'look1', 'look4'};
+const _fotoDiverse = {'colloquio', 'weekend', 'softblue', 'denim', 'uni_sport', 'blazer', 'cognac', 'uff_eleg', 'uff_form', 'aperitivo', 'ser_eleg', 'ser_form', 'spo_eleg', 'spo_sport', 'look1', 'look4'};
 
 class Outfit {
   String id, nome, occ, dress;
@@ -82,15 +82,37 @@ class Casa {
 
 /// What each style looks like, by profile and age group (under 25, 25-44, 45 and over). Demo garments only.
 const _stiliDonna = [
-  {'Casual': 'felpa_panna jeans_chiari sneakers_bianche', 'Elegante': 'blazer_bordeaux tshirt_bianca gonna_plisse mocassini_neri', 'Formale': 'blazer_antracite camicia_bianca pantaloni_neri mocassini_bordeaux', 'Sportivo': 'zip_lime cargo_beige sneakers_running'},
-  {'Casual': 'giacca_denim tshirt_bianca pantaloni_bianchi sneakers_bianche', 'Elegante': 'trench_corto maglione_panna denim_indaco stivaletti_cuoio', 'Formale': 'blazer_antracite dolcevita_nero pantaloni_grigi decollete', 'Sportivo': 'felpa_zip_grigia tshirt_bianca cargo_verde sneakers_running'},
-  {'Casual': 'giacca_scamosciata maglione_sabbia jeans_scuri sneakers_bianche', 'Elegante': 'trench blusa_panna pantaloni_panna mocassini_bordeaux', 'Formale': 'cappotto_bordeaux abito_nero decollete', 'Sportivo': 'felpa_beige cargo_beige sneakers_blu'},
+  {'Casual': 'felpa_panna jeans_chiari sneakers_bianche', 'Elegante': 'pelliccia abito_nero stivali_neri borsa_rossa', 'Formale': 'blazer_bordeaux camicia_bianca pantaloni_neri mocassini_neri', 'Sportivo': 'felpa_bianca cargo_verde sneakers_running'},
+  {'Casual': 'giacca_denim tshirt_bianca pantaloni_bianchi sneakers_bianche', 'Elegante': 'blusa_panna gonna_bordeaux decollete borsa_rossa', 'Formale': 'blazer_antracite camicia_bianca pantaloni_grigi decollete', 'Sportivo': 'felpa_zip_grigia tshirt_bianca cargo_verde sneakers_running'},
+  {'Casual': 'giacca_scamosciata maglione_sabbia jeans_scuri sneakers_bianche', 'Elegante': 'trench blusa_azzurra pantaloni_panna decollete borsa_azzurra', 'Formale': 'blazer_bordeaux blusa_panna pantaloni_grigi decollete', 'Sportivo': 'felpa_beige cargo_beige sneakers_blu'},
 ];
 const _stiliUomo = [ // also for "Altro" and for who does not say: nothing here belongs to one sex only
-  {'Casual': 'varsity tshirt_bianca jeans_chiari sneakers_bianche', 'Elegante': 'giacca_scamosciata dolcevita_nero denim_indaco chelsea', 'Formale': 'blazer_antracite camicia_azzurra pantaloni_neri mocassini_neri', 'Sportivo': 'felpa_grigia cargo_verde sneakers_running'},
-  {'Casual': 'giacca_denim tshirt_bianca chino_beige sneakers_bianche', 'Elegante': 'cappotto_navy maglione_panna denim_indaco chelsea', 'Formale': 'blazer_antracite camicia_oxford pantaloni_grigi mocassini_bordeaux', 'Sportivo': 'felpa_zip_grigia tshirt_nera cargo_beige sneakers_blu'},
-  {'Casual': 'giacca_oliva polo_navy chino_beige mocassini_marroni', 'Elegante': 'trench maglione_navy pantaloni_marroni mocassini_neri', 'Formale': 'cappotto_marrone camicia_oxford pantaloni_grigi mocassini_neri', 'Sportivo': 'felpa_blu cargo_beige sneakers_blu'},
+  {'Casual': 'varsity tshirt_bianca jeans_chiari sneakers_bianche', 'Elegante': 'cappotto_navy dolcevita_nero pantaloni_grigi mocassini_neri', 'Formale': 'blazer_antracite camicia_azzurra pantaloni_neri mocassini_neri', 'Sportivo': 'felpa_grigia cargo_verde sneakers_running'},
+  {'Casual': 'giacca_denim tshirt_bianca chino_beige sneakers_bianche', 'Elegante': 'trench dolcevita_nero pantaloni_neri mocassini_bordeaux', 'Formale': 'blazer_antracite camicia_oxford pantaloni_grigi mocassini_bordeaux', 'Sportivo': 'felpa_zip_grigia tshirt_nera cargo_beige sneakers_blu'},
+  {'Casual': 'giacca_oliva polo_navy chino_beige mocassini_marroni', 'Elegante': 'cappotto_marrone dolcevita_nero pantaloni_marroni mocassini_bordeaux', 'Formale': 'blazer_antracite camicia_oxford pantaloni_neri mocassini_neri', 'Sportivo': 'felpa_blu cargo_beige sneakers_blu'},
 ];
+
+/// Demo garments and looks before their dresscode was corrected: saves made then are updated once, except what the user changed.
+const _dressPrima = {'trench_corto': 'ce', 'giacca_scamosciata': 'ce', 'denim_indaco': 'ce', 'chino_beige': 'ce', 'velluto_marrone': 'ce', 'gonna_nera': 'ce', 'gonna_plisse': 'ce', 'gonna_leo': 'ce', 'top_rosa': 'ce', 'maglione_navy': 'ce', 'maglione_bordeaux': 'ce', 'maglione_panna': 'ce', 'maglione_sabbia': 'ce', 'dolcevita_lilla': 'ce', 'cardigan_rosa': 'ce', 'cardigan_antracite': 'ce', 'mocassini_marroni': 'ce', 'stivaletti_cuoio': 'ce', 'chelsea': 'ce', 'basco_verde': 'ce', 'shopper_panna': 'ce', 'borsa_lilla': 'ce', 'abito_fiori': 'ce', 'abito_portafoglio': 'ce', 'polo_navy': 'ce', 'dolcevita_nero': 'ef', 'stivali_neri': 'ef', 'abito_verde': 'ef', 'abito_rosso': 'ef', 'camicia_azzurra': 'ce'};
+const _lookPrima = {
+  'colloquio': ('Colloquio', 'Elegante', 'blazer_bordeaux tshirt_bianca pantaloni_panna mocassini_bordeaux'),
+  'lezione': ('Lezione', 'Elegante', 'trench_corto maglione_panna denim_indaco stivaletti_cuoio'),
+  'softblue': ('Soft blue', 'Formale', 'camicia_azzurra gonna_plisse mocassini_bordeaux'),
+  'uni_sport': ('Cardigan rosa', 'Sportivo', 'cardigan_rosa pantaloni_neri sneakers_running'),
+  'blazer': ('Blazer antracite', 'Formale', 'blazer_antracite maglione_bordeaux cargo_verde sneakers_bianche'),
+  'uff_form': ('Completo grigio', 'Formale', 'blazer_antracite dolcevita_nero pantaloni_grigi decollete'),
+  'aperitivo': ('Aperitivo del venerdì', 'Elegante', 'abito_verde texani'),
+  'ser_sport': ('Scamosciata e denim', 'Sportivo', 'giacca_scamosciata maglione_panna denim_indaco sneakers_bianche'),
+  'spo_eleg': ('Azzurro e chino', 'Elegante', 'camicia_azzurra chino_beige sneakers_bianche'),
+  'spo_sport': ('Allenamento', 'Sportivo', 'tshirt_bianca gonna_denim sneakers_running'),
+  'look4': ('Look per te 3', 'Elegante', 'cappotto_bordeaux maglione_panna pantaloni_marroni mocassini_neri'),
+  'uomo_lezione': ('Cappotto e denim', 'Elegante', 'cappotto_navy maglione_panna denim_indaco chelsea'),
+  'uomo_sport': ('Varsity', 'Sportivo', 'varsity felpa_grigia jeans_chiari sneakers_running'),
+  'uomo_colloquio': ('Colloquio', 'Elegante', 'blazer_antracite camicia_oxford chino_beige mocassini_bordeaux'),
+  'uomo_completo': ('Completo grigio', 'Formale', 'blazer_antracite dolcevita_nero pantaloni_grigi mocassini_neri'),
+  'uomo_scamosciata': ('Giacca scamosciata', 'Casual', 'giacca_scamosciata dolcevita_nero pantaloni_neri chelsea'),
+  'uomo_look': ('Look per te 3', 'Elegante', 'cappotto_navy maglione_panna pantaloni_marroni mocassini_neri'),
+};
 
 /// Glasses or mirror of the user. `tipo` is what the 3D room knows: 'occhiali' or 'specchio'.
 class Dispositivo {
@@ -219,41 +241,41 @@ Outfit _o(String id, String nome, String occ, String dress, String capi, {bool m
 
 List<Outfit> _seedOutfit() => [
       _o('oggi', 'Piumino e pantaloni', 'Università', 'Casual', 'piumino_crema maglione_navy pantaloni_marroni mocassini_neri berretto_panna'),
-      _o('lezione', 'Lezione', 'Università', 'Elegante', 'trench_corto maglione_panna denim_indaco stivaletti_cuoio', mio: true, pref: true),
+      _o('lezione', 'Lezione', 'Università', 'Casual', 'trench_corto maglione_panna denim_indaco stivaletti_cuoio', mio: true, pref: true),
       _o('weekend', 'Weekend', 'Università', 'Casual', 'piumino_verde maglione_panna pantaloni_neri mocassini_neri', mio: true),
-      _o('softblue', 'Soft blue', 'Università', 'Formale', 'camicia_azzurra gonna_plisse mocassini_bordeaux', mio: true),
+      _o('softblue', 'Soft blue', 'Università', 'Elegante', 'camicia_azzurra pantaloni_bianchi mocassini_bordeaux', mio: true),
       _o('denim', 'Denim layer', 'Università', 'Casual', 'giacca_denim tshirt_bianca pantaloni_bianchi mocassini_marroni', mio: true),
-      _o('uni_sport', 'Cardigan rosa', 'Università', 'Sportivo', 'cardigan_rosa pantaloni_neri sneakers_running'),
-      _o('colloquio', 'Colloquio', 'Ufficio', 'Elegante', 'blazer_bordeaux tshirt_bianca pantaloni_panna mocassini_bordeaux', mio: true),
-      _o('blazer', 'Blazer antracite', 'Ufficio', 'Formale', 'blazer_antracite maglione_bordeaux cargo_verde sneakers_bianche', mio: true),
+      _o('uni_sport', 'Felpa e cargo', 'Università', 'Sportivo', 'felpa_grigia cargo_verde sneakers_running'),
+      _o('colloquio', 'Colloquio', 'Ufficio', 'Elegante', 'blazer_bordeaux blusa_panna pantaloni_panna mocassini_bordeaux', mio: true),
+      _o('blazer', 'Blazer antracite', 'Ufficio', 'Formale', 'blazer_antracite camicia_bianca pantaloni_grigi mocassini_neri', mio: true),
       _o('cognac', 'Giacca scamosciata', 'Ufficio', 'Casual', 'giacca_scamosciata dolcevita_nero gonna_nera stivali_neri', mio: true, pref: true),
       _o('uff_eleg', 'Blusa e tubino', 'Ufficio', 'Elegante', 'blusa_panna gonna_bordeaux decollete'),
-      _o('uff_form', 'Completo grigio', 'Ufficio', 'Formale', 'blazer_antracite dolcevita_nero pantaloni_grigi decollete'),
+      _o('uff_form', 'Completo nero', 'Ufficio', 'Formale', 'blazer_antracite camicia_bianca pantaloni_neri decollete'),
       _o('bordeaux', 'Bordeaux chic', 'Serata', 'Casual', 'maglione_bordeaux pantaloni_grigi sneakers_bianche', mio: true),
-      _o('aperitivo', 'Aperitivo del venerdì', 'Serata', 'Elegante', 'abito_verde texani', mio: true, pref: true),
+      _o('aperitivo', 'Aperitivo del venerdì', 'Serata', 'Elegante', 'abito_verde sandali', mio: true, pref: true),
       _o('ser_eleg', 'Abito Eden', 'Serata', 'Elegante', 'abito_eden sandali'),
       _o('ser_form', 'Abito Bordeaux', 'Serata', 'Formale', 'abito_bordeaux sandali'),
-      _o('ser_sport', 'Scamosciata e denim', 'Serata', 'Sportivo', 'giacca_scamosciata maglione_panna denim_indaco sneakers_bianche'),
+      _o('ser_sport', 'Felpa e cargo', 'Serata', 'Sportivo', 'felpa_zip_grigia tshirt_nera cargo_beige sneakers_bianche'),
       _o('felpa', 'Felpa perla', 'Sport', 'Casual', 'felpa_zip_grigia tshirt_bianca cargo_beige sneakers_running', mio: true),
-      _o('spo_eleg', 'Azzurro e chino', 'Sport', 'Elegante', 'camicia_azzurra chino_beige sneakers_bianche'),
-      _o('spo_sport', 'Allenamento', 'Sport', 'Sportivo', 'tshirt_bianca gonna_denim sneakers_running'),
+      _o('spo_eleg', 'Azzurro e bianco', 'Sport', 'Elegante', 'camicia_azzurra pantaloni_bianchi mocassini_bordeaux'),
+      _o('spo_sport', 'Allenamento', 'Sport', 'Sportivo', 'felpa_bianca cargo_beige sneakers_running'),
       _o('look1', 'Look per te 1', 'Look', 'Casual', 'cappotto_navy maglione_panna pantaloni_marroni mocassini_neri berretto_panna'),
       _o('look2', 'Look per te 2', 'Look', 'Casual', 'giacca_scamosciata maglione_panna pantaloni_marroni sneakers_bianche'),
-      _o('look4', 'Look per te 3', 'Look', 'Elegante', 'cappotto_bordeaux maglione_panna pantaloni_marroni mocassini_neri'),
+      _o('look4', 'Look per te 3', 'Look', 'Elegante', 'cappotto_bordeaux blusa_panna pantaloni_neri mocassini_neri'),
     ];
 
 /// Looks for a man's profile where the ones above need women's garments. The others are shared.
 List<Outfit> _seedUomo() => [
-      _o('uomo_lezione', 'Cappotto e denim', 'Università', 'Elegante', 'cappotto_navy maglione_panna denim_indaco chelsea', mio: true, pref: true),
+      _o('uomo_lezione', 'Cappotto e dolcevita', 'Università', 'Elegante', 'cappotto_navy dolcevita_nero pantaloni_grigi mocassini_neri', mio: true, pref: true),
       _o('uomo_formale', 'Blazer e camicia', 'Università', 'Formale', 'blazer_antracite camicia_azzurra pantaloni_grigi mocassini_bordeaux', mio: true),
-      _o('uomo_sport', 'Varsity', 'Università', 'Sportivo', 'varsity felpa_grigia jeans_chiari sneakers_running'),
-      _o('uomo_colloquio', 'Colloquio', 'Ufficio', 'Elegante', 'blazer_antracite camicia_oxford chino_beige mocassini_bordeaux', mio: true),
-      _o('uomo_completo', 'Completo grigio', 'Ufficio', 'Formale', 'blazer_antracite dolcevita_nero pantaloni_grigi mocassini_neri'),
-      _o('uomo_scamosciata', 'Giacca scamosciata', 'Ufficio', 'Casual', 'giacca_scamosciata dolcevita_nero pantaloni_neri chelsea', mio: true, pref: true),
+      _o('uomo_sport', 'Zip grigia', 'Università', 'Sportivo', 'felpa_zip_grigia tshirt_nera cargo_verde sneakers_running'),
+      _o('uomo_colloquio', 'Colloquio', 'Ufficio', 'Elegante', 'blazer_antracite camicia_oxford pantaloni_marroni mocassini_bordeaux', mio: true),
+      _o('uomo_completo', 'Completo grigio', 'Ufficio', 'Formale', 'blazer_antracite camicia_azzurra pantaloni_grigi mocassini_neri'),
+      _o('uomo_scamosciata', 'Giacca scamosciata', 'Ufficio', 'Casual', 'giacca_scamosciata maglione_sabbia denim_indaco chelsea', mio: true, pref: true),
       _o('uomo_aperitivo', 'Aperitivo del venerdì', 'Serata', 'Elegante', 'cappotto_marrone dolcevita_nero pantaloni_neri mocassini_neri', mio: true, pref: true),
       _o('uomo_serata', 'Serata formale', 'Serata', 'Formale', 'blazer_antracite camicia_oxford pantaloni_neri mocassini_neri'),
       _o('uomo_corsa', 'Allenamento', 'Sport', 'Sportivo', 'tshirt_bianca cargo_verde sneakers_running'),
-      _o('uomo_look', 'Look per te 3', 'Look', 'Elegante', 'cappotto_navy maglione_panna pantaloni_marroni mocassini_neri'),
+      _o('uomo_look', 'Look per te 3', 'Look', 'Elegante', 'cappotto_navy dolcevita_nero pantaloni_marroni mocassini_neri'),
     ];
 final _idUomo = {for (final o in _seedUomo()) o.id}, _idComuni = {for (final o in _seedOutfit()) o.id};
 
@@ -451,7 +473,7 @@ class Store extends ChangeNotifier {
     avviato = casaAuto = false;
   }
 
-  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'sf': stagioneFatta, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'os': occasioniSue, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': const [], 'dv': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'pr': prima, 'chat': chat, 'nv': viste, 'mu': true};
+  Map toJson() => {'nome': nome, 'sesso': sesso, 'eta': eta, 'storia': storia, 'pa': passati, 'email': email, 'casa': casa, 'stagione': stagione, 'sf': stagioneFatta, 'occ': occ, 'dress': dress, 'avviato': avviato, 'casaAuto': casaAuto, 'nm': notMattina, 'ns': notStagione, 'nl': notLavare, 'es': esempio, 'tt': taglieTop, 'tp': tagliePant, 'ts': taglieScarpe, 'om': oraMattina, 'fr': freddo, 'stili': stili, 'colori': colori, 'posti': posti, 'os': occasioniSue, 'capi': capi, 'outfit': outfit, 'case': case_, 'des': desideri, 'sca': scartati, 'dis': const [], 'dv': dispositivi, 'oi': oggiId, 'og': oggiGiorno, 'pr': prima, 'chat': chat, 'nv': viste, 'mu': true, 'dc': true};
   void _from(Map m) {
     sesso = m['sesso'] ?? ''; eta = m['eta'] ?? ''; storia = [for (final x in m['storia'] ?? const []) [...x]]; passati = {for (final e in ((m['pa'] ?? const {}) as Map).entries) e.key: {...e.value}};
     nome = m['nome']; email = m['email']; casa = m['casa']; stagione = m['stagione']; occ = m['occ']; dress = m['dress'];
@@ -476,6 +498,20 @@ class Store extends ChangeNotifier {
       outfit.insertAll(0, [for (final o in _seedUomo()) if (look(o.id) == null && o.capi.every((id) => capo(id) != null)) o]);
       desideri.addAll([for (final id in ['m_giacca', 'lm_cappotto']) if (!desideri.contains(id)) id]);
       if (uomo) _taglie();
+    }
+    if (m['dc'] != true) {
+      for (final c in capi) {
+        final p = c.foto ? null : _dressPrima[c.id];
+        if (p != null && setEquals(c.dress.toSet(), {for (final x in p.split('')) dresscode[_drK.indexOf(x)]})) c.dress = [..._demo.firstWhere((d) => d.id == c.id).dress];
+      }
+      final nuovi = {for (final o in [..._seedOutfit(), ..._seedUomo()]) o.id: o};
+      for (final o in outfit) {
+        final p = _lookPrima[o.id], n = nuovi[o.id];
+        if (p == null || n == null || o.dress != p.$2 || o.capi.join(' ') != p.$3 || !n.capi.every((id) => capo(id) != null)) continue;
+        if (o.nome == p.$1) o.nome = n.nome;
+        o.tag = [for (final x in o.tag) x == p.$2 ? n.dress : x];
+        o..dress = n.dress..capi = [...n.capi]..img = n.img;
+      }
     }
     for (final c in capi) {
       if (c.desiderato) c..deposito = true..salvato = false;
@@ -583,7 +619,8 @@ class Store extends ChangeNotifier {
 
   /// How much a garment matches favourite colours (up to 2) and colour season (up to .8).
   double gusto(Capo c) => (_amato(c) ? 2 : 0) + _inPalette(c);
-  bool _amato(Capo c) => colori.any((k) => haTinta(c.nome, k) || (tinte[k] != null && distanza(c.hex, _esa(tinte[k]!.$1)) < 30));
+  static final _nomi = <String, bool>{}; // does the name say a colour? Then it wins over the measured one
+  bool _amato(Capo c) => colori.any((k) => haTinta(c.nome, k) || (tinte[k] != null && !(_nomi[c.nome] ??= tinte.keys.any((t) => haTinta(c.nome, t))) && distanza(c.hex, _esa(tinte[k]!.$1)) < 30));
   double _inPalette(Capo c) => (palette[stagione] ?? const <int>[]).any((k) => distanza(c.hex, _esa(k)) < 45) || (armocromie[stagione] ?? const <String>[]).any((k) => haTinta(c.nome, k)) ? .8 : 0;
 
   /// Season of the clothes for this temperature, as the user feels it.
@@ -645,7 +682,7 @@ class Store extends ChangeNotifier {
     // No look with a favourite colour: one place is left for a generated one that has it.
     final colorati = colori.isEmpty || r.any((o) => pezzi(o).any(_amato));
     r..clear()..addAll(dress.isEmpty ? ord.take(colorati ? 3 : 2) : ord);
-    for (var i = 0; r.length < 3 && i < 6; i++) {
+    for (var i = 0; r.length < 3 && i < 16; i++) {
       final g = genera(occ, dress.isNotEmpty ? dress : stili.isEmpty ? 'Casual' : stili[i % stili.length], seed: i + 1, pesoGusto: colorati ? 1 : 2.5);
       if (g != null && !r.any((o) => setEquals(o.capi.toSet(), g.capi.toSet()))) {
         final base = g.nome;
@@ -673,7 +710,7 @@ class Store extends ChangeNotifier {
     final r = Random(seed * 97 + occ.hashCode % 1000 + dress.hashCode % 100);
     final t = _gradi, st = _stagioneClima, come = occasioni.contains(occ) ? occ : occasioneSimile(occ), inCasa = come == 'Casa';
     var amati = 0; // garments in a favourite colour picked so far: the first counts in full, the second less, then no more
-    double voto(Capo c) => ((inCasa ? c.dress.contains('Casual') || c.dress.contains('Sportivo') : c.occ.contains(occ) || c.occ.contains(come)) ? 3 : 0) + (c.dress.contains(dress) ? 3 : 0) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (_amato(c) ? const [2, .6, -2][min(amati, 2)] * pesoGusto : 0) + _inPalette(c) + (_daStile(c, dress) ? 1.5 : 0) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
+    double voto(Capo c) => ((inCasa ? c.dress.contains('Casual') || c.dress.contains('Sportivo') : c.occ.contains(occ) || c.occ.contains(come)) ? 3 : 0) + (c.dress.contains(dress) ? 3 : c.dress.isEmpty ? 0 : -8) + (c.stag.contains(st) ? 2.5 : 0) + (c.casa == casa ? 1.5 : 0) + (_amato(c) ? const [2, .6, -2][min(amati, 2)] * pesoGusto : 0) + _inPalette(c) + (_daStile(c, dress) ? 1.5 : 0) + (colore != null && c.nome.toLowerCase().contains(colore.toLowerCase()) ? 5 : 0) + min(c.fermoGiorni, 60) / 60 + r.nextDouble() * 2.4;
     final fissi = [for (final id in con) ?capo(id)];
     Capo? best(bool Function(Capo) f) {
       final l = [for (final c in attivi) if (c.libero && _adatto(c) && f(c)) c];
@@ -687,11 +724,12 @@ class Store extends ChangeNotifier {
     Capo? s(String slot, [bool Function(Capo)? f]) => fissi.where((c) => c.slot == slot).firstOrNull ?? best((c) => c.slot == slot && (f == null || f(c)));
     final abito = fissi.any((c) => c.slot == 'abito') || (!fissi.any((c) => c.slot == 'sopra' || c.slot == 'sotto') && dress != 'Sportivo' && !uomo && ['Serata', 'Cerimonia', 'Festa'].contains(come) && r.nextBool());
     final out = <Capo?>[
-      if ((t < 17 && !inCasa) || cappotto || fissi.any((c) => c.slot == 'fuori')) s('fuori', cappotto ? (c) => c.pk == 'coat' : null),
+      if ((t < 17 && !inCasa) || cappotto || fissi.any((c) => c.slot == 'fuori')) s('fuori', cappotto ? (c) => c.pk == 'coat' : null)
+      else if (dress == 'Formale' && !inCasa && !abito && t < 27) s('fuori', (c) => c.pk == 'jacket' && c.dress.contains('Formale')), // a formal look has its blazer
       if (abito) s('abito') else ...[s('sopra'), s('sotto')],
       s('scarpe'),
-      if ((t < 8 && !inCasa) || fissi.any((c) => c.slot == 'testa')) s('testa'),
-      if (fissi.any((c) => c.slot == 'borsa') || (dress == 'Elegante' && !inCasa)) s('borsa'),
+      if ((t < 8 && !inCasa) || fissi.any((c) => c.slot == 'testa')) s('testa', (c) => c.dress.contains(dress)),
+      if (fissi.any((c) => c.slot == 'borsa') || (dress == 'Elegante' && !inCasa)) s('borsa', (c) => c.dress.contains(dress)),
     ].nonNulls.toList();
     bool ha(String s) => out.any((c) => c.slot == s);
     if (!ha('abito') && !(ha('sopra') && ha('sotto'))) return null; // a small wardrobe never yields half an outfit

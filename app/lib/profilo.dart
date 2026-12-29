@@ -252,28 +252,17 @@ Widget sceltaTaglie(VoidCallback su) => Column(crossAxisAlignment: CrossAxisAlig
         ('Pantaloni', ['34', '36', '38', '40', '42', '44', '46', '48', '50', '52', '54'], () => app.tagliePant, (String v) => app.tagliePant = v),
         ('Scarpe', [for (var x = 34; x <= 47; x++) '$x'], () => app.taglieScarpe, (String v) => app.taglieScarpe = v),
       ].indexed) ...[
-        Padding(padding: EdgeInsets.only(top: i == 0 ? 6 : 26, bottom: 11), child: Row(children: [CustomPaint(size: const Size(22, 22), painter: _IcoTaglia(i)), const SizedBox(width: 9), Text(n, style: t(15, 600))])),
-        SizedBox(
-          height: 44,
-          child: LayoutBuilder(builder: (_, k) {
-            final passo = (k.maxWidth + 13) / 5; // five per view, as in the design; the rest scrolls
-            final primo = max(1, l.indexWhere((v) => get().split(' · ').contains(v)) - 2);
-            return ListView.builder(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              controller: ScrollController(initialScrollOffset: min(primo, l.length - 5) * passo),
-              itemExtent: passo,
-              itemCount: l.length,
-              itemBuilder: (_, j) => Padding(
-                padding: const EdgeInsets.only(right: 13),
-                child: Scelta(l[j], h: 44, on: get().split(' · ').contains(l[j]), onTap: () {
-                  final ora = get().split(' · ');
-                  set(l.where((x) => (x == l[j]) != ora.contains(x)).join(' · '));
-                  su();
-                }),
-              ),
-            );
-          }),
+        Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 20, bottom: 10), child: Row(children: [CustomPaint(size: const Size(22, 22), painter: _IcoTaglia(i)), const SizedBox(width: 9), Text(n, style: t(15, 600))])),
+        // every size in sight, six per row
+        LayoutBuilder(
+          builder: (_, k) => Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final v in l)
+              SizedBox(width: (k.maxWidth - 40.5) / 6, child: Scelta(v, h: 42, on: get().split(' · ').contains(v), onTap: () {
+                final ora = get().split(' · ');
+                set(l.where((x) => (x == v) != ora.contains(x)).join(' · '));
+                su();
+              })),
+          ]),
         ),
       ],
     ]);

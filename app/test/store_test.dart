@@ -455,11 +455,39 @@ void main() {
             expect(l.map((c) => c.slot).toSet(), containsAll(['scarpe', l.any((c) => c.slot == 'abito') ? 'abito' : 'sotto']), reason: '$s $e $d');
             expect(l.map((c) => c.slot).toSet().length, l.length, reason: '$s $e $d');
             expect(s == 'Uomo' && !l.every((c) => app.posseduti.any((x) => x.id == c.id)), false, reason: '$s $e $d');
+            expect([for (final c in l) if (!c.dress.contains(d)) c.id], isEmpty, reason: '$s $e $d');
             viste.add('$s ${l.map((c) => c.id)}');
           }
         }
       }
       expect(viste.length, 36); // 3 profiles, 3 age groups, 4 styles
+    });
+    test('every proposed garment really has the dresscode of its look', () {
+      for (final s in ['Donna', 'Uomo']) {
+        for (final o in occasioni) {
+          for (final d in dresscode) {
+            app.reset();
+            app.cambiaSesso(s);
+            app.occ = o;
+            app.stili = [d];
+            for (final x in app.proposte()) {
+              // shoes and trousers of a ready casual look may be smarter, never the opposite
+              if (d != 'Casual') expect([for (final c in app.pezzi(x)) if (!c.dress.contains(d)) c.id], isEmpty, reason: '$s $o $d ${x.id}');
+            }
+          }
+        }
+      }
+    });
+    test('an older save gets the corrected dresscodes, not over the user\'s changes', () {
+      app.capo('denim_indaco')!.dress = ['Casual', 'Elegante'];
+      app.capo('chelsea')!.dress = ['Formale']; // changed by the user
+      app.look('aperitivo')!.capi = ['abito_verde', 'texani'];
+      app.look('spo_eleg')!.capi = ['tshirt_bianca', 'chino_beige', 'sneakers_bianche']; // changed by the user
+      app.save();
+      lsSet('relook.v1', jsonEncode((jsonDecode(lsGet('relook.v1')!) as Map)..remove('dc')));
+      app.load();
+      expect([app.capo('denim_indaco')!.dress, app.capo('chelsea')!.dress], [['Casual'], ['Formale']]);
+      expect([app.look('aperitivo')!.capi.last, app.look('spo_eleg')!.capi.first], ['sandali', 'tshirt_bianca']);
     });
     test('age changes what Oggi proposes', () {
       Set<String> con(String e) {
