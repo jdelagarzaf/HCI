@@ -53,11 +53,12 @@ async function uso(db) {
 
 export default {
   async fetch(req, env, ctx) {
-    if (req.method === 'GET') { // the usage page: the page itself is public, its numbers need the password (a Pages secret: this repo is public)
+    if (req.method === 'GET') { // totals only, open to all because the app shows them; a wrong password from the usage page is still refused
       const p = new URL(req.url).pathname;
       if (p === '/') return env.ASSETS.fetch(req);
-      if (p === '/uso' && (!env.PASSWORD || req.headers.get('Authorization') !== 'Bearer ' + env.PASSWORD)) return new Response(null, { status: 401 });
-      if (p === '/uso') try { return Response.json(await uso(env.DB), { headers: { 'Cache-Control': 'no-store' } }); } catch (e) { console.error(e); return new Response(null, { status: 503 }); }
+      const pw = req.headers.get('Authorization');
+      if (p === '/uso' && pw != null && (!env.PASSWORD || pw !== 'Bearer ' + env.PASSWORD)) return new Response(null, { status: 401 });
+      if (p === '/uso') try { return Response.json(await uso(env.DB), { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } }); } catch (e) { console.error(e); return new Response(null, { status: 503 }); }
     }
     const o = req.headers.get('Origin') || '';
     if (!ORIGINI.test(o)) return new Response(null, { status: 403 });

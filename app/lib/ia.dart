@@ -8,40 +8,34 @@ import 'ui.dart';
 /// Garment types the photo model may answer with -> category and preset. Anything else is ignored.
 const tipi = {'giacca': (0, 'jacket'), 'cappotto': (0, 'coat'), 'pantaloni': (1, 'pants'), 'gonna': (1, 'skirt'), 't-shirt': (2, 'tee'), 'maglione': (3, 'tee'), 'felpa': (3, 'hoodie'), 'scarpe': (4, 'shoes'), 'borsa': (5, 'bag'), 'cappello': (5, 'hat'), 'abito': (6, 'dress'), 'camicia': (7, 'shirt')};
 
-/// Relook's own bridge (ponte/_worker.js), always on. It needs no key: the second value only fills the field.
+/// Relook's own bridge (ponte/_worker.js). It needs no key: the second value only fills the field.
 const ponte = ('https://relook-ai.pages.dev/v1', 'relook');
 
 /// Address of ritaglio/worker.js once deployed (https://relook-ritaglio.NAME.workers.dev). Empty: cutouts are made on the device.
 const ritaglio = 'https://relook-ritaglio.ruggi180405.workers.dev';
 
-/// Relook's bridge, OpenRouter or any OpenAI-compatible server. Everything has a local fallback, so null simply means "use the built-in rules".
+/// Relook's bridge. Everything has a local fallback, so null simply means "use the built-in rules".
 class Ia {
-  static const _k = 'relook.ia'; // kept apart from the wardrobe save: it holds the key
-  static String url = '', key = '';
-  static bool foto = true; // garment photos too, unless switched off in Relook AI
+  static const _k = 'relook.ia'; // kept apart from the wardrobe save
+  static bool attiva = true, foto = true; // both switches are in Impostazioni e privacy
   static void load() {
     try {
       final m = jsonDecode(lsGet(_k) ?? '{}');
-      final nuovo = m['url'] == null || '${m['url']}'.contains(':8124'); // never set, or the old bridge on the Mac; after "Scollega" it is empty, not missing
-      url = nuovo ? ponte.$1 : m['url'];
-      key = nuovo ? ponte.$2 : m['key'] ?? '';
-      foto = nuovo || (m['foto'] ?? true);
+      attiva = m['url'] != ''; // empty = switched off; older saves may name another service, no longer offered
+      foto = m['foto'] ?? true;
     } catch (_) {}
   }
 
-  static void set(String u, String k, bool f) {
-    url = u;
-    key = k;
+  static void set(bool on, bool f) {
+    attiva = on;
     foto = f;
-    lsSet(_k, jsonEncode({'url': u, 'key': k, 'foto': f}));
+    lsSet(_k, jsonEncode({'url': on ? ponte.$1 : '', 'foto': f}));
   }
-
-  static bool get attiva => url.isNotEmpty && key.isNotEmpty;
 
   static Future<Map?> _json(List messages) async {
     if (!attiva) return null;
     try {
-      return leggiJson(await js('llm', [url, key, messages]));
+      return leggiJson(await js('llm', [ponte.$1, ponte.$2, messages]));
     } catch (e) {
       debugPrint('ia: $e');
       return null;
@@ -133,10 +127,10 @@ class Ia {
       ]);
 
   /// Where photos may be cut out: only on Relook's own service and with garment photos switched on.
-  static String get taglio => foto && url == ponte.$1 ? ritaglio : '';
+  static String get taglio => foto && attiva ? ritaglio : '';
 
   /// The cutout made straight, ironed and sharp. Empty = not available, keep the photo.
-  static Future<String> stira(String img, String tipo, int cat, bool denim) async => taglio.isEmpty ? '' : js('stira', [img, tipo, cat, denim, url, taglio]);
+  static Future<String> stira(String img, String tipo, int cat, bool denim) async => taglio.isEmpty ? '' : js('stira', [img, tipo, cat, denim, ponte.$1, taglio]);
 
   /// The whole photo, not the cutout: a bad cutout must not spoil the recognition too.
   static Future<Map?> riconosci(String img) async {
@@ -190,85 +184,147 @@ Map? leggiJson(String s) {
   }
 }
 
-class ImpostaIa extends StatefulWidget {
-  const ImpostaIa({super.key});
-  @override
-  State<ImpostaIa> createState() => _ImpostaIaState();
+/// What a person trying Relook now will get, from the usage of the bridge. `tutto`: every AI feature answers.
+({bool tutto, String titolo, List<String> manca}) statoIa(Map d, bool attiva, bool foto) {
+  int resto(String k) => (d[k]['tetto'] as int) - (d[k]['usati'] as int);
+  if (!attiva) return (tutto: false, titolo: 'Senza AI: è spenta su questo dispositivo', manca: ['Si riaccende da Impostazioni e privacy.']);
+  if (resto('crediti') <= 0) return (tutto: false, titolo: 'Senza AI fino al rinnovo', manca: ['Outfit, consigli e riconoscimento usano le regole sul dispositivo.', 'Le foto dei capi non vengono raddrizzate.']);
+  final manca = [
+    if (resto('richieste') <= 0) 'Richieste finite: outfit, consigli e riconoscimento usano le regole sul dispositivo.',
+    if (!foto) 'Foto dei capi: spente su questo dispositivo.'
+    else ...[
+      if (resto('foto') <= 0 || resto('crediti') < (d['foto']['costo'] ?? 107)) 'Le foto dei capi non vengono raddrizzate e stirate.',
+      if (resto('ritagli') <= 0) 'Il ritaglio si fa sul dispositivo, meno preciso.',
+    ],
+  ];
+  return (tutto: manca.isEmpty, titolo: manca.isEmpty ? 'Tutto funziona con l’AI' : 'Funziona solo in parte', manca: manca);
 }
 
-class _ImpostaIaState extends State<ImpostaIa> {
-  final u = TextEditingController(text: Ia.attiva ? Ia.url : ponte.$1), k = TextEditingController(text: Ia.attiva ? Ia.key : ponte.$2);
-  bool foto = Ia.foto, prova = false;
+/// AI usage of everybody, from the bridge. Totals only, so no password.
+class UsoIa extends StatefulWidget {
+  final Map? dati; // given by the tests
+  const UsoIa({super.key, this.dati});
+  @override
+  State<UsoIa> createState() => _UsoIaState();
+}
+
+class _UsoIaState extends State<UsoIa> {
+  late Map? d = widget.dati;
+  bool errore = false, provo = false;
   String esito = '';
 
-  Future<void> _salva() async {
-    var url = u.text.trim().replaceAll(RegExp(r'/+$'), '');
-    final p = Uri.tryParse(url);
-    final loc = p != null && ['localhost', '127.0.0.1'].contains(p.host);
-    if (p == null || p.host.isEmpty || !(p.scheme == 'https' || (p.scheme == 'http' && loc))) return setState(() => esito = 'Serve un indirizzo https (http solo per localhost).');
-    if (!url.endsWith('/v1')) url += '/v1';
-    if (k.text.trim().isEmpty) return setState(() => esito = 'Manca la chiave.');
+  /// One tiny real request: the credits are an estimate and do not see other projects on the same account.
+  Future<void> _prova() async {
     setState(() {
-      prova = true;
+      provo = true;
       esito = '';
     });
     try {
-      await js('llm', [
-        url,
-        k.text.trim(),
-        [
-          {'role': 'user', 'content': 'Rispondi solo: ok'},
-        ],
-      ]);
-      Ia.set(url, k.text.trim(), foto);
-      app.save();
-      if (mounted) indietro();
-      toast('Relook AI collegata', icon: L.sparkles);
+      await js('llm', [ponte.$1, ponte.$2, [{'role': 'user', 'content': 'Rispondi solo: ok'}]]);
+      esito = 'L’AI ha risposto: funziona adesso.';
     } catch (e) {
-      final s = '$e';
-      if (mounted) {
-        setState(() {
-          prova = false;
-          esito = s.contains('401') || s.contains('403') ? 'Chiave rifiutata dal server.' : s.contains('429') ? 'Troppe richieste ai modelli gratuiti: riprova tra poco.' : s.contains('HTTP') ? 'Il servizio AI risponde con un errore: riprova tra poco.' : 'Servizio AI non raggiungibile. Controlla la connessione e l’indirizzo.';
-        });
-      }
+      esito = '$e'.contains('429') ? 'L’AI non risponde: richieste finite per oggi, in tutto o su questa rete.' : 'L’AI non risponde: chi prova Relook ora usa le regole sul dispositivo.';
     }
+    if (!mounted) return;
+    setState(() => provo = false);
+    _carica();
   }
 
   @override
-  Widget build(BuildContext context) => Pagina(
-        titolo: 'Relook AI',
-        sotto: 'Già pronta e gratuita, senza chiave. Finite le richieste del giorno, o se la scolleghi, Relook usa le regole sul dispositivo.',
-        bar: false,
-        fondo: Column(children: [
-          Btn(prova ? 'Verifico…' : 'Verifica e collega', icon: L.sparkles, onTap: prova ? null : _salva),
-          if (Ia.attiva)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Btn('Scollega', tono: Tono.vuoto, onTap: () {
-                Ia.set('', '', true);
-                app.save();
-                indietro();
-                toast('Relook AI scollegata');
-              }),
-            ),
-        ]),
-        children: [
-          etichetta('SERVIZIO (Relook, OpenRouter o server compatibile)'),
-          Campo(u, 'https://…/v1', icon: L.link, tipo: TextInputType.url),
-          etichetta('CHIAVE'),
-          Campo(k, 'sk-or-…', icon: L.lock, pwd: true),
-          const SizedBox(height: 14),
-          Carta(
-            onTap: () => setState(() => foto = !foto),
-            child: Row(children: [
-              Spunta(foto),
-              const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Usala anche per le foto dei capi', style: t(14, 600)), Text('Più preciso. Le foto che scansioni vengono inviate intere al servizio AI, sfondo compreso: se preferisci tenerle qui, spegnilo.', style: t(12, 400, C.testo))])),
-            ]),
-          ),
-          if (esito.isNotEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(esito, textAlign: TextAlign.center, style: t(13, 600, C.bordeaux))),
-          Padding(padding: const EdgeInsets.all(8), child: Text('Quando scrivi a Relook AI, la richiesta, i nomi dei capi e la fascia d’età vengono inviati al servizio (quello di Relook gira su Cloudflare e non le salva). Altri servizi gratuiti possono conservare i dati. Una tua eventuale chiave resta su questo dispositivo.', textAlign: TextAlign.center, style: t(12, 400, C.testo))),
-        ],
+  void initState() {
+    super.initState();
+    if (d == null) _carica();
+  }
+
+  Future<void> _carica() async {
+    setState(() => errore = false);
+    try {
+      final m = leggiJson(await js('get', ['${Uri.parse(ponte.$1).origin}/uso']));
+      if (![for (final k in ['crediti', 'richieste', 'foto', 'ritagli']) m?[k]].every((v) => v is Map && v['usati'] is int && v['tetto'] is int) || m!['giorni'] is! List) throw 'risposta non valida';
+      if (mounted) setState(() => d = m);
+    } catch (e) {
+      debugPrint('uso: $e');
+      if (mounted) setState(() => errore = d == null);
+    }
+  }
+
+  static String _n(int n) => '$n'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => '.');
+  static int _resto(Map v) => (v['tetto'] as int) - (v['usati'] as int);
+
+  Widget _barra(Map v, double h) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: ClipRRect(borderRadius: BorderRadius.circular(h), child: LinearProgressIndicator(value: v['usati'] / v['tetto'], minHeight: h, color: C.bordeaux, backgroundColor: C.bordeaux.withValues(alpha: .12))),
       );
+
+  Widget _voce(String nome, Map v, String periodo, String nota) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Carta(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [Expanded(child: Text(nome, style: t(14, 600))), Text(_resto(v) > 0 ? '${_n(_resto(v))} rimaste' : 'Finite', style: t(14, 600))]),
+            _barra(v, 7),
+            Text('${_n(v['usati'])} usate su ${_n(v['tetto'])} $periodo. $nota', style: t(12, 400, C.testo)),
+          ]),
+        ),
+      );
+
+  Widget _settimana(List g) {
+    final l = [for (final x in g) (giorno: DateTime.parse(x['giorno']), n: x['crediti'] as int)], alto = l.fold(1, (m, x) => x.n > m ? x.n : m);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Carta(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Crediti usati negli ultimi 7 giorni', style: t(14, 600)),
+          const SizedBox(height: 10),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            for (final (i, x) in l.indexed)
+              Expanded(
+                child: Column(children: [
+                  if (x.n > 0) Text(_n(x.n), style: t(11, 500, C.testo)),
+                  Container(margin: const EdgeInsets.symmetric(vertical: 4), width: 20, height: 2 + 84 * x.n / alto, decoration: BoxDecoration(color: C.bordeaux.withValues(alpha: x.n > 0 ? 1 : .15), borderRadius: const BorderRadius.vertical(top: Radius.circular(4)))),
+                  Text(i == l.length - 1 ? 'oggi' : const ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'][x.giorno.weekday - 1], style: t(11.5, 400, C.testo)),
+                ]),
+              ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = d == null ? null : statoIa(d!, Ia.attiva, Ia.foto);
+    final u = DateTime.now().toUtc(), r = DateTime.utc(u.year, u.month, u.day + 1).toLocal(), c = d?['crediti'] as Map?; // the quota renews at midnight UTC
+    return Pagina(titolo: 'Relook AI', bar: false, children: [
+      if (errore) ...[
+        Padding(padding: const EdgeInsets.all(20), child: Text('Utilizzo non disponibile in questo momento.', textAlign: TextAlign.center, style: t(14))),
+        Btn('Riprova', icon: L.rotateCcw, onTap: _carica),
+      ] else if (c == null)
+        Padding(padding: const EdgeInsets.all(20), child: Text('Carico l’utilizzo di oggi…', textAlign: TextAlign.center, style: t(14)))
+      else ...[
+        Carta(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [Icon(st!.tutto ? L.check : L.info, color: C.bordeaux, size: 22), const SizedBox(width: 10), Expanded(child: Text(st.titolo, style: t(17, 700)))]),
+            for (final x in st.manca) Padding(padding: const EdgeInsets.only(top: 6), child: Text(x, style: t(13))),
+            const SizedBox(height: 12),
+            Btn(provo ? 'Provo…' : 'Prova l’AI adesso', icon: L.sparkles, onTap: provo ? null : _prova),
+            if (esito.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(esito, style: t(13, 600))),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        Carta(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_n(_resto(c)), style: t(48, 700).copyWith(height: 1.1)),
+            Text(_resto(c) > 0 ? 'crediti rimasti oggi su ${_n(c['tetto'])}' : 'Crediti finiti: fino al rinnovo Relook usa le regole sul dispositivo.', style: t(14, 600)),
+            _barra(c, 11),
+            Text('${_n(c['usati'])} usati da tutti. Si rinnovano alle ${'${r.hour}'.padLeft(2, '0')}:${'${r.minute}'.padLeft(2, '0')}.', style: t(12.5, 400, C.testo)),
+          ]),
+        ),
+        _voce('Riconoscimento, outfit e consigli', d!['richieste'], 'oggi', 'Massimo 150 per rete.'),
+        _voce('Foto raddrizzate e stirate', d!['foto'], 'oggi', 'Massimo 25 per rete, circa ${d!['foto']['costo'] ?? 107} crediti l’una.'),
+        _voce('Foto ritagliate dallo sfondo', d!['ritagli'], 'questo mese', 'Non consumano crediti.'),
+        _settimana(d!['giorni']),
+        Padding(padding: const EdgeInsets.all(12), child: Text('Crediti stimati, solo di Relook: altri progetti sullo stesso account usano la stessa quota.', textAlign: TextAlign.center, style: t(12, 400, C.testo))),
+      ],
+    ]);
+  }
 }

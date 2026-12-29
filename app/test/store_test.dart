@@ -469,4 +469,13 @@ void main() {
       expect(app.nuoviShop.first.id, 'p_sciarpa');
     });
   });
+
+  test('stato AI: tutto, in parte, senza', () {
+    Map d({int cr = 0, int ri = 0, int fo = 0}) => {'crediti': {'usati': cr, 'tetto': 10000}, 'richieste': {'usati': ri, 'tetto': 450}, 'foto': {'usati': fo, 'tetto': 40, 'costo': 107}, 'ritagli': {'usati': 0, 'tetto': 5000}};
+    expect(statoIa(d(), true, true).tutto, true);
+    expect(statoIa(d(cr: 9950), true, true).manca.single, contains('raddrizzate')); // not enough left for one photo
+    expect(statoIa(d(ri: 450), true, true).titolo, contains('in parte'));
+    expect(statoIa(d(cr: 10000), true, true).titolo, startsWith('Senza AI'));
+    expect(statoIa(d(), false, true).titolo, startsWith('Senza AI'));
+  });
 }

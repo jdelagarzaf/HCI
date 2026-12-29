@@ -26,6 +26,7 @@ n.ritagli = 28; assert.equal(n.neuroni, 450 * 12 + 40 * 107);
 const get = (p, pw = 'prova') => ponte.fetch(new Request('https://x' + p, { headers: { Authorization: 'Bearer ' + pw } }), env, { waitUntil() { } }), t = await (await get('/uso')).json();
 assert.deepEqual([t.crediti, t.richieste, t.ritagli], [{ usati: 9680, tetto: 10000 }, { usati: 450, tetto: 450 }, { usati: 28, tetto: 5000 }]); assert.deepEqual(t.foto, { usati: 40, tetto: 40, costo: 107 });
 for (const no of ['', 'undefined', 'sbagliata']) assert.equal((await get('/uso', no)).status, 401);
+const libero = await (await ponte.fetch(new Request('https://x/uso'), env, { waitUntil() { } })).json(); assert.deepEqual(libero, t); // the app reads it without a password
 const pw = env.PASSWORD; delete env.PASSWORD; assert.equal((await get('/uso', 'undefined')).status, 401); env.PASSWORD = pw;
 assert.equal(t.giorni.length, 7); assert.equal(t.giorni[6].crediti, 9680); assert.equal(await (await get('/')).text(), 'pagina'); assert.equal((await get('/v1/stira')).status, 403);
 console.log('ponte ok');

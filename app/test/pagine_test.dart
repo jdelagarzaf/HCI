@@ -43,7 +43,7 @@ void main() {
     'Riuso': () => Riuso(app.capo('trench')!), 'Vendi': () => Vendi(app.capo('trench')!), 'Regala': () => Regala(app.capo('trench')!), 'Dona': () => Dona(app.capo('trench')!), 'InAttesa': () { app.capo('trench')!..attesa = 'dono'..aChi = 'a Caritas'; return const InAttesa(); },
     'Profilo': () => const Profilo(), 'Case_': () => const Case_(), 'OutfitIndossati': () => const OutfitIndossati(), 'AggiungiPassato': () => const AggiungiPassato(), 'Preferenze': () => const Preferenze(), 'Armocromia': () => const Armocromia(),
     'ScopriStagione': () => const ScopriStagione(), 'Dispositivi': () => const Dispositivi(), 'Notifiche': () => const Notifiche(), 'CentroNotifiche': () => const CentroNotifiche(), 'Privacy': () => const Privacy(), 'Aiuto': () => const Aiuto(),
-    'ImpostaIa': () => const ImpostaIa(), 'PaginaMeteo': () => const PaginaMeteo(), 'Benvenuto': () => const Benvenuto(), 'Accesso': () => const Accesso(nuovo: true), 'Setup': () => const Setup(), 'CaricaCapi': () => const CaricaCapi(),
+    'UsoIa': () => const UsoIa(dati: {'crediti': {'usati': 6616, 'tetto': 10000}, 'richieste': {'usati': 450, 'tetto': 450}, 'foto': {'usati': 3, 'tetto': 40}, 'ritagli': {'usati': 28, 'tetto': 5000}, 'giorni': [{'giorno': '2026-12-28', 'crediti': 0}, {'giorno': '2026-12-29', 'crediti': 6616}]}), 'PaginaMeteo': () => const PaginaMeteo(), 'Benvenuto': () => const Benvenuto(), 'Accesso': () => const Accesso(nuovo: true), 'Setup': () => const Setup(), 'CaricaCapi': () => const CaricaCapi(),
     'Aggiungi': () => const Aggiungi(), 'Verifica': () => const Verifica(),
   };
   for (final MapEntry(key: nome, value: f) in pagine.entries) {
