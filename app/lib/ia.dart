@@ -57,7 +57,7 @@ class Ia {
         'content': 'Sei Relook AI, assistente di stile. Rispondi in italiano, massimo 2 frasi, senza emoji. ${app.meteo.noto ? 'Meteo: ${app.meteo.breve}, probabilità di pioggia ${app.meteo.pioggiaOggi}%.' : 'Meteo sconosciuto: non nominarlo.'} ${app.stili.isEmpty ? '' : 'Stili preferiti: ${app.stili.join(', ')}. '}${app.colori.isEmpty ? '' : 'Colori amati: ${app.colori.join(', ')}. '}${app.posti.isEmpty ? '' : 'Va di solito: ${app.posti.join(', ')}. '}${app.stagione.isEmpty ? '' : 'Stagione armocromatica: ${app.stagione}.'}${app.freddo == 2 ? '' : app.freddo < 2 ? ' Soffre il freddo.' : ' Ha spesso caldo.'}${app.eta.isEmpty ? '' : ' Fascia d’età: ${app.eta}.'}${app.sesso.isEmpty || app.sesso == 'Altro' ? '' : ' Profilo: ${app.sesso.toLowerCase()}, rivolgiti di conseguenza.'} '
             'Componi un outfit SOLO con gli id del guardaroba: un vestito oppure un sopra e un sotto, più scarpe, eventuale capospalla e accessori. Sotto giacca o blazer serve sempre anche un sopra. '
             'Rispondi solo con JSON: {"testo":"...","nome":"nome breve","occasione":"una tra ${[...occasioni, ...app.occasioniSue].join(', ')}","dresscode":"una tra ${dresscode.join(', ')}","capi":["id"]}. Se la domanda non chiede un outfit lascia capi vuoto.\n'
-            'Guardaroba (id|nome|tipo):\n${l.take(120).map((c) => '${c.id}|${c.nome}|${c.slot}').join('\n')}',
+            'Guardaroba (id|nome|tipo|dresscode; scegli capi del dresscode richiesto):\n${l.take(120).map((c) => '${c.id}|${c.nome}|${c.slot}|${c.dress.join('/')}').join('\n')}',
       },
       {'role': 'user', 'content': richiesta(domanda, storia)},
     ]);
