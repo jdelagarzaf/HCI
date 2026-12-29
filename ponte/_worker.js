@@ -2,6 +2,9 @@
 // The Origin check only stops other sites' pages (a script can fake it): the daily limits in D1 are what protects the free quota.
 const MODELLO = '@cf/google/gemma-4-26b-a4b-it'; // reads text and photos
 const TETTO = 450, PERSONA = 150; // requests per day: everybody, one network address (a classroom shares one)
+// Garment photos made tidy (straight, ironed, sharp). About 110 of the 10,000 free neurons each, shared with the model above: hence the low limits.
+const PITTORE = '@cf/black-forest-labs/flux-2-klein-4b', STIRA = 40, STIRA_PERSONA = 25;
+const CAPI = { giacca: 'jacket', cappotto: 'coat', pantaloni: 'pair of trousers', gonna: 'skirt', 't-shirt': 'top', maglione: 'sweater', felpa: 'hoodie or sweatshirt', scarpe: 'pair of shoes', borsa: 'bag', cappello: 'hat', abito: 'dress', camicia: 'shirt' };
 const ORIGINI = /^(https:\/\/jdelagarzaf\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 
 /** Only what the app sends: 1-2 short messages, at most one small photo inside the request. Returns null for anything else. */
@@ -24,6 +27,15 @@ export function pulisci(messages) {
   return testo && testo < 14000 && foto < 2 ? out : null;
 }
 
+/** The request is written here, never by the caller: this must not become a free image generator. Null = not a known garment or not a small JPEG. */
+export function modulo(tipo, foto) {
+  if (!Object.hasOwn(CAPI, tipo) || !foto?.length || foto.length > 300000 || foto[0] !== 0xff || foto[1] !== 0xd8) return null;
+  const f = new FormData();
+  f.append('prompt', `Edit this photo of a ${CAPI[tipo]}. Straighten it upright, smooth out the wrinkles and creases, and make it sharp, as a clean catalog product photo ${tipo === 'scarpe' ? 'seen from the same side as in the photo' : 'seen from the front'} on a pure white background, without shadows. Keep the fabric: denim stays denim, knit stays knit, leather stays leather. It must remain the very same item: same type, silhouette, length, pattern, material and details, and exactly the same color shade as in the photo. Do not add or remove anything.`);
+  f.append('input_image_0', new Blob([foto], { type: 'image/jpeg' }), 'capo.jpg'); f.append('width', '1024'); f.append('height', '1024');
+  return f;
+}
+
 async function conta(db, giorno, chi) {
   return (await db.prepare('INSERT INTO usi (giorno, chi, n) VALUES (?1, ?2, 1) ON CONFLICT (giorno, chi) DO UPDATE SET n = n + 1 RETURNING n').bind(giorno, chi).first()).n;
 }
@@ -35,14 +47,20 @@ export default {
     const h = { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Max-Age': '86400', Vary: 'Origin', 'Content-Type': 'application/json' };
     const manda = (status, corpo = null) => new Response(corpo && JSON.stringify(corpo), { status, headers: h });
     if (req.method === 'OPTIONS') return manda(204);
-    if (req.method !== 'POST' || new URL(req.url).pathname !== '/v1/chat/completions') return manda(404);
+    const url = new URL(req.url), stira = url.pathname === '/v1/stira';
+    if (req.method !== 'POST' || !(stira || url.pathname === '/v1/chat/completions')) return manda(404);
     if (+(req.headers.get('Content-Length') || 0) > 500000) return manda(413);
-    let messages; try { messages = pulisci(JSON.parse(await req.text()).messages); } catch { }
-    if (!messages) return manda(400);
+    let messages, form; try { if (stira) form = modulo(url.searchParams.get('tipo'), new Uint8Array(await req.arrayBuffer())); else messages = pulisci(JSON.parse(await req.text()).messages); } catch { }
+    if (!messages && !form) return manda(400);
     try {
       const giorno = new Date().toISOString().slice(0, 10);
       // The address is stored only as a hash that changes every day, and yesterday's rows are deleted.
       const chi = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(giorno + env.SALE + req.headers.get('CF-Connecting-IP'))))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+      if (stira) {
+        if (await conta(env.DB, giorno, 's' + chi) > STIRA_PERSONA || await conta(env.DB, giorno, 'stira') > STIRA) return manda(429);
+        const c = new Response(form), x = await env.AI.run(PITTORE, { multipart: { body: c.body, contentType: c.headers.get('content-type') } });
+        return typeof x?.image === 'string' ? new Response(Uint8Array.from(atob(x.image), c => c.charCodeAt(0)), { headers: { ...h, 'Content-Type': x.image.startsWith('iVBOR') ? 'image/png' : 'image/jpeg', 'Cache-Control': 'no-store' } }) : manda(502);
+      }
       if (await conta(env.DB, giorno, chi) > PERSONA) return manda(429);
       const tot = await conta(env.DB, giorno, 'tutti'); if (tot > TETTO) return manda(429);
       if (tot === 1) ctx.waitUntil(env.DB.prepare('DELETE FROM usi WHERE giorno < ?').bind(giorno).run());

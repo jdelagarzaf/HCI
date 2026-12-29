@@ -136,6 +136,23 @@ async function nuvola(big, url) {
     o.bg = true; o.r = await classify(o); return o;
   } catch (e) { console.warn('ritaglio', e); return null; }
 }
+/* The cutout redrawn straight, ironed and sharp by an image model on Relook's bridge. The model shifts colours a little: they are brought back to
+   the photo's average. Returns '' whenever anything is missing or the result looks like another kind of garment: then the cutout stays as it is. */
+const media = c => { const s = fit(c, 160), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data, t = [0, 0, 0]; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { n++; for (let j = 0; j < 3; j++) t[j] += d[i + j]; } return t.map(v => v / (n || 1)); };
+async function stira(src, tipo, cat, ponte, url) {
+  try {
+    const da = fit(await load(src), 470), q = cv(510, 510), g = q.getContext('2d'); // the model takes less than 512 px
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 510, 510); g.drawImage(da, (510 - da.width) / 2, (510 - da.height) / 2);
+    const jpg = await new Promise(ok => q.toBlob(ok, 'image/jpeg', .92)), r = await timeout(fetch(ponte + '/stira?tipo=' + encodeURIComponent(tipo), { method: 'POST', body: jpg }), 20000);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const u = URL.createObjectURL(await r.blob()); let big; try { big = fit(await load(u), 1024); } finally { URL.revokeObjectURL(u); }
+    const k = await nuvola(big, url), gruppo = c => [0, 2, 3, 7].includes(c) ? 0 : c;
+    if (!k || k.r.ai && k.r.conf >= SICURO && !k.r.incerto && gruppo(k.r.cat) !== gruppo(cat)) return '';
+    const o = fit(k, 640), a = media(da), b = media(o), f = a.map((v, j) => Math.min(1.5, Math.max(.6, v / Math.max(1, b[j])))), x = o.getContext('2d'), im = x.getImageData(0, 0, o.width, o.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) d[i + j] *= f[j];
+    x.putImageData(im, 0, 0); const w = o.toDataURL('image/webp', .86); return w.startsWith('data:image/webp') ? w : o.toDataURL('image/png');
+  } catch (e) { console.warn('stira', e); return ''; }
+}
 let last3dSnap = null, last3dClean = null;
 async function analyze(src, multi, url) {
   if (!multi && last3dSnap && last3dSnap.src === src && last3dSnap.framed?.slug) {
@@ -190,7 +207,7 @@ const pick = capture => new Promise(ok => { const i = document.createElement('in
 const KEY = id => new URL('foto/' + id, document.baseURI).href, box = () => caches.open('relook-foto');
 const b64 = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
 const api = {
-  cam, stop: () => (stop(), consenso = false, ultima = null, ''), snap, pick, analyze, skin,
+  cam, stop: () => (stop(), consenso = false, ultima = null, ''), snap, pick, analyze, stira, skin,
   warm: () => { classifier().catch(() => {}); catalogo().catch(() => {}); segmenter().catch(() => {}); return ''; },
   put: async (id, d) => { await (await box()).put(KEY(id), new Response(await (await fetch(d)).blob())); return ''; },
   photos: async () => { const c = await box(), o = {}; for (const r of await c.keys()) o[r.url.split('/foto/')[1]] = await b64(await (await c.match(r)).blob()); return JSON.stringify(o); },

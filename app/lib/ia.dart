@@ -119,6 +119,9 @@ class Ia {
   /// Where photos may be cut out: only on Relook's own service and with garment photos switched on.
   static String get taglio => foto && url == ponte.$1 ? ritaglio : '';
 
+  /// The cutout made straight, ironed and sharp. Empty = not available, keep the photo.
+  static Future<String> stira(String img, String tipo, int cat) async => taglio.isEmpty ? '' : js('stira', [img, tipo, cat, url, taglio]);
+
   /// The whole photo, not the cutout: a bad cutout must not spoil the recognition too.
   static Future<Map?> riconosci(String img) async {
     if (!foto || !attiva) return null;

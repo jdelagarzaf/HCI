@@ -1,6 +1,6 @@
 // node ponte/prova.mjs: what the bridge accepts, refuses and counts.
 import assert from 'node:assert';
-import ponte, { pulisci } from './_worker.js';
+import ponte, { modulo, pulisci } from './_worker.js';
 const u = c => [{ role: 'user', content: c }], foto = url => u([{ type: 'text', text: 'x' }, { type: 'image_url', image_url: { url } }]);
 assert(pulisci(u('ciao')) && pulisci(foto('data:image/jpeg;base64,AAAA')));
 for (const no of [null, [], u(''), u('x'.repeat(14000)), foto('https://example.com/a.jpg'), [...u('a'), ...u('b'), ...u('c')], [{ role: 'tool', content: 'x' }]]) assert.equal(pulisci(no), null);
@@ -11,4 +11,14 @@ for (let i = 0; i < 150; i++) assert.equal(await chiama('1'), 200);
 assert.equal(await chiama('1'), 429); assert.equal(await chiama('2'), 200);
 for (let i = 0; i < 400; i++) await chiama('ip' + i);
 assert.equal(await chiama('nuovo'), 429);
+const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0]);
+assert(modulo('scarpe', jpg).get('prompt').includes('same side') && modulo('gonna', jpg).get('prompt').includes('a skirt'));
+for (const [t, f] of [['drago', jpg], ['constructor', jpg], [null, jpg], ['gonna', new Uint8Array(9)], ['gonna', new Uint8Array(0)]]) assert.equal(modulo(t, f), null);
+env.AI.run = async () => ({ image: btoa('ciao') });
+const stira = (ip, tipo = 'gonna', origin = 'https://jdelagarzaf.github.io') => ponte.fetch(new Request('https://x/v1/stira?tipo=' + tipo, { method: 'POST', headers: { Origin: origin, 'CF-Connecting-IP': ip }, body: jpg }), env, { waitUntil() { } });
+assert.equal((await stira('a', 'gonna', 'https://evil.example')).status, 403); assert.equal((await stira('a', 'drago')).status, 400);
+const ok = await stira('a'); assert.equal(ok.status, 200); assert.equal(await ok.text(), 'ciao');
+for (let i = 1; i < 25; i++) assert.equal((await stira('a')).status, 200);
+assert.equal((await stira('a')).status, 429); for (let i = 0; i < 15; i++) assert.equal((await stira('b' + i)).status, 200);
+assert.equal((await stira('c')).status, 429);
 console.log('ponte ok');

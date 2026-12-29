@@ -316,6 +316,8 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
   late final bytes = dataUrl(widget.img);
   List<({Capo c, String img, Uint8List b, bool dubbio})>? r;
   String ko = ''; // why it failed
+  String foto = '', stirata = ''; // one garment only: its cutout, and the same made straight and ironed
+  bool stiro = false;
   @override
   void initState() {
     super.initState();
@@ -327,11 +329,13 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
     try {
       final j = jsonDecode(await js('analyze', [widget.img, widget.multi, Ia.taglio]));
       final motivo = j['motivo'] as String?;
+      var tipo = ''; // what Relook AI saw: a guess of the device is not enough to redraw a garment
       final l = (await Future.wait([
         for (final m in j['capi'] as List)
           () async {
             final ia = await Ia.riconosci(widget.multi ? m['img'] : widget.img).timeout(const Duration(seconds: 15), onTimeout: () => null);
             final d = daControllare(m, ia, motivo, Ia.foto && Ia.attiva);
+            if (m['certo'] != true && tipi.containsKey('${ia?['tipo']}'.toLowerCase())) tipo = '${ia!['tipo']}'.toLowerCase();
             return d == null ? null : (c: bozza(m, ia), img: m['img'] as String, b: dataUrl(m['img']), dubbio: d);
           }(),
       ])).nonNulls.toList();
@@ -340,11 +344,27 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
         r = l;
         if (l.isEmpty) ko = motivo ?? 'niente';
       });
+      if (!widget.multi && l.isNotEmpty && tipo.isNotEmpty) _stira(l.first.img, tipo, l.first.c.cat).ignore();
     } catch (e) {
       debugPrint('$e');
       if (mounted) setState(() => ko = 'errore');
     }
   }
+
+  Future<void> _stira(String img, String tipo, int cat) async {
+    if (!mounted || Ia.taglio.isEmpty) return;
+    setState(() => stiro = true);
+    final s = await Ia.stira(img, tipo, cat).catchError((_) => '');
+    if (!mounted) return;
+    setState(() {
+      stiro = false;
+      foto = img;
+      stirata = s;
+    });
+    if (s.isNotEmpty) _usa(s);
+  }
+
+  void _usa(String img) => setState(() => r = [(c: r!.first.c, img: img, b: dataUrl(img), dubbio: r!.first.dubbio)]);
 
   void _fatto() => widget.onFatto != null ? widget.onFatto!([for (final x in r!) (x.c, x.img)]) : go(ModificaCapo(r!.first.c, img: r!.first.img), bar: false, replace: true);
 
@@ -376,18 +396,26 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
                 if (s.isNotEmpty) go(Riconosco(s, multi: widget.multi, onFatto: widget.onFatto), bar: false, replace: true);
               }),
             ])
-          : Btn(ok && widget.multi ? (r!.length == 1 ? 'Aggiungi 1 capo' : 'Aggiungi ${r!.length} capi') : 'Continua', onTap: !ok || r!.isEmpty ? null : _fatto),
+          : Btn(ok && widget.multi ? (r!.length == 1 ? 'Aggiungi 1 capo' : 'Aggiungi ${r!.length} capi') : stiro ? 'Usa la foto così' : 'Continua', onTap: !ok || r!.isEmpty ? null : _fatto),
       children: [
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 620),
           transitionBuilder: (w, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .86, end: 1.0).animate(CurvedAnimation(parent: a, curve: molla)), child: w)),
           child: !ok ? _scan() : widget.multi ? KeyedSubtree(key: const ValueKey(2), child: _tanti()) : SizedBox(key: const ValueKey(1), height: 420, child: _uno()),
         ),
+        if (ok && stiro) Padding(padding: const EdgeInsets.only(top: 12), child: Text('Raddrizzo e stiro la foto…', textAlign: TextAlign.center, style: t(13, 600, C.testo))),
+        if (ok && stirata.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [for (final (n, s) in [('Sistemata', stirata), ('Originale', foto)]) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: ChipX(n, h: 36, on: r!.first.img == s, onTap: () => _usa(s)))]),
+          ),
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text('Sistemata dall’AI: qualche dettaglio può cambiare.', textAlign: TextAlign.center, style: t(12, 400, C.testo))),
+        ],
       ],
     );
   }
 
-  Widget _uno() => Stack(alignment: Alignment.center, children: [const CustomPaint(size: Size(280, 410), painter: BlobPainter()), Padding(padding: const EdgeInsets.all(40), child: Image.memory(r!.first.b))]);
+  Widget _uno() => Stack(alignment: Alignment.center, children: [const CustomPaint(size: Size(280, 410), painter: BlobPainter()), Padding(padding: const EdgeInsets.all(40), child: AnimatedSwitcher(duration: const Duration(milliseconds: 420), child: Image.memory(r!.first.b, key: ValueKey(r!.first.img.hashCode))))]);
 
   Widget _tanti() => GridView.count(shrinkWrap: true, padding: EdgeInsets.zero, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .86, children: [
         for (final (i, x) in r!.indexed)
