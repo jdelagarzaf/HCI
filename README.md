@@ -26,6 +26,14 @@ Funziona subito, senza chiavi e senza computer acceso: l'app parla con `https://
 - Risponde solo al sito e a `localhost`. Per un altro indirizzo va aggiunto in `ORIGINI`.
 - Prova: `node ponte/prova.mjs`. Lo pubblica solo chi ha l'account Cloudflare: `npx wrangler pages deploy ponte --project-name relook-ai --branch main`.
 
+### Ritaglio dei capi
+`ritaglio/worker.js` toglie lo sfondo con Cloudflare Images (modello BiRefNet, piano gratuito: 5.000 foto al mese, poi nessun addebito). È un Worker a parte perché Pages non ha Images.
+1. Chi ha l'account Cloudflare: `cd ritaglio && npx wrangler deploy`.
+2. Provarlo: `node ritaglio/prova.mjs https://relook-ritaglio.NOME.workers.dev foto.jpg`.
+3. Mettere l'indirizzo in `const ritaglio` di `app/lib/ia.dart` e ripubblicare.
+
+Finché l'indirizzo è vuoto, o se il servizio non risponde, il ritaglio si fa sul dispositivo. La scansione multipla usa sempre quello.
+
 Da Profilo › Relook AI si può scollegare o usare un altro servizio con la propria chiave. Mai mettere una chiave nel codice: il repo è pubblico.
 
 ## Limiti noti

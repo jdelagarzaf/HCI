@@ -11,6 +11,9 @@ const tipi = {'giacca': (0, 'jacket'), 'cappotto': (0, 'coat'), 'pantaloni': (1,
 /// Relook's own bridge (ponte/_worker.js), always on. It needs no key: the second value only fills the field.
 const ponte = ('https://relook-ai.pages.dev/v1', 'relook');
 
+/// Address of ritaglio/worker.js once deployed (https://relook-ritaglio.NAME.workers.dev). Empty: cutouts are made on the device.
+const ritaglio = '';
+
 /// Relook's bridge, OpenRouter or any OpenAI-compatible server. Everything has a local fallback, so null simply means "use the built-in rules".
 class Ia {
   static const _k = 'relook.ia'; // kept apart from the wardrobe save: it holds the key
@@ -113,16 +116,20 @@ class Ia {
         },
       ]);
 
+  /// Where photos may be cut out: only on Relook's own service and with garment photos switched on.
+  static String get taglio => foto && url == ponte.$1 ? ritaglio : '';
+
+  /// The whole photo, not the cutout: a bad cutout must not spoil the recognition too.
   static Future<Map?> riconosci(String img) async {
     if (!foto || !attiva) return null;
     return _json([
       {
         'role': 'user',
         'content': [
-          {'type': 'text', 'text': 'Descrivi il capo di abbigliamento. Solo JSON: {"nome":"nome breve in italiano con colore","tipo":"...","stagioni":["..."],"occasioni":["..."],"dresscode":["..."]}. Tipo, uno solo tra: ${tipi.keys.join(', ')}; se nella foto non c’è un capo scrivi "nessuno". Stagioni: ${stagioni.join(', ')}. Occasioni: ${occasioni.join(', ')}. Dresscode: ${dresscode.join(', ')}.'},
+          {'type': 'text', 'text': 'Sei l’assistente di un’app di guardaroba. Riconosci il capo principale della foto: se ce ne sono più di uno, quello più in evidenza al centro. Ignora sfondo e persone. Solo JSON: {"nome":"nome breve in italiano, tipo + colore, per esempio Top giallo o Jeans chiari","tipo":"...","stagioni":["..."],"occasioni":["..."],"dresscode":["..."]}. Metti tutte le stagioni, le occasioni e i dresscode adatti, almeno uno ciascuno. Tipo, uno solo tra: ${tipi.keys.join(', ')}; se nella foto non c’è un capo scrivi "nessuno". Stagioni: ${stagioni.join(', ')}. Occasioni: ${occasioni.join(', ')}. Dresscode: ${dresscode.join(', ')}.'},
           {
             'type': 'image_url',
-            'image_url': {'url': await js('small', [img, 512])},
+            'image_url': {'url': await js('small', [img, 640])},
           },
         ],
       },
@@ -225,7 +232,7 @@ class _ImpostaIaState extends State<ImpostaIa> {
             child: Row(children: [
               Spunta(foto),
               const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Usala anche per le foto dei capi', style: t(14, 600)), Text('Più preciso. Le foto ritagliate dei capi vengono inviate al servizio AI: se preferisci tenerle qui, spegnilo.', style: t(12, 400, C.testo))])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Usala anche per le foto dei capi', style: t(14, 600)), Text('Più preciso. Le foto che scansioni vengono inviate intere al servizio AI, sfondo compreso: se preferisci tenerle qui, spegnilo.', style: t(12, 400, C.testo))])),
             ]),
           ),
           if (esito.isNotEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(esito, textAlign: TextAlign.center, style: t(13, 600, C.bordeaux))),

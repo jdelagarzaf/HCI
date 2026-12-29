@@ -7,7 +7,7 @@ const cv = (w, h) => Object.assign(document.createElement('canvas'), { width: Ma
 const fit = (img, max) => { const w = img.videoWidth || img.naturalWidth || img.width, h = img.videoHeight || img.naturalHeight || img.height, k = Math.min(1, max / Math.max(w, h)); const c = cv(w * k, h * k); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c; };
 const timeout = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error('timeout')), ms))]);
 
-// ---------- vision models (self-hosted, run on the device: photos never leave it)
+// ---------- vision models (self-hosted, run on the device)
 let vis; const vision = () => vis ||= import(AI + 'vision_bundle.mjs').then(async m => ({ m, f: { wasmLoaderPath: AI + 'vision_wasm_internal.js', wasmBinaryPath: AI + 'vision_wasm_internal.wasm' } })).catch(e => { vis = null; throw e; });
 const once = {}; const model = (k, mk) => once[k] ||= vision().then(mk).catch(e => { delete once[k]; throw e; });
 const classifier = () => model('cls', ({ m, f }) => m.ImageClassifier.createFromOptions(f, { baseOptions: { modelAssetPath: AI + 'cls.tflite' }, maxResults: -1, runningMode: 'IMAGE' }));
@@ -122,11 +122,26 @@ async function ritaglia(big, multi) { // garments cut out of the photo, each wit
   if (!multi && !cuts.length) await sparsi();
   return cuts;
 }
-async function analyze(src, multi) {
+/** Cutout made by ritaglio/worker.js. Null whenever it cannot help: no network, quota over, nothing found. */
+async function nuvola(big, url) {
+  try {
+    const jpg = await new Promise(ok => big.toBlob(ok, 'image/jpeg', .9)), stopper = new AbortController(), fine = setTimeout(() => stopper.abort(), 9000);
+    let b; try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: jpg, signal: stopper.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); b = await r.blob(); } finally { clearTimeout(fine); }
+    const u = URL.createObjectURL(b); let c; try { c = fit(await load(u), 1024); } finally { URL.revokeObjectURL(u); }
+    const { width: w, height: h } = c, d = c.getContext('2d').getImageData(0, 0, w, h).data, R = new Uint32Array(h), K = new Uint32Array(w); let n = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { R[y]++; K[x]++; n++; }
+    const lati = (a, min) => [a.findIndex(v => v > min), a.findLastIndex(v => v > min)], [y0, y1] = lati(R, w * .004), [x0, x1] = lati(K, h * .004); // thin specks do not count
+    if (y0 < 0 || x0 < 0 || n < w * h * .01 || n > w * h * .95) return null;
+    const o = cv(x1 - x0 + 1, y1 - y0 + 1); o.getContext('2d', { willReadFrequently: true }).drawImage(c, -x0, -y0);
+    o.bg = true; o.r = await classify(o); return o;
+  } catch (e) { console.warn('ritaglio', e); return null; }
+}
+async function analyze(src, multi, url) {
   const big = fit(await load(src), 1024), l = lum(big);
   if (l.avg < 38 || l.dev < 7) return JSON.stringify({ capi: [], motivo: l.avg < 38 ? 'buio' : 'piatto' });
-  let cuts = await ritaglia(big, multi); const sicuro = k => k?.r.ai && k.r.conf >= SICURO;
-  if (!multi && !sicuro(cuts[0])) { // small or far away (shoes, bags): look again at the middle, enlarged
+  const k0 = url && !multi ? await nuvola(big, url) : null;
+  let cuts = k0 ? [k0] : await ritaglia(big, multi); const sicuro = k => k?.r.ai && k.r.conf >= SICURO;
+  if (!multi && !k0 && !sicuro(cuts[0])) { // small or far away (shoes, bags): look again at the middle, enlarged
     const w = big.width / 2, h = big.height / 2, z = cv(w * 1.5, h * 1.5); z.getContext('2d').drawImage(big, w / 2, h / 2, w, h, 0, 0, z.width, z.height);
     const [k] = await ritaglia(z, false); if (k && (!cuts[0] || k.r.conf > cuts[0].r.conf)) cuts = [k];
   }

@@ -1,0 +1,13 @@
+name = "relook-ritaglio"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[images]
+binding = "IMAGES"
+
+# Per network address: a classroom shares one.
+[[ratelimits]]
+name = "LIMITE"
+namespace_id = "1001"
+simple = { limit = 40, period = 60 }

@@ -297,11 +297,11 @@ class _RiconoscoState extends State<Riconosco> with SingleTickerProviderStateMix
   Future<void> _go() async {
     final attesa = Future.delayed(const Duration(milliseconds: 900));
     try {
-      final j = jsonDecode(await js('analyze', [widget.img, widget.multi]));
+      final j = jsonDecode(await js('analyze', [widget.img, widget.multi, Ia.taglio]));
       final l = await Future.wait([
         for (final m in j['capi'] as List)
           () async {
-            final ia = await Ia.riconosci(m['img']).timeout(const Duration(seconds: 15), onTimeout: () => null);
+            final ia = await Ia.riconosci(widget.multi ? m['img'] : widget.img).timeout(const Duration(seconds: 15), onTimeout: () => null);
             final si = tipi.containsKey('${ia?['tipo']}'.toLowerCase());
             return (c: bozza(m, ia), img: m['img'] as String, b: dataUrl(m['img']), dubbio: m['bg'] != true || (ia == null ? m['dubbio'] == true : !si));
           }(),
