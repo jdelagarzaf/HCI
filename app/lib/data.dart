@@ -898,34 +898,39 @@ class Store extends ChangeNotifier {
   }
 }
 
-/// Words in a garment's name that tell its kind, per category. The first match wins; without one the 3D preset decides.
-const _famiglie = <int, List<(String, String)>>{
-  0: [('felpa', 'felpa'), ('blazer', 'blazer'), ('piumin|parka|montone', 'piumino'), ('cappott|trench|pellicc', 'cappotto'), ('giacc|giubb|bomber', 'giacca')],
-  1: [('short|bermuda|pantaloncin', 'shorts'), ('gonna', 'gonna'), ('jeans|denim', 'jeans'), ('cargo', 'cargo')],
-  2: [('polo', 'polo'), ('camici|blus', 'camicia')],
-  3: [('felpa|zip', 'felpa'), ('cardigan', 'cardigan')],
-  4: [('sneaker|running|ginnastica', 'sneakers'), ('stival|anfib|chelsea|texan', 'stivali'), ('mocassin|stringat', 'mocassini'), ('sandal', 'sandali'), ('d[eé]collet|tacc', 'tacchi')],
-  7: [('polo', 'polo')],
-};
+/// Words that tell the kind of a garment. In Italian the noun comes first: the earliest match in the name wins, then the order here.
+final _famiglie = [
+  for (final (re, f) in const [
+    ('gilet|panciott|smanicat', 'gilet'), ('blazer', 'blazer'), ('piumin|parka', 'piumino'), ('montone', 'montone'), ('trench|impermeabil', 'trench'), ('cappott', 'cappotto'), ('pellicc', 'pelliccia'),
+    (r'(giacc|giubb)\w* .*(denim|jeans)', 'giacca denim'), (r'(giacc|giubb)\w* .*(pelle|scamosciat)|chiodo', 'giacca pelle'), (r'(giacc|giubb)\w* .*(varsity|bomber)|bomber|varsity', 'bomber'), ('giacc|giubb', 'giacca'),
+    ('short|bermuda|pantaloncin', 'shorts'), ('gonn|minigonn', 'gonna'), (r'pantalon\w* .*cargo|cargo', 'cargo'), (r'pantalon\w* .*(denim|jeans)|jeans|denim', 'jeans'), ('leggings', 'leggings'), ('pantalon|chino|velluto', 'pantaloni'),
+    (r't-?shirt|magliett', 't-shirt'), (r'\btop\b|canott', 'top'), (r'\bpolo\b', 'polo'), ('camici', 'camicia'), ('blus', 'blusa'),
+    (r'felp|hoodie|\bzip\b', 'felpa'), ('cardigan', 'cardigan'), ('dolcevit|lupett', 'dolcevita'), (r'maglion|pullover|\bmaglia\b', 'maglione'),
+    (r'(scarpe )?.*(sneaker|running|ginnastica)', 'sneakers'), ('stivalett|anfib|chelsea', 'stivaletti'), ('texan', 'texani'), ('stival', 'stivali'), ('mocassin', 'mocassini'), ('sandal', 'sandali'), (r'd[eé]collet|(scarpe )?.*tacc', 'tacchi'), ('scarp', 'scarpe'),
+    ('cuffi|berrett', 'cuffia'), ('basco', 'basco'), ('cappellin', 'cappellino'), ('bucket|pescator', 'bucket'), ('cappell', 'cappello'),
+    ('zain', 'zaino'), ('marsupi', 'marsupio'), ('shopper|tote', 'shopper'), ('bors', 'borsa'),
+    ('abit|vestit', 'abito'),
+  ]) (RegExp(re), f),
+];
 
 /// The kind of a garment, finer than its category. The name of a scanned garment comes from Relook AI.
+/// A noun that is not listed is a kind of its own: it must never pass for something else of its category.
 String famiglia(Capo c) {
-  final n = c.nome.toLowerCase();
-  for (final (re, f) in _famiglie[c.cat] ?? const <(String, String)>[]) {
-    if (RegExp(re).hasMatch(n)) return f;
+  final n = c.nome.toLowerCase().trim();
+  var dove = n.length, f = n.split(' ').first;
+  for (final (re, k) in _famiglie) {
+    final i = n.indexOf(re);
+    if (i >= 0 && i < dove) (dove, f) = (i, k);
   }
-  return switch (c.pk) {
-    'hoodie' => 'felpa', 'coat' => 'cappotto', 'skirt' => 'gonna', 'hat' => 'cappello',
-    _ => const ['giacca', 'pantaloni', 't-shirt', 'maglione', 'scarpe', 'borsa', 'abito', 'camicia'][c.cat],
-  };
+  return f;
 }
 
-/// Kinds easily mistaken for each other in a photo. "scarpe" is a shoe whose kind is unknown.
-bool _affini(String a, String b) {
-  const scarpe = {'scarpe', 'sneakers', 'stivali', 'mocassini', 'sandali', 'tacchi'};
-  if (a == 'scarpe' || b == 'scarpe') return scarpe.contains(a) && scarpe.contains(b);
-  return const [{'blazer', 'giacca'}, {'maglione', 'cardigan'}].any((x) => x.contains(a) && x.contains(b));
-}
+/// Kinds easily mistaken for each other in a photo, or a generic name ("scarpe") and its exact kinds.
+bool _affini(String a, String b) => const [
+      {'blazer', 'giacca'}, {'maglione', 'cardigan'}, {'maglione', 'dolcevita'}, {'camicia', 'blusa'}, {'t-shirt', 'top'}, {'borsa', 'shopper'},
+      {'scarpe', 'sneakers'}, {'scarpe', 'stivaletti'}, {'scarpe', 'mocassini'}, {'scarpe', 'sandali'}, {'scarpe', 'tacchi'},
+      {'cappello', 'cuffia'}, {'cappello', 'basco'}, {'cappello', 'cappellino'}, {'cappello', 'bucket'},
+    ].any((x) => x.contains(a) && x.contains(b));
 
 /// Colours named in the garment's name. "Jeans" is a kind here, not a colour.
 Set<String> _tinteDi(Capo c) => {for (final k in tinte.keys) if (k != 'Denim' && haTinta(c.nome, k)) k};

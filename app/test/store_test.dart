@@ -134,6 +134,10 @@ void main() {
     expect(sn.any((x) => x.contains('rosse') || x.contains('blu')), false);
     expect(s('Blazer nero', 0, 'jacket', '1c1c1c').any((x) => x.contains('Piumino') || x.contains('Cappotto')), false);
     expect(s('Pantaloni neri', 1, 'pants', '202020'), ['Pantaloni neri: Molto simile']);
+    expect(s('Gilet blu scuro', 0, 'jacket', '22242c'), isEmpty); // not a coat, a blazer or a puffer jacket
+    expect(s('Kimono nero', 0, 'jacket', '1c1c1c'), isEmpty); // a kind the app does not know
+    app.capi.add(Capo(id: 'g', nome: 'Gilet navy', cat: 0, pk: 'jacket', hex: '20222c'));
+    expect(s('Gilet blu scuro', 0, 'jacket', '22242c'), ['Gilet navy: Molto simile']);
     expect(s('Gonna verde', 1, 'skirt', '288c4e'), isEmpty); // same kind, other colours: nothing to show
   });
   test('proposals never share a name', () {
