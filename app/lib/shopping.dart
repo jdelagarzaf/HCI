@@ -4,6 +4,7 @@ import 'aggiungi.dart';
 import 'crea.dart';
 import 'data.dart';
 import 'guardaroba.dart';
+import 'ia.dart';
 import 'icons.dart';
 import 'js.dart';
 import 'prova.dart';
@@ -97,16 +98,35 @@ class Verifica extends StatelessWidget {
   static void _link() => incollaLink(_analizza);
 }
 
-class Simili extends StatelessWidget {
+class Simili extends StatefulWidget {
   final Capo c;
   final String img;
   const Simili(this.c, this.img, {super.key});
   @override
+  State<Simili> createState() => _SimiliState();
+}
+
+class _SimiliState extends State<Simili> {
+  static final _visti = Expando<List<(Capo, String)>>(); // coming back with "Annulla" must not ask again
+  late List<(Capo, String)>? trovati = _visti[widget.c];
+  @override
+  void initState() {
+    super.initState();
+    if (trovati == null) _confronta();
+  }
+
+  Future<void> _confronta() async {
+    final c = widget.c, r = await Ia.simili(c, widget.img).timeout(const Duration(seconds: 20), onTimeout: () => null);
+    final l = _visti[c] = r ?? app.simili(c); // Relook AI is off or silent: kind and colour
+    if (mounted) setState(() => trovati = l);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final l = app.simili(c);
+    final c = widget.c, img = widget.img, l = trovati ?? const <(Capo, String)>[];
     return Pagina(
       titolo: 'Capi simili nell’armadio',
-      sotto: l.isEmpty ? 'Non hai nulla di simile: può essere un buon acquisto.' : l.any((x) => x.$2 == 'Molto simile') ? 'Ne hai già uno molto simile. Ti serve davvero?' : 'Hai qualcosa di vicino, ma non uguale.',
+      sotto: trovati == null ? 'Lo confronto con le foto dei tuoi capi…' : l.isEmpty ? 'Non hai nulla di simile: può essere un buon acquisto.' : l.any((x) => x.$2 == 'Molto simile') ? 'Ne hai già uno molto simile. Ti serve davvero?' : 'Hai qualcosa di vicino, ma non uguale.',
       bar: false,
       fondo: Column(children: [
         Btn('Scopri gli abbinamenti', icon: L.layers, onTap: () => go(Abbinamenti(c, img), bar: false)),
@@ -131,6 +151,7 @@ class Simili extends StatelessWidget {
         Center(child: In(da: .8, child: SizedBox(height: 200, child: Image.memory(dataUrl(img))))),
         Center(child: Text(c.nome, style: t(16, 700))),
         const SizedBox(height: 18),
+        if (trovati == null) const Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: C.bordeaux))),
         for (final (i, (x, why)) in l.indexed)
           In(i: i + 1, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: Carta(pad: const EdgeInsets.all(12), onTap: () => go(DettaglioCapo(x)), child: Row(children: [SizedBox(width: 62, height: 66, child: CapoImg(x)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(x.nome, style: t(14, 600)), Text('Indossato ${x.volte} volte', style: t(12, 400, C.testo))])), Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(12)), child: Text(why, style: t(11, 600)))])))),
       ],

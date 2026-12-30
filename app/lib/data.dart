@@ -875,6 +875,14 @@ class Store extends ChangeNotifier {
     return [for (final x in l.take(3)) (x.$1, x.$2)];
   }
 
+  /// Garments worth showing to Relook AI next to a scanned one: those worn in the same place, the likeliest first.
+  List<Capo> candidati(Capo n, {bool Function(Capo)? visibile}) {
+    final f = famiglia(n);
+    double d(Capo c) => distanzaLab(c.hex, n.hex) + (famiglia(c) == f ? 0 : _affini(f, famiglia(c)) ? 100 : 200);
+    final l = [for (final c in posseduti) if (c.id != n.id && (visibile == null || visibile(c)) && (c.slot == n.slot || famiglia(c) == f)) c]..sort((a, b) => d(a).compareTo(d(b)));
+    return l.take(20).toList();
+  }
+
   Future<void> aggiornaMeteo() async {
     final c = case_.where((x) => x.nome == casa).firstOrNull ?? case_.firstOrNull;
     if (c == null) {

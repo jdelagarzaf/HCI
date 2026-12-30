@@ -39,6 +39,8 @@ Finché l'indirizzo è vuoto, o se il servizio non risponde, il ritaglio si fa s
 Si spegne da Profilo › Impostazioni e privacy. Mai mettere una chiave nel codice: il repo è pubblico.
 
 ## Limiti noti
+- Capi simili: Relook AI confronta la foto del capo con quelle dell'armadio (una richiesta, al massimo 20 capi già scelti per tipo e colore). Se è spenta o non risponde, decidono tipo e colore sul dispositivo.
+- Incolla un link: va bene la pagina del capo o la sua foto, ma solo se il negozio si lascia leggere da altri siti (di solito quelli su Shopify). Zara, H&M e Zalando no: serve uno screenshot.
 - Account locale: nessun server, la password non viene salvata.
 - Shopping: prodotti veri dai cataloghi pubblici dei negozi, letti il 29/12/2026. Foto caricate dai loro siti; prezzi e link possono scadere. Per un lancio reale servono i feed di affiliazione e il permesso dei negozi.
 - Scansione multipla: massimo 8 capi ben separati. Con un capo solo conviene "Uno alla volta".

@@ -802,7 +802,7 @@ class Privacy extends StatelessWidget {
         Carta(child: Text('Guardaroba e preferenze restano su questo dispositivo, e le foto sono salvate solo qui. Le foto dello Shopping arrivano dai siti dei negozi. Escono solo: coordinate della casa verso Open-Meteo per il meteo e, quando scrivi a Relook AI, la richiesta con i nomi dei capi e la fascia d’età, se l’hai indicata. Quando scansioni un capo, la foto intera, sfondo compreso, va al servizio di Relook su Cloudflare per riconoscerlo e ritagliarlo: se lo spegni qui sotto, il riconoscimento resta nel browser. La foto del viso per l’armocromia va all’AI solo se dici di sì.', style: t(13.5))),
         const SizedBox(height: 14),
         riga(L.sparkles, 'Relook AI', Ia.attiva ? 'Accesa' : 'Spenta: Relook usa le regole sul dispositivo', () => app.act(() => Ia.set(!Ia.attiva, Ia.foto)), coda: Spunta(Ia.attiva)),
-        if (Ia.attiva) riga(L.camera, 'Foto dei capi all’AI', Ia.foto ? 'Riconosciute e ritagliate dal servizio' : 'Restano su questo dispositivo', () => app.act(() => Ia.set(true, !Ia.foto)), coda: Spunta(Ia.foto)),
+        if (Ia.attiva) riga(L.camera, 'Foto dei capi all’AI', Ia.foto ? 'Riconosciute, ritagliate e confrontate dal servizio' : 'Restano su questo dispositivo', () => app.act(() => Ia.set(true, !Ia.foto)), coda: Spunta(Ia.foto)),
         riga(L.userRound, 'Il mio nome', app.nome, () async {
           final v = await chiedi('Il tuo nome', 'Nome', iniziale: app.nome);
           if (v != null) app.act(() => app.nome = v);

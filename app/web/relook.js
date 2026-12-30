@@ -205,6 +205,12 @@ const pick = capture => new Promise(ok => { const i = document.createElement('in
 
 // ---------- photos in Cache Storage: localStorage is far too small for them
 const KEY = id => new URL('foto/' + id, document.baseURI).href, box = () => caches.open('relook-foto');
+function fotoPagina(html, base) { // product data first, then the sharing picture; the page is only parsed, never run
+  const d = new DOMParser().parseFromString(html, 'text/html'), url = v => { v = Array.isArray(v) ? v[0] : v; v = v?.url || v?.contentUrl || v; try { return typeof v === 'string' && v ? new URL(v, base).href.replace(/^http:/, 'https:') : ''; } catch { return ''; } };
+  const cerca = o => { if (!o || typeof o !== 'object') return ''; if (Array.isArray(o)) { for (const x of o) { const f = cerca(x); if (f) return f; } return ''; } if (/^Product(Group)?$/.test([o['@type']].flat()[0] || '')) { const f = url(o.image) || cerca(o.hasVariant); if (f) return f; } return cerca(o['@graph']) || cerca(o.mainEntity); };
+  for (const s of d.querySelectorAll('script[type="application/ld+json"]')) try { const f = cerca(JSON.parse(s.textContent)); if (f) return f; } catch {}
+  return url(d.querySelector('meta[property="og:image:secure_url"], meta[property="og:image"], meta[name="og:image"], meta[name="twitter:image"]')?.content);
+}
 const b64 = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(r.error); r.readAsDataURL(b); });
 const api = {
   cam, stop: () => (stop(), consenso = false, ultima = null, ''), snap, pick, analyze, stira, skin,
@@ -213,10 +219,22 @@ const api = {
   photos: async () => { const c = await box(), o = {}; for (const r of await c.keys()) try { const b = await (await c.match(r)).blob(); if (b.size) o[r.url.split('/foto/')[1]] = await b64(b); } catch (e) { console.warn('foto', r.url, e); } /* one broken photo must not hide the others */ return JSON.stringify(o); },
   wipe: async () => { await caches.delete('relook-foto'); return ''; },
   get: async u => { const r = await timeout(fetch(u), 9000); if (!r.ok) throw new Error(r.status); return r.text(); },
-  img: async u => { const r = await timeout(fetch(u), 12000); const b = await r.blob(); if (!b.type.startsWith('image/')) throw new Error('not an image'); const o = URL.createObjectURL(b); const d = fit(await load(o), 1024).toDataURL('image/jpeg', .9); URL.revokeObjectURL(o); return d; },
+  // The link of a photo, or of a shop's product page: then the photo is the one the page shows when it is shared.
+  img: async u => { let r = await timeout(fetch(u), 12000); if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (/html/.test(r.headers.get('content-type') || '')) { const f = fotoPagina(await timeout(r.text(), 12000), r.url || u); if (!f) throw new Error('no photo in the page'); r = await timeout(fetch(f), 12000); if (!r.ok) throw new Error('HTTP ' + r.status); }
+    const b = await r.blob(); if (!b.type.startsWith('image/')) throw new Error('not an image'); const o = URL.createObjectURL(b); const d = fit(await load(o), 1024).toDataURL('image/jpeg', .9); URL.revokeObjectURL(o); return d; },
   // OpenAI-compatible endpoint (FreeLLMAPI). URL and key come from this device's settings, never from the build.
   llm: async (base, key, messages) => { const r = await timeout(fetch(base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model: base.includes('openrouter.ai') ? 'openrouter/free' : 'auto', messages, temperature: .4 }) }), 20000); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).choices[0].message.content; },
   small: async (d, max) => { const src = last3dClean && d === last3dClean.raw ? last3dClean.clean : d; const c = fit(await load(src), max), o = cv(c.width, c.height), g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0); return o.toDataURL('image/jpeg', .8); },
+  // One picture for the comparison by eye: the new garment on top, the owned ones numbered below (the bridge takes one photo per request).
+  griglia: async (nuovo, altri) => {
+    const C = 5, W = 170, H = 190, T = 330, o = cv(C * W, T + Math.ceil(altri.length / C) * H), g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.imageSmoothingQuality = 'high';
+    const metti = (i, x, y, w, h) => { const k = Math.min(w / i.naturalWidth, h / i.naturalHeight); g.drawImage(i, x + (w - i.naturalWidth * k) / 2, y + (h - i.naturalHeight * k) / 2, i.naturalWidth * k, i.naturalHeight * k); };
+    const [n, ...l] = await timeout(Promise.all([load(nuovo), ...altri.map(s => load(s).catch(() => null))]), 9000); // one missing photo leaves its cell empty
+    metti(n, 225, 8, 400, 300); g.fillStyle = '#000'; g.fillRect(0, T - 10, o.width, 4); g.strokeStyle = '#bbb';
+    l.forEach((i, k) => { const x = k % C * W, y = T + (k / C | 0) * H; g.strokeRect(x, y, W, H); if (i) metti(i, x + 8, y + 28, W - 16, H - 34); g.fillStyle = 'red'; g.font = 'bold 22px sans-serif'; g.fillText(k + 1, x + 6, y + 22); });
+    g.font = 'bold 30px sans-serif'; g.fillText('NUOVO', 10, 36); return o.toDataURL('image/jpeg', .8);
+  },
   geo: () => new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude + ',' + p.coords.longitude), e => ok(e.code === 1 ? 'denied' : ''), { timeout: 9000 }) : ok('')),
   share: async (title, text, img) => { const d = { title, text }; if (img) try { const f = new File([await (await fetch(img)).blob()], 'relook.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [f] })) d.files = [f]; } catch {} if (!navigator.share) return 'no'; try { await navigator.share(d); return 'ok'; } catch (e) { return e.name === 'AbortError' ? 'cancel' : 'no'; } },
   copy: async t => { try { await navigator.clipboard.writeText(t); return 'ok'; } catch { return ''; } },

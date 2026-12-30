@@ -44,7 +44,7 @@ void main() {
     'Profilo': () => const Profilo(), 'Case_': () => const Case_(), 'OutfitIndossati': () => const OutfitIndossati(), 'AggiungiPassato': () => const AggiungiPassato(), 'Preferenze': () => const Preferenze(), 'Armocromia': () => const Armocromia(),
     'ScopriStagione': () => const ScopriStagione(), 'Dispositivi': () => const Dispositivi(), 'Notifiche': () => const Notifiche(), 'CentroNotifiche': () => const CentroNotifiche(), 'Privacy': () => const Privacy(), 'Aiuto': () => const Aiuto(),
     'UsoIa': () => const UsoIa(dati: {'crediti': {'usati': 6616, 'tetto': 10000}, 'richieste': {'usati': 450, 'tetto': 450}, 'foto': {'usati': 3, 'tetto': 40}, 'ritagli': {'usati': 28, 'tetto': 5000}, 'giorni': [{'giorno': '2026-12-28', 'crediti': 0}, {'giorno': '2026-12-29', 'crediti': 6616}]}), 'PaginaMeteo': () => const PaginaMeteo(), 'Benvenuto': () => const Benvenuto(), 'Accesso': () => const Accesso(nuovo: true), 'Setup': () => const Setup(), 'CaricaCapi': () => const CaricaCapi(),
-    'Aggiungi': () => const Aggiungi(), 'Verifica': () => const Verifica(),
+    'Aggiungi': () => const Aggiungi(), 'Verifica': () => const Verifica(), 'Simili': () => Simili(Capo(id: 'x', nome: 'Jeans blu', cat: 1, pk: 'pants', hex: '596574'), 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'),
   };
   for (final MapEntry(key: nome, value: f) in pagine.entries) {
     for (final (casa, vuoto) in [(false, false), (true, false), if (_vuoti.contains(nome)) (true, true)]) {

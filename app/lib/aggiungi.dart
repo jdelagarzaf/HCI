@@ -236,16 +236,23 @@ void rimettiFoto(Capo c) => daGalleria((s) => go(Riconosco(s, onFatto: (l) {
       indietro();
     }), bar: false));
 
+/// The https link in a pasted text: apps often share "Guarda questo capo https://…", and people type "www.…".
+String? linkDa(String s) {
+  final m = RegExp(r'(https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#]\S*)?)', caseSensitive: false).allMatches(s), v = m.where((x) => x[1] != null).firstOrNull ?? m.firstOrNull;
+  return v == null ? null : 'https://${v[2]}';
+}
+
 Future<void> incollaLink([ValueChanged<String> su = _riconosci]) async {
-  final u = await chiedi('Incolla un link', 'Link alla foto del capo', ok: 'Continua', icon: L.link);
-  if (u == null || u.isEmpty) return;
-  if (!u.startsWith('https://')) return toast('Serve un link che inizia con https://', icon: L.triangleAlert);
+  final s = await chiedi('Incolla un link', 'Link della pagina del capo', ok: 'Continua', icon: L.link);
+  if (s == null || s.isEmpty) return;
+  final u = linkDa(s);
+  if (u == null) return toast('Non è un link valido: copialo dalla pagina del capo', icon: L.triangleAlert);
   try {
     final s = await js('img', [u]);
     su(s);
   } catch (_) {
     // Shops block cross-site reads and a static site has no proxy.
-    if (await conferma('Il negozio non condivide la foto', 'Questo sito non permette ad altre app di leggere l’immagine. Salva la foto o fai uno screenshot e sceglila dalla galleria.', 'Scegli dalla galleria')) daGalleria(su);
+    if (await conferma('Il negozio non condivide la foto', 'Questo sito non permette ad altre app di leggere la pagina del capo. Salva la foto o fai uno screenshot e sceglila dalla galleria.', 'Scegli dalla galleria')) daGalleria(su);
   }
 }
 

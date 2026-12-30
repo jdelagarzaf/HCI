@@ -132,6 +132,32 @@ class Ia {
   /// The cutout made straight, ironed and sharp. Empty = not available, keep the photo.
   static Future<String> stira(String img, String tipo, int cat, bool denim) async => taglio.isEmpty ? '' : js('stira', [img, tipo, cat, denim, ponte.$1, taglio]);
 
+  /// Relook AI looks at the scanned garment next to the owned ones and says which are really alike. Null = no answer, use app.simili.
+  static Future<List<(Capo, String)>?> simili(Capo n, String img) async {
+    if (!foto || !attiva) return null;
+    final l = app.candidati(n, visibile: haImmagine);
+    if (l.isEmpty) return const [];
+    try {
+      final g = await js('griglia', [img, [for (final c in l) srcCapo(c)]]);
+      return similiDa(await _json([
+        {
+          'role': 'user',
+          'content': [
+            {'type': 'text', 'text': 'In alto, sopra la riga nera, c’è un capo NUOVO che una persona vorrebbe comprare. Sotto ci sono i capi numerati che ha già nell’armadio. Guarda le foto e trova quelli che sono davvero un doppione del NUOVO: stesso tipo di capo (un gilet non è una giacca, una gonna non è un pantalone, un piumino non è un blazer), taglio simile e colore simile. Se lo mettesse al posto del NUOVO, nessuno noterebbe quasi la differenza. Sii severo: spesso non ce n’è nessuno, e allora la lista è vuota. '
+                'Solo JSON: {"nuovo":"tipo, taglio e colore del capo NUOVO","simili":[{"n":numero,"tipo":"tipo e colore di quel capo","voto":da 0 a 10}]}. Massimo 5, dal più simile.'},
+            {
+              'type': 'image_url',
+              'image_url': {'url': g},
+            },
+          ],
+        },
+      ]), n, l);
+    } catch (e) {
+      debugPrint('simili: $e');
+      return null;
+    }
+  }
+
   /// The whole photo, not the cutout: a bad cutout must not spoil the recognition too.
   static Future<Map?> riconosci(String img) async {
     if (!foto || !attiva) return null;
@@ -148,6 +174,21 @@ class Ia {
       },
     ]);
   }
+}
+
+/// Answer about similar garments, cleaned: only the garments in the picture, once each, with a high mark. Null = nonsense.
+/// The model is lenient on colour (navy and electric blue): one plainly different to the pixels is dropped.
+List<(Capo, String)>? similiDa(Map? m, Capo n, List<Capo> l) {
+  if (m?['simili'] is! List) return null;
+  final v = <Capo, num>{};
+  for (final x in m!['simili'] as List) {
+    if (x is! Map) continue;
+    final i = int.tryParse('${x['n']}') ?? 0, voto = num.tryParse('${x['voto']}') ?? 0;
+    if (i < 1 || i > l.length || voto < 7 || distanzaLab(l[i - 1].hex, n.hex) > 30) continue;
+    v.putIfAbsent(l[i - 1], () => voto);
+  }
+  final o = v.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+  return [for (final e in o.take(3)) (e.key, e.value >= 8 ? 'Molto simile' : 'Simile')];
 }
 
 /// Answer about the colour season, cleaned: only known seasons and colours the app can draw. Null = no face or nonsense.

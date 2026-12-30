@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:relook/aggiungi.dart' show bozza, conColore, daControllare, sembraDenim;
+import 'package:relook/aggiungi.dart' show bozza, conColore, daControllare, linkDa, sembraDenim;
 import 'package:relook/data.dart';
 import 'package:relook/ia.dart';
 import 'package:relook/js.dart';
 import 'package:relook/seconda_vita.dart' show ideePer;
-import 'package:relook/ui.dart' show foto, leggiFoto;
+import 'package:relook/ui.dart' show foto, haImmagine, leggiFoto;
 
 void main() {
   setUp(() => app.reset());
@@ -143,6 +143,25 @@ void main() {
     }
     expect(famiglia(Capo(id: 'x', nome: 'Vestito nero', cat: 6)), 'abito');
     expect(s('Gonna verde', 1, 'skirt', '288c4e'), isEmpty); // same kind, other colours: nothing to show
+  });
+  test('similar garments seen by the AI: only good marks for garments in the picture', () {
+    final g = Capo(id: 'x', nome: 'Gilet blu scuro', cat: 0, pk: 'jacket', hex: '22242c'), l = app.candidati(g);
+    expect(l.length, lessThanOrEqualTo(20));
+    expect(l.every((c) => c.slot == 'fuori'), true);
+    final navy = l.indexWhere((c) => c.id == 'cappotto_navy') + 1, chiaro = l.indexWhere((c) => c.id == 'bomber_ruggine') + 1;
+    expect(similiDa(null, g, l), null);
+    expect(similiDa({'simili': 'boh'}, g, l), null);
+    expect(similiDa({'simili': []}, g, l), isEmpty);
+    final r = similiDa({'simili': [{'n': navy, 'voto': 9}, {'n': '$navy', 'voto': 8}, {'n': 99, 'voto': 10}, {'n': chiaro, 'voto': 9}, 3, {'n': 1, 'voto': 3}]}, g, l)!;
+    expect([for (final (c, w) in r) '${c.id} $w'], ['cappotto_navy Molto simile']);
+    app.capi.add(Capo(id: 'persa', nome: 'Gilet navy', cat: 0, foto: true, hex: '22242c'));
+    expect(app.candidati(g, visibile: haImmagine).any((c) => c.id == 'persa'), false); // its photo is gone: nothing to look at
+  });
+  test('the link of a garment page is found in what people paste', () {
+    expect(linkDa('https://laagam.com/products/prague-camel-trench?variant=1'), 'https://laagam.com/products/prague-camel-trench?variant=1');
+    expect(linkDa('Guarda questo capo su Zara.com: http://www.zara.com/it/x.html'), 'https://www.zara.com/it/x.html');
+    expect(linkDa(' www.ecoalf.com/products/a '), 'https://www.ecoalf.com/products/a');
+    expect(linkDa('trench cammello'), null);
   });
   test('proposals never share a name', () {
     for (final o in occasioni) {

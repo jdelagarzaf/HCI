@@ -358,6 +358,11 @@ void leggiFoto(String s) {
   }
 }
 
+bool haImmagine(Capo c) => !c.foto || foto[c.id] != null;
+
+/// The same picture as [CapoImg], for the browser side.
+String srcCapo(Capo c) => foto[c.id] != null ? 'data:image/webp;base64,${base64Encode(foto[c.id]!)}' : 'assets/assets/capi/${c.id.startsWith('u_') ? c.id.substring(2) : c.id}.webp';
+
 class CapoImg extends StatelessWidget {
   final Capo c;
   final Alignment al;
