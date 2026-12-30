@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 import 'dart:ui' show ImageFilter, PointerDeviceKind;
 import 'package:flutter/material.dart';
@@ -27,9 +26,12 @@ Future<void> main() async {
   await leggiEnv();
   ascolta();
   unawaited(js('photos').then((s) {
-    foto.addAll({for (final e in (jsonDecode(s) as Map).entries) e.key: dataUrl(e.value)});
+    leggiFoto(s);
+    fotoLette = true;
     app.save();
-  }).catchError((_) {}));
+  }).catchError((_) {
+    if (app.capi.any((c) => c.foto)) toast('Non riesco a leggere le foto dei tuoi capi. Prova a ricaricare', icon: L.triangleAlert);
+  }));
   runApp(const RelookApp());
   unawaited(app.aggiornaMeteo());
   Timer.periodic(const Duration(minutes: 15), (_) => app.aggiornaMeteo().ignore());
