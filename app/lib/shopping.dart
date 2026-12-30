@@ -103,7 +103,7 @@ class Simili extends StatelessWidget {
   const Simili(this.c, this.img, {super.key});
   @override
   Widget build(BuildContext context) {
-    final l = app.simili(c.cat, c.hex, slot: c.slot);
+    final l = app.simili(c);
     return Pagina(
       titolo: 'Capi simili nell’armadio',
       sotto: l.isEmpty ? 'Non hai nulla di simile: può essere un buon acquisto.' : l.any((x) => x.$2 == 'Molto simile') ? 'Ne hai già uno molto simile. Ti serve davvero?' : 'Hai qualcosa di vicino, ma non uguale.',

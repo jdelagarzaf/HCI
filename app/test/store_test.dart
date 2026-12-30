@@ -116,9 +116,21 @@ void main() {
     expect(app.nelDeposito, isEmpty);
   });
   test('a scanned bag is not compared with hats', () {
-    final l = app.simili(5, 'f0efea', slot: 'borsa');
+    final l = app.simili(Capo(id: 'x', nome: 'Borsa bianca', cat: 5, pk: 'bag', hex: 'f0efea'));
     expect(l, isNotEmpty);
     expect(l.any((x) => x.$1.slot == 'testa'), false);
+  });
+  test('similar garments: same kind first, whatever the light of the photo', () {
+    List<String> s(String nome, int cat, String pk, String hex) => [for (final (c, why) in app.simili(Capo(id: 'x', nome: nome, cat: cat, pk: pk, hex: hex))) '${c.nome}: $why'];
+    for (final hex in ['596574', '2b2f38', '222428', '8a9bb0']) {
+      final l = s('Jeans blu', 1, 'pants', hex);
+      expect(l.first, 'Jeans blu: Molto simile', reason: hex);
+      expect(l.every((x) => x.contains('Jeans') || x.contains('Denim')), true, reason: '$hex $l');
+    }
+    expect(s('Gonna nera', 1, 'skirt', '202020').every((x) => x.startsWith('Gonna')), true);
+    expect(s('Sneakers bianche', 4, 'shoes', 'eeeeee').every((x) => x.startsWith('Sneakers')), true);
+    expect(s('Blazer nero', 0, 'jacket', '1c1c1c').any((x) => x.contains('Piumino') || x.contains('Cappotto')), false);
+    expect(s('Pantaloni neri', 1, 'pants', '202020').first, 'Pantaloni neri: Molto simile');
   });
   test('proposals never share a name', () {
     for (final o in occasioni) {
