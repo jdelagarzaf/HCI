@@ -10814,8 +10814,8 @@ break
 case 4:s=l.a
 s===$&&A.b()
 s=A.bA(s,200)
-r=A.bA(A.a3T(l,B.qg,B.M7),24)
-q=A.bA(A.a3T(l,B.qg,B.Ny),32)
+r=A.bA(A.a3T(l,B.qg,B.M6),24)
+q=A.bA(A.a3T(l,B.qg,B.Nx),32)
 p=A.bA(l.a,10)
 o=A.bA(l.a,12)
 l.d===$&&A.b()
@@ -18772,7 +18772,7 @@ r.toString
 A.eC(r)
 q=a.h(0,"swipeEdge")
 q.toString
-return new A.nI(s,r,B.MZ[A.dD(q)])},
+return new A.nI(s,r,B.MY[A.dD(q)])},
 Do:function Do(a,b){this.a=a
 this.b=b},
 nI:function nI(a,b,c){this.a=a
@@ -20913,7 +20913,7 @@ if(a.as!==q)return q?-1:1
 return 0},
 aUj(a,b){var s=A.a_(b).i("a8<1,dN>")
 s=A.a5(new A.a8(b,new A.a4H(),s),s.i("aB.E"))
-return A.aTN(!0,s,a,B.NK,!0,B.GY,null)},
+return A.aTN(!0,s,a,B.NJ,!0,B.GY,null)},
 aFh(a){var s
 try{a.el()}catch(s){a.Of()}a.w=B.a6z
 try{a.bf(A.b1N())}catch(s){}},
@@ -21591,7 +21591,7 @@ _.as=!0
 _.at=!1
 _.$ti=d},
 aFC(a,b){var s
-if(a.j(0,b))return new A.K0(B.NL)
+if(a.j(0,b))return new A.K0(B.NK)
 s=A.a([],t.fJ)
 A.cg()
 a.oJ(new A.a7y(b,A.aL(t.u),s))
@@ -25224,7 +25224,7 @@ case 7:case 1:return A.N(q,r)
 case 2:return A.M(o.at(-1),r)}})
 return A.O($async$rX,r)},
 b1e(a,b){var s,r,q=a==="Pantaloni"||a==="Scarpe",p=a==="Scarpe"||a==="T-shirt"||B.c.W4(a,"a")
-if(B.b.m(B.Mi,b)){s=B.c.a2(b,0,b.length-1)
+if(B.b.m(B.Mh,b)){s=B.c.a2(b,0,b.length-1)
 if(!q){r=p?"a":"o"
 return a+" "+s+r}if(p){r=b==="bianco"?"he":"e"
 return a+" "+s+r}if(b==="grigio")r="grigi"
@@ -25254,7 +25254,7 @@ else c=!1
 if(c)c=a2.h(0,d)
 else{if(a0===0&&r==="hoodie")c="Giacca"
 else{c=B.Qp.h(0,r)
-if(c==null)c=B.Mp[a0]}c=A.b1e(c,A.k(a1.h(0,"col")))}a=a1.h(0,"hex")
+if(c==null)c=B.Mo[a0]}c=A.b1e(c,A.k(a1.h(0,"col")))}a=a1.h(0,"hex")
 l=$.q()
 k=l.c
 if(a0===5)j="Unica"
@@ -25600,7 +25600,7 @@ aHa(){var s="Universit\xe0",r="Casual",q="Elegante",p="camicia_azzurra pantaloni
 return A.a([A.cP("oggi","Piumino e pantaloni",s,r,"piumino_crema maglione_navy pantaloni_marroni mocassini_neri berretto_panna",!1,!1),A.cP("lezione","Lezione",s,r,u.R,!0,!0),A.cP("weekend","Weekend",s,r,"piumino_verde maglione_panna pantaloni_neri mocassini_neri",!0,!1),A.cP("softblue","Soft blue",s,q,p,!0,!1),A.cP("denim","Denim layer",s,r,"giacca_denim tshirt_bianca pantaloni_bianchi mocassini_marroni",!0,!1),A.cP("uni_sport",o,s,n,u.l,!1,!1),A.cP("colloquio","Colloquio",m,q,"blazer_bordeaux blusa_panna pantaloni_panna mocassini_bordeaux",!0,!1),A.cP("blazer","Blazer antracite",m,l,"blazer_antracite camicia_bianca pantaloni_grigi mocassini_neri",!0,!1),A.cP("cognac","Giacca scamosciata",m,r,"giacca_scamosciata dolcevita_nero gonna_nera stivali_neri",!0,!0),A.cP("uff_eleg","Blusa e tubino",m,q,"blusa_panna gonna_bordeaux decollete",!1,!1),A.cP("uff_form","Completo nero",m,l,"blazer_antracite camicia_bianca pantaloni_neri decollete",!1,!1),A.cP("bordeaux","Bordeaux chic",k,r,"maglione_bordeaux pantaloni_grigi sneakers_bianche",!0,!1),A.cP("aperitivo","Aperitivo del venerd\xec",k,q,"abito_verde sandali",!0,!0),A.cP("ser_eleg","Abito Eden",k,q,"abito_eden sandali",!1,!1),A.cP("ser_form","Abito Bordeaux",k,l,"abito_bordeaux sandali",!1,!1),A.cP("ser_sport",o,k,n,"felpa_zip_grigia tshirt_nera cargo_beige sneakers_bianche",!1,!1),A.cP("felpa","Felpa perla",j,r,"felpa_zip_grigia tshirt_bianca cargo_beige sneakers_running",!0,!1),A.cP("spo_eleg","Azzurro e bianco",j,q,p,!1,!1),A.cP("spo_sport","Allenamento",j,n,"felpa_bianca cargo_beige sneakers_running",!1,!1),A.cP("look1","Look per te 1",i,r,"cappotto_navy maglione_panna pantaloni_marroni mocassini_neri berretto_panna",!1,!1),A.cP("look2","Look per te 2",i,r,"giacca_scamosciata maglione_panna pantaloni_marroni sneakers_bianche",!1,!1),A.cP("look4","Look per te 3",i,q,"cappotto_bordeaux blusa_panna pantaloni_neri mocassini_neri",!1,!1)],t.d)},
 aBd(){var s="Universit\xe0",r="Elegante",q="Formale",p="Sportivo",o="Ufficio"
 return A.a([A.cP("uomo_lezione","Cappotto e dolcevita",s,r,u.v,!0,!0),A.cP("uomo_formale","Blazer e camicia",s,q,"blazer_antracite camicia_azzurra pantaloni_grigi mocassini_bordeaux",!0,!1),A.cP("uomo_sport","Zip grigia",s,p,"felpa_zip_grigia tshirt_nera cargo_verde sneakers_running",!1,!1),A.cP("uomo_colloquio","Colloquio",o,r,"blazer_antracite camicia_oxford pantaloni_marroni mocassini_bordeaux",!0,!1),A.cP("uomo_completo","Completo grigio",o,q,"blazer_antracite camicia_azzurra pantaloni_grigi mocassini_neri",!1,!1),A.cP("uomo_scamosciata","Giacca scamosciata",o,"Casual","giacca_scamosciata maglione_sabbia denim_indaco chelsea",!0,!0),A.cP("uomo_aperitivo","Aperitivo del venerd\xec","Serata",r,"cappotto_marrone dolcevita_nero pantaloni_neri mocassini_neri",!0,!0),A.cP("uomo_serata","Serata formale","Serata",q,u.i,!1,!1),A.cP("uomo_corsa","Allenamento","Sport",p,"tshirt_bianca cargo_verde sneakers_running",!1,!1),A.cP("uomo_look","Look per te 3","Look",r,"cappotto_navy dolcevita_nero pantaloni_marroni mocassini_neri",!1,!1)],t.d)},
-aFM(a){return new A.MN(a,!1,!1,12,12,0,0,B.qm,B.NT)},
+aFM(a){return new A.MN(a,!1,!1,12,12,0,0,B.qm,B.NS)},
 aKK(a3,a4,a5){var s,r,q,p,o,n,m,l,k,j,i,h,g="time",f="temperature_2m",e="weather_code",d="precipitation_probability",c=new A.ab_(),b=t.f,a=b.a(a4.h(0,"current")),a0=b.a(a4.h(0,"hourly")),a1=b.a(a4.h(0,"daily")),a2=B.c.a2(A.k(a.h(0,g)),0,13)
 b=t.j
 s=Math.max(0,J.aSv(b.a(a0.h(0,g)),new A.aaZ(a2)))
@@ -25654,7 +25654,7 @@ if(r!=="Denim"&&A.xA(a.b,r))q.H(0,r)}return q},
 b19(a,b){var s=A.aBh(a),r=A.aBh(b),q=A.aOF(a.d,b.d),p=s.iU(r)
 if(p.gbJ(p))return q<22
 if(s.a===0||r.a===0)return q<(A.aCl(a)===A.aCl(b)?13:8)
-return q<13&&B.b.bk(B.M4,new A.aBT(s,r))},
+return q<13&&B.b.bk(B.M3,new A.aBT(s,r))},
 aOF(a,b){var s,r=new A.aCc(),q=r.$1(a),p=r.$1(b)
 r=J.bf(q)
 s=J.bf(p)
@@ -26384,7 +26384,7 @@ r=$.q().dR(A.k(s))
 if(r!=null&&!r.ch&&!r.CW&&r.cy.length===0)d.bK(r.gdn(),new A.a75(r))}if(d.an("abito")){d.D(0,"sopra")
 d.D(0,"sotto")}q=B.b.m(B.bg,a.h(0,g))||B.b.m($.q().fr,a.h(0,g))?a.h(0,g):$.q().f
 p=B.b.m(B.cu,a.h(0,f))?a.h(0,f):$.q().gCg()
-o=d.an("abito")?B.Nw:B.Oy
+o=d.an("abito")?B.Nv:B.Oy
 c=t.s
 n=A.a([],c)
 for(m=o.length,l=0;l<m;++l){k=o[l]
@@ -26962,7 +26962,7 @@ k=p.a.a
 j=a===k?26:0
 d.push(new A.bW(new A.Y(B.cr,new A.qP(A.as(A.a([new A.co(1,B.a2,l,f),new A.tg(new A.X(0,j,0,0),A.di(B.wu.h(0,k).b,B.n,f,f,22),B.Y,B.eh,f,f)],e),B.j,B.e,B.f),a===m,new A.aDO(p,b),f,m,B.Ia,f),f),o.a,1,f))}return A.ad(d,B.j,f,B.e,B.f)},
 aPp(a){var s,r,q,p,o,n,m,l=t.p,k=A.a([],l)
-for(s=A.ch(B.Mg,0,t.N),r=J.ab(s.a),s=s.b,q=new A.bX(r,s);q.p();){p={}
+for(s=A.ch(B.Mf,0,t.N),r=J.ab(s.a),s=s.b,q=new A.bX(r,s);q.p();){p={}
 o=q.c
 o=o>=0?new A.n(s+o,r.gE()):A.a3(A.aW())
 p.a=null
@@ -27327,9 +27327,9 @@ A.bB("\u201c"+a.b+"\u201d \xe8 in attesa: lo trovi in Guardaroba",B.iE,s)},
 b1X(a){var s,r=a.w
 A:{if(1===r){s=B.Oi
 break A}if(4===r){s=B.OI
-break A}if(5===r){s=B.N9
-break A}if(0===r||3===r){s=B.NB
-break A}s=B.MJ
+break A}if(5===r){s=B.N8
+break A}if(0===r||3===r){s=B.NA
+break A}s=B.MI
 break A}return s},
 aEf:function aEf(a,b,c){this.a=a
 this.b=b
@@ -29417,7 +29417,7 @@ vV(){var s=this.Q
 s===$&&A.b()
 return s},
 vW(a,b,c,d){var s,r,q,p
-if(a<0||b<0)return B.NW
+if(a<0||b<0)return B.NV
 s=this.a
 s===$&&A.b()
 s=s.a
@@ -29436,7 +29436,7 @@ l.push(new A.ei(n[0],n[1],n[2],n[3],B.lI[m]))}return l},
 cL(a){var s,r,q=this.a
 q===$&&A.b()
 s=q.a.getGlyphPositionAtCoordinate(a.a,a.b)
-r=B.N3[J.ap(s.affinity.value)]
+r=B.N2[J.ap(s.affinity.value)]
 return new A.ah(J.ap(s.pos),r)},
 Kq(a){var s=this.a
 s===$&&A.b()
@@ -29679,7 +29679,7 @@ j(a,b){if(b==null)return!1
 if(!(b instanceof A.zA))return!1
 return b.d===this.d&&b.b==this.b&&A.hw(b.c,this.c)},
 gA(a){var s=this,r=s.c
-return A.U(s.d,s.a,s.b,A.bD(r==null?B.NJ:r),B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a)},
+return A.U(s.d,s.a,s.b,A.bD(r==null?B.NI:r),B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a)},
 $ihK:1}
 A.ym.prototype={
 TT(a,b){var s=this.NQ(a),r=A.b9(new A.a1g(this,b,s))
@@ -29935,7 +29935,7 @@ A.p8.prototype={
 N(){return"CanvasKitVariant."+this.b}}
 A.a5s.prototype={
 gmw(){var s=this.b,r=s==null?null:s.canvasKitVariant
-return A.aUs(B.Nh,r==null?"auto":r)},
+return A.aUs(B.Ng,r==null?"auto":r)},
 gGz(){var s,r=this.b
 if(r==null)s=null
 else{r=r.canvasKitMaximumSurfaces
@@ -31809,7 +31809,7 @@ if(e.b){q=t.f
 d=q.a(q.a(B.cD.h7(a2)).h(0,"data"))
 c=A.d3(d.h(0,"message"))
 if(c!=null&&c.length!==0){b=A.aFG(d,"assertiveness")
-e.a.U7(c,B.M1[b==null?0:b])}}a.f3(a3,B.cD.c4(!0))
+e.a.U7(c,B.M0[b==null?0:b])}}a.f3(a3,B.cD.c4(!0))
 return
 case"flutter/navigation":q=a.gcQ().b
 p=t.e8
@@ -34730,7 +34730,7 @@ if(r.f!==B.pz){r.f=B.pz
 r.Qe()}}return r.d.a.a03(a)},
 Qe(){var s,r
 for(s=this.w,r=0;r<s.length;++r)s[r].$1(this.f)},
-a02(a){if(B.b.m(B.NC,a))return this.f===B.iA
+a02(a){if(B.b.m(B.NB,a))return this.f===B.iA
 return!1}}
 A.a5d.prototype={
 $0(){return new A.bP(Date.now(),0,!1)},
@@ -36220,7 +36220,7 @@ m=A.hv(s.h(0,"fontWeightIndex"))
 l=m!=null?A.aHr(m):"normal"
 r=A.aGX(s.h(0,"fontSize"))
 if(r==null)r=null
-p=new A.akn(new A.a4D(r,l,A.d3(s.h(0,"fontFamily")),B.LY[o],B.lI[n]))
+p=new A.akn(new A.a4D(r,l,A.d3(s.h(0,"fontFamily")),B.LX[o],B.lI[n]))
 break
 case"TextInput.clearClient":p=B.Es
 break
@@ -45007,7 +45007,7 @@ r=A.Bl(B.S5,B.l,r==null?1:r)
 r.toString
 q=p.af(q.gu())
 if(q==null)q=1
-return A.Qd(A.aLm(null,B.r,new A.uE(q,B.MS,new A.dS(B.D3,this.e)),s,1,B.a_W),r)}}
+return A.Qd(A.aLm(null,B.r,new A.uE(q,B.MR,new A.dS(B.D3,this.e)),s,1,B.a_W),r)}}
 A.I8.prototype={
 l(){var s=this,r=s.aC$
 if(r!=null)r.L(s.gdr())
@@ -48271,7 +48271,7 @@ A.wt.prototype={
 N(){return"_CornerId."+this.b}}
 A.mj.prototype={}
 A.uH.prototype={
-l_(){var s,r,q,p=this,o=A.b0e(B.Np,new A.aaO(p,p.b.gaS().a4(0,p.a.gaS()))),n=p.a
+l_(){var s,r,q,p=this,o=A.b0e(B.No,new A.aaO(p,p.b.gaS().a4(0,p.a.gaS()))),n=p.a
 n.toString
 s=o.a
 r=p.pi(n,s)
@@ -50484,7 +50484,7 @@ r.toString
 a.$1(r)}},
 a6L(a,b,c){var s,r,q,p,o,n,m,l,k,j,i,h=null,g=this.fK$,f=g.h(0,B.cn)
 A:{if(f instanceof A.H){f=new A.n(c.$2(f,a),b.$2(f,a))
-break A}if(f==null){f=B.Wn
+break A}if(f==null){f=B.Wo
 break A}f=h}s=f.a
 r=h
 q=f.b
@@ -51523,7 +51523,7 @@ r.f=s.d},
 $S:0}
 A.MC.prototype={
 F(a){var s=this.c.X(0,new A.i(0,40.95))
-return A.aLm(A.tO(null,B.G3,!0),B.G,new A.uE(1,B.O7,new A.dS(B.D2,B.B)),s,1.25,B.a_Y)}}
+return A.aLm(A.tO(null,B.G3,!0),B.G,new A.uE(1,B.O6,new A.dS(B.D2,B.B)),s,1.25,B.a_Y)}}
 A.q6.prototype={
 N(){return"MaterialType."+this.b}}
 A.AM.prototype={
@@ -51909,7 +51909,7 @@ ghF(){return A.aPf()},
 Gw(a,b,c,d,e,f){return A.aJ6(a,b,c,d,e,f)}}
 A.Nj.prototype={
 a5h(a){var s=t.Tr
-s=A.a5(new A.a8(B.Nl,new A.acm(a),s),s.i("aB.E"))
+s=A.a5(new A.a8(B.Nk,new A.acm(a),s),s.i("aB.E"))
 return s},
 j(a,b){if(b==null)return!1
 if(this===b)return!0
@@ -53646,7 +53646,7 @@ gB0(){return 14},
 ga4r(){return 48},
 ga4s(){return 40},
 gMq(){return 52},
-gBm(){return B.NQ},
+gBm(){return B.NP},
 grk(){return 32},
 grm(){return 52},
 gBs(){return B.a_R},
@@ -57537,7 +57537,7 @@ return new A.nb(r.a.d2(s.git()),r.b,r.c)},
 cL(a){var s=this.b
 return s.a.c.cL(a.a4(0,s.git()))},
 q3(){var s,r,q=this.b,p=q.git()
-if(!isFinite(p.a)||!isFinite(p.b))return B.NI
+if(!isFinite(p.a)||!isFinite(p.b))return B.NH
 s=q.f
 if(s==null){s=q.a.c.q3()
 q.f=s}if(p.j(0,B.l))r=s
@@ -61924,9 +61924,9 @@ for(a0=a0.lN(k),m=a0.length,i=0;i<a0.length;a0.length===m||(0,A.l)(a0),++i){h=a0
 j.push(new A.u(h.a,h.b,h.c,h.d))}A:{if(p){a0=B.Vr
 break A}a0=l
 g=a0
-if(a0){a0=B.Xt
+if(a0){a0=B.Xu
 break A}a0=!1===g
-if(a0){a0=B.WF
+if(a0){a0=B.WG
 break A}a0=a}f=a0.a
 e=a
 d=a0.b
@@ -67244,7 +67244,7 @@ break
 case 1:return A.N(q,r)}})
 return A.O($async$Eb,r)},
 a8B(a,b){var s,r,q,p
-if(a===b)return B.NS
+if(a===b)return B.NR
 s=A.a([],t.QP)
 if(a==null)s.push(b)
 else{r=B.b.dW(B.fO,a)
@@ -69078,7 +69078,7 @@ dM(a){return this.c.$1(a)}}
 A.a06.prototype={
 Xr(a,b,c){return a.tm(b,c)},
 apj(a,b,c){if(a.tn(b,c))return new A.n(!0,a.tm(b,c))
-return B.WT}}
+return B.WU}}
 A.oV.prototype={
 a_(){return new A.Es(A.aL(t.od),new A.V())}}
 A.a08.prototype={
@@ -69254,7 +69254,7 @@ A.lM.prototype={}
 A.NJ.prototype={
 lv(a,b){var s,r,q,p,o,n=$.a6.ah$.d.c
 if(n==null||n.e==null)return!1
-for(s=t.C,r=0;r<2;++r){q=B.ND[r]
+for(s=t.C,r=0;r<2;++r){q=B.NC[r]
 p=n.e
 p.toString
 o=A.aEL(p,q,s)
@@ -70960,7 +70960,7 @@ q.bR()
 q.d5$.H(0,s.gadN())
 s.e=q}return q},
 gPV(){var s=this.f
-return s===$?this.f=new A.apU(1,B.LX,B.bZ):s},
+return s===$?this.f=new A.apU(1,B.LW,B.bZ):s},
 ghy(){var s=this.z
 s=s==null?null:$.cm().d===s
 return s===!0},
@@ -71595,7 +71595,7 @@ h.FZ()
 r=h.ga9m()
 q=q.uL
 h.e!==$&&A.b7()
-h.e=new A.P1(s,new A.cj(B.Qk,l),new A.q3(),p,B.cZ,0,k,h.gaby(),h.gabA(),r,B.cZ,0,j,h.gabs(),h.gabu(),r,i,B.NM,f,g.CW,g.cx,g.cy,o,g,n,m,g.x,q,new A.Kz(),new A.Kz())
+h.e=new A.P1(s,new A.cj(B.Qk,l),new A.q3(),p,B.cZ,0,k,h.gaby(),h.gabA(),r,B.cZ,0,j,h.gabs(),h.gabu(),r,i,B.NL,f,g.CW,g.cx,g.cy,o,g,n,m,g.x,q,new A.Kz(),new A.Kz())
 return h},
 wY(a,b){var s,r,q,p=this,o=p.a.c,n=o.a.a.length
 if(n<a.b||n<a.a)return
@@ -73388,13 +73388,13 @@ A.ww.prototype={}
 A.SH.prototype={}
 A.a3g.prototype={
 Wp(a,b){var s,r,q={},p=a.ghN().goG().dZ(0),o=q.a=q.b=null
-switch(b){case B.d1:o=B.Xq
+switch(b){case B.d1:o=B.Xr
 break
-case B.d3:o=B.Xr
+case B.d3:o=B.Xs
 break
-case B.d4:o=B.WS
+case B.d4:o=B.WT
 break
-case B.d2:o=B.WU
+case B.d2:o=B.WV
 break}s=o.a
 q.b=s
 r=o.b
@@ -75005,7 +75005,7 @@ j(a,b){var s=this
 if(b==null)return!1
 if(J.W(b)!==A.y(s))return!1
 return b instanceof A.ax&&b.a===s.a&&b.b==s.b&&b.d===s.d&&A.cJ(null,null)},
-gA(a){return A.U(this.a,this.b,null,this.d,A.bD(B.NN),B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a)},
+gA(a){return A.U(this.a,this.b,null,this.d,A.bD(B.NM),B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a)},
 k(a){return"IconData(U+"+B.c.lB(B.h.j5(this.a,16).toUpperCase(),5,"0")+")"}}
 A.A5.prototype={
 dm(a){return!this.w.j(0,a.w)},
@@ -76108,7 +76108,7 @@ b=r?a1:a3.fr
 if(b==null)b=a2.b.c.z
 a3=r?a1:a3.fx
 a2=a3==null?a2.b.c.Q:a3
-a=new A.AT(a4,s,q,p,m,o,n,a5,g===!0,a6,a7,i,h,l,k,j,f,new A.u2(a1),B.NP,e===!0,d,c,b,a2)
+a=new A.AT(a4,s,q,p,m,o,n,a5,g===!0,a6,a7,i,h,l,k,j,f,new A.u2(a1),B.NO,e===!0,d,c,b,a2)
 if(!a.j(0,a0.e))a0.O(new A.asW(a0,a))},
 ze(){if(this.d==null)this.pL()},
 zf(){this.pL()},
@@ -76442,7 +76442,7 @@ r.I(0,s.Zd(null,l))
 l.a.toString
 q=r.a
 p=0
-for(;!1;++p){o=B.NU[p]
+for(;!1;++p){o=B.NT[p]
 n=l.c
 n.toString
 m=new A.i0(o.H3(n),null,!0,B.nn,B.cF,new A.rP(new ($.a_K())(B.cF)),B.cF)
@@ -76817,7 +76817,7 @@ F(a){var s,r,q=this,p=null,o=q.gab8(),n=A.n6(a),m=q.c5$,l=q.d
 l===$&&A.b()
 s=q.a.ay
 if(l.gK()==null){r=q.gMN()
-r=J.nj(r.slice(0),A.a_(r).c)}else r=B.NV
+r=J.nj(r.slice(0),A.a_(r).c)}else r=B.NU
 return new A.pN(p,new A.dR(new A.abC(q,a),A.AF(B.cK,new A.Jh(!1,A.aFl(A.pB(!0,p,A.Ql(m,new A.uS(r,s,l)),p,p,p,q.y,!1,p,p,p,p,p,!0),n),p),o,q.gab_(),p,p,o),p,t.w3),p)}}
 A.abB.prototype={
 $1(a){var s=this.a.c
@@ -80139,13 +80139,13 @@ return!1}return!0},
 u0(){this.fr.u0()
 this.FY()},
 FY(){var s,r,q,p,o,n,m=this,l=m.w
-switch(l.a.c.a){case 0:s=B.Xd
+switch(l.a.c.a){case 0:s=B.Xe
 break
-case 2:s=B.WX
+case 2:s=B.WY
 break
-case 3:s=B.WR
+case 3:s=B.WS
 break
-case 1:s=B.WP
+case 1:s=B.WQ
 break
 default:s=null}r=s.a
 q=null
@@ -82297,7 +82297,7 @@ r.ye()
 return s.aZ()},
 l(){var s,r,q,p,o=this
 for(s=o.b,r=s.length,q=o.gEd(),p=0;p<s.length;s.length===r||(0,A.l)(s),++p)s[p].L(q)
-o.b=B.NR
+o.b=B.NQ
 o.y=!1
 o.de()},
 ea(a,b){return a.mG(b)},
@@ -83163,7 +83163,7 @@ g.p2=A.x(t.D2,q)
 p=g.p1
 s=s.c
 g.p1=A.x(s,q)
-for(o=0;o<11;++o){n=B.My[o]
+for(o=0;o<11;++o){n=B.Mx[o]
 m=f.akM(n)
 l=m==null?null:m.a
 k=p.h(0,n)
@@ -86886,7 +86886,7 @@ q=q.x
 q===$&&A.b()
 q=B.kC.af(q)
 p=s?B.cb:B.f5
-return new A.dZ(new A.cQ(0,q*2-1),r,r,A.bx(r,r,B.r,r,r,new A.aV(r,r,r,r,r,new A.lq(p,s?B.f5:B.cb,B.d_,B.Nv,B.NX,r),B.I),r,90,r,r,r,r,r),r)},
+return new A.dZ(new A.cQ(0,q*2-1),r,r,A.bx(r,r,B.r,r,r,new A.aV(r,r,r,r,r,new A.lq(p,s?B.f5:B.cb,B.d_,B.Nu,B.NW,r),B.I),r,90,r,r,r,r,r),r)},
 $S:532}
 A.K_.prototype={
 F(a){var s,r=this.c,q=A.aBl(r),p=r.b,o=B.dg[r.w],n=q.length
@@ -86994,7 +86994,7 @@ o=A.as(A.a([o,B.ab,A.aI(A.ac("Vedi anteprima",14,50,g,!r?g:new A.ax1(h),B.A),2)]
 q=A.a([A.a_n(q,new A.ax2(h),50)],l)
 if(s.length===0)q.push($.a_U())
 for(n=0;n<7;++n){k={}
-j=B.Mt[n]
+j=B.Ms[n]
 k.a=null
 k.a=j.a
 i=j.b
@@ -87260,7 +87260,7 @@ k=++this.r
 p=Date.now()
 o=B.c.m(m,"cappotto")||B.c.m(m,"freddo")
 n=l.a_3(s,r,o,q,k*7+A.ad9(new A.bP(p,0,!1)))
-if(n==null)return B.Xg
+if(n==null)return B.Xh
 k=l.p4
 k=k.b?" con "+k.gyK():""
 p=l.fO(n)
@@ -87331,7 +87331,7 @@ i=p.h(0,l).b
 m.push(new A.bW(new A.Y(B.HG,new A.er(A.ad(A.a([new A.a9(b,210,new A.fO(j,b,b),b),B.D,A.t(i,b,b,b,b,new A.p(!0,B.m,b,"DM Sans",b,b,14,B.ce,b,0,b,b,1.3,b,b,b,b,b,b,b,b,b,b,b,b,b),b,b,b),B.D,A.as(A.a([new A.co(1,B.a2,new A.kR("Vedi look",b,new A.aox(n,c),B.A,40,13,b),b),B.ab,new A.co(1,B.a2,new A.kR("Prova AR",b,new A.aoy(n,c),B.E,40,13,b),b)],a3),B.j,B.e,B.f)],a3),B.j,b,B.e,B.f),B.aU,b,!1,24,B.K,b),b),1,0.9,b))}B.b.I(s,m)}if(c.f)s.push(B.CJ)
 a2=A.aI(A.uy(s,c.e,b,B.I9,b,B.aC),1)
 s=A.a([],a3)
-for(e=0;e<4;++e){d=B.O3[e]
+for(e=0;e<4;++e){d=B.O2[e]
 s.push(new A.Y(B.fw,new A.e_(d,!1,!1,!1,new A.aoz(c,d),b,32,b),b))}s=A.uy(s,b,b,B.p2,b,B.au)
 r=a.f.d
 r=r>0?r:a.r.d
@@ -87513,7 +87513,7 @@ B.b.qH(s,0,r)
 s=t.s
 g.id=A.a(["p_trench","l_trench","m_giacca","lm_cappotto"],s)
 if(g.p1.length===0){r=A.a([],t.rj)
-for(q=A.ch(B.Nt,0,t.N),p=J.ab(q.a),q=q.b,m=new A.bX(p,q);m.p();){l=m.c
+for(q=A.ch(B.Ns,0,t.N),p=J.ab(q.a),q=q.b,m=new A.bX(p,q);m.p();){l=m.c
 l=l>=0?new A.n(q+l,p.gE()):A.a3(A.aW())
 r.push(A.a([B.c.a2(new A.bP(Date.now(),0,!1).ME(0-864e8*(1+l.a*2)).hT(),0,10),l.b],s))}g.p1=r}r=t.rj
 q=A.a([],r)
@@ -88181,7 +88181,7 @@ if(f==null)f=1+this.a.Av(40)
 s=new A.aiM()
 r=A.dY(h[2],null)
 q=h[1]
-if(B.b.m(B.MN,g))p="hat"
+if(B.b.m(B.MM,g))p="hat"
 else{p=h[3]
 if(p.length===0)p="bag"}o=h[4]
 n=s.$3(h[5],"PEAI",B.eA)
@@ -88368,7 +88368,7 @@ else q=a.at.length===0?0:-8
 p=B.b.m(a.Q,k.r)?2.5:0
 o=k.b
 n=a.e===o.c?1.5:0
-m=o.wJ(a)?B.Mo[Math.min(k.a.a,2)]*k.w:0
+m=o.wJ(a)?B.Mn[Math.min(k.a.a,2)]*k.w:0
 l=o.Eo(a)
 if(o.x.length!==0||o.w.length!==0){r=o.gS8().h(0,r)
 r=r==null?null:B.b.m(A.a(r.split(" "),t.s),a.a)
@@ -88649,7 +88649,7 @@ A.ar0.prototype={
 $0(){return A.at(new A.yu(this.b,this.a.e,null),!0,!1,t.z)},
 $S:0}
 A.ara.prototype={
-$1(a){return a.a===B.Mh[this.a]},
+$1(a){return a.a===B.Mg[this.a]},
 $S:7}
 A.arb.prototype={
 $0(){return J.mI(this.a.$1(this.b))},
@@ -88701,7 +88701,7 @@ r=q.a.c
 s=s.w==="Uomo"&&r===1?"Pantaloni":B.dg[r]
 r=t.p
 n=A.a([],r)
-for(m=A.ch(B.ML,0,t.N),l=J.ab(m.a),m=m.b,j=new A.bX(l,m);j.p();){i={}
+for(m=A.ch(B.MK,0,t.N),l=J.ab(m.a),m=m.b,j=new A.bX(l,m);j.p();){i={}
 h=j.c
 h=h>=0?new A.n(m+h,l.gE()):A.a3(A.aW())
 i.a=null
@@ -89278,7 +89278,7 @@ else{a=A.a([],t.p)
 for(r=s.length,q=0;q<s.length;s.length===r||(0,A.l)(s),++q)a.push(new A.yt(s[q],c))
 a=A.rW(a,12)}h=a}a=t.p
 s=A.a([],a)
-for(r=t.N,o=A.ch(B.Mf,0,r),k=J.ab(o.a),o=o.b,j=new A.bX(k,o);j.p();){g={}
+for(r=t.N,o=A.ch(B.Me,0,r),k=J.ab(o.a),o=o.b,j=new A.bX(k,o);j.p();){g={}
 f=j.c
 f=f>=0?new A.n(o+f,k.gE()):A.a3(A.aW())
 g.a=null
@@ -89288,7 +89288,7 @@ d=l.d
 if(d===$)d=l.d=l.a.c
 s.push(new A.co(1,B.a2,new A.Y(B.dH,new A.e_(f.b,d===e,!0,!1,new A.awU(g,l),c,40,c),c),c))}s=A.as(s,B.j,B.e,B.f)
 o=A.a([],a)
-for(r=A.ch(B.Mc,0,r),k=J.ab(r.a),r=r.b,j=new A.bX(k,r);j.p();){g={}
+for(r=A.ch(B.Mb,0,r),k=J.ab(r.a),r=r.b,j=new A.bX(k,r);j.p();){g={}
 f=j.c
 f=f>=0?new A.n(r+f,k.gE()):A.a3(A.aW())
 g.a=null
@@ -89871,7 +89871,7 @@ h=h>=0?new A.n(m+h,l.gE()):A.a3(A.aW())
 i.a=i.b=null
 g=i.b=h.a
 f=i.a=h.b
-n.push(new A.td(B.MQ[g],new A.bW(new A.oX(new A.aoK(i,c),new A.yo(f,!1,!1,new A.aoL(i),108,118,e),c.gbh(),e),g+2,0.5,e),B.b_,B.ik,e,new A.bF(f.a,j)))}return A.bE(e,!0,A.ad(A.a([new A.Y(B.HH,o,e),A.aI(new A.Y(B.kP,A.cM(B.aM,n,B.G,B.af),e),1)],d),B.j,e,B.e,B.f),B.dh,q,!0,!1,e,!0,e,e)},
+n.push(new A.td(B.MP[g],new A.bW(new A.oX(new A.aoK(i,c),new A.yo(f,!1,!1,new A.aoL(i),108,118,e),c.gbh(),e),g+2,0.5,e),B.b_,B.ik,e,new A.bF(f.a,j)))}return A.bE(e,!0,A.ad(A.a([new A.Y(B.HH,o,e),A.aI(new A.Y(B.kP,A.cM(B.aM,n,B.G,B.af),e),1)],d),B.j,e,B.e,B.f),B.dh,q,!0,!1,e,!0,e,e)},
 $S:12}
 A.aoJ.prototype={
 $0(){return A.at(new A.lv(this.a,null,null),!1,!0,t.z)},
@@ -90362,7 +90362,7 @@ A.v8.prototype={
 F(a){return A.Qq(new A.adJ(),$.fB(),t.S)}}
 A.adJ.prototype={
 $3(a,b,c){var s,r,q,p,o,n,m,l,k=null,j=A.a([],t.p)
-for(s=A.ch(B.No,0,t.l7),r=J.ab(s.a),s=s.b,q=new A.bX(r,s);q.p();){p=q.c
+for(s=A.ch(B.Nn,0,t.l7),r=J.ab(s.a),s=s.b,q=new A.bX(r,s);q.p();){p=q.c
 p=p>=0?new A.n(s+p,r.gE()):A.a3(A.aW())
 o=p.a
 n=o===b
@@ -90377,7 +90377,7 @@ F(a){var s=null
 return A.eK(0,A.ip(new A.c0(new A.aho(this),s,new A.kw(A.a([$.xM(),$.Jc()],t.bA)),s),!0,s),this.c,s,0,0,s,s)}}
 A.aho.prototype={
 $2(a,b){var s,r,q,p,o=null,n=$.xM().a&&$.Jc().a==null,m=A.a([],t.p)
-if($.iV&&n)for(s=this.a.c,r=0;r<6;++r){q=B.Ne[r]
+if($.iV&&n)for(s=this.a.c,r=0;r<6;++r){q=B.Nd[r]
 p=q.b
 $.a4()
 m.push(new A.fb(0,s*q.a,0,0,o,o,new A.pc(B.G,new A.y7(new A.wp(p,p,o),B.mT,o),o),o))}s=n?1:0
@@ -90390,7 +90390,7 @@ A.PQ.prototype={
 F(a){return new A.c0(new A.ajV(this),null,new A.kw(A.a([$.xM(),$.fB()],t.bA)),null)}}
 A.ajV.prototype={
 $2(a,b){var s,r,q,p,o,n,m,l,k=null,j=$.xM().a,i=$.fB().a,h=j?B.R4:B.kA,g=j?Math.max(this.a.c+3,12):-90,f=A.Jq(k,B.GN,B.bB,B.kN,43,6+i*81.5,k,6,80),e=t.p,d=A.a([B.BA],e)
-for(s=A.ch(B.MK,0,t.N),r=J.ab(s.a),s=s.b,q=new A.bX(r,s),p=t.V8;q.p();){o={}
+for(s=A.ch(B.MJ,0,t.N),r=J.ab(s.a),s=s.b,q=new A.bX(r,s),p=t.V8;q.p();){o={}
 n=q.c
 n=n>=0?new A.n(s+n,r.gE()):A.a3(A.aW())
 o.a=o.b=null
@@ -90499,7 +90499,7 @@ j=m.c
 j=j>=0?new A.n(o+j,n.gE()):A.a3(A.aW())
 k.a=null
 l=k.a=j.b
-j=j.a===0?"Oggi":B.N1[A.aFX(l.a[1])-1]
+j=j.a===0?"Oggi":B.N0[A.aFX(l.a[1])-1]
 j=A.t(j,e,e,e,e,new A.p(!0,B.m,e,d,e,e,14,B.al,e,0,e,e,1.3,e,e,e,e,e,e,e,e,e,e,e,e,e),e,e,e)
 i=l.a
 h=A.di(A.aCA(i[0],!1),B.n,e,e,20)
@@ -90615,8 +90615,8 @@ F(a){var s,r,q,p,o=this,n=null,m=o.a.c,l=m?"Crea il tuo account":"Accedi a Reloo
 m=m?n:"Ritrova il tuo guardaroba e i tuoi outfit."
 s=t.p
 r=A.a([],s)
-if(o.a.c)B.b.I(r,A.a([A.i9(o.d,"Nome",B.O_,n,50,B.pR,!1,n,n,!1,n),B.ai,new A.Y(B.Ix,A.t("Sesso \xb7 facoltativo, serve per i suggerimenti",n,n,n,n,A.S(12,400,B.q),n,n,n),n),A.aPp(new A.am0(o)),B.ai],s))
-r.push(A.i9(o.e,"Email",B.NH,n,50,B.Js,!1,n,n,!1,B.BY))
+if(o.a.c)B.b.I(r,A.a([A.i9(o.d,"Nome",B.NZ,n,50,B.pR,!1,n,n,!1,n),B.ai,new A.Y(B.Ix,A.t("Sesso \xb7 facoltativo, serve per i suggerimenti",n,n,n,n,A.S(12,400,B.q),n,n,n),n),A.aPp(new A.am0(o)),B.ai],s))
+r.push(A.i9(o.e,"Email",B.NG,n,50,B.Js,!1,n,n,!1,B.BY))
 r.push(B.D)
 q=o.a.c?"Password \xb7 almeno 8 caratteri":"Password"
 p=o.r
@@ -90746,7 +90746,7 @@ r=A.aPd(B.pT,"Scegli dalla galleria","Li separo e riconosco io",new A.axM())
 q=A.bV(22)
 p=t.p
 n=A.a([A.as(A.a([B.JO,B.ab,A.aI(A.t("Per un riconoscimento migliore",d,d,d,d,A.S(14,600,B.m),d,d,d),1)],p),B.j,B.e,B.f),B.cT],p)
-for(o=0;o<3;++o){f=B.Nu[o]
+for(o=0;o<3;++o){f=B.Nt[o]
 n.push(A.t("\u2022  "+f,d,d,d,d,new A.p(!0,B.m,d,c,d,d,12,B.H,d,0,d,d,1.3,d,d,d,d,d,d,d,d,d,d,d,d,d),d,d,d))}q=A.bx(d,A.ad(n,B.C,d,B.e,B.f),B.r,d,d,new A.aV(B.bP,d,d,q,d,d,B.I),d,d,B.dG,B.Ic,d,d,d)
 n=$.q().ax?"Intanto trovi il guardaroba demo, che puoi togliere dalle Impostazioni.":"Per i primi outfit bastano un sopra e un sotto, meglio se con un paio di scarpe."
 p=A.ad(A.a([s,r,q,B.D,A.t(n,d,d,d,d,A.S(12,400,B.q),B.x,d,d)],p),B.aD,d,B.e,B.f)
@@ -90913,7 +90913,7 @@ $0(){return A.at(B.nY,!1,!0,t.z)},
 $S:0}
 A.auF.prototype={
 $2(a,b){var s,r,q,p,o,n,m=null,l=t.p,k=A.a([],l)
-for(s=A.ch(B.MR,0,t.N),r=J.ab(s.a),s=s.b,q=new A.bX(r,s),p=this.a;q.p();){o=q.c
+for(s=A.ch(B.MQ,0,t.N),r=J.ab(s.a),s=s.b,q=new A.bX(r,s),p=this.a;q.p();){o=q.c
 o=o>=0?new A.n(s+o,r.gE()):A.a3(A.aW())
 n=p.gbh().x
 n===$&&A.b()
@@ -91092,7 +91092,7 @@ A.aCP.prototype={
 $1(a){return""},
 $S:26}
 A.aCQ.prototype={
-$1(a){var s,r,q,p,o=null,n=t.p,m=A.a([A.t("Installa Relook",o,o,o,o,A.S(20,700,B.m),B.x,o,o),B.ai],n),l=$.aOT?B.Ow:B.Mn
+$1(a){var s,r,q,p,o=null,n=t.p,m=A.a([A.t("Installa Relook",o,o,o,o,A.S(20,700,B.m),B.x,o,o),B.ai],n),l=$.aOT?B.Ow:B.Mm
 l=A.ch(l,0,t.N)
 s=J.ab(l.a)
 l=l.b
@@ -91291,7 +91291,7 @@ A.aEi.prototype={
 $3(a,b,c){var s,r=null,q=A.eK(r,A.ii(r,new A.aV(B.m.d1(0.14),r,r,A.bV(3),r,r,B.I),B.bp),6,r,15,r,r,this.a),p=this.b,o=b*p,n=Math.max(0,o)
 n=A.a([q,A.eK(r,A.ii(r,new A.aV(B.n,r,r,A.bV(3),r,r,B.I),B.bp),6,r,15,r,r,n)],t.p)
 for(s=0;s<5;++s){q=s<=b?B.V:B.m.d1(0.4)
-n.push(new A.fb(13+s*p,r,r,r,4,4,new A.pl(new A.aV(q,r,r,r,r,r,B.aN),B.bp,r,r),r))}n.push(A.eK(r,A.ii(r,new A.aV(B.o,r,A.ec(B.n,2),r,B.Ma,r,B.aN),B.bp),30,r,o,r,r,30))
+n.push(new A.fb(13+s*p,r,r,r,4,4,new A.pl(new A.aV(q,r,r,r,r,r,B.aN),B.bp,r,r),r))}n.push(A.eK(r,A.ii(r,new A.aV(B.o,r,A.ec(B.n,2),r,B.M9,r,B.aN),B.bp),30,r,o,r,r,30))
 return A.cM(B.du,n,B.G,B.af)},
 $S:154}
 A.aDQ.prototype={
@@ -91323,7 +91323,7 @@ this.b.$0()},
 $S:0}
 A.aDW.prototype={
 $2(a,b){var s,r,q,p,o,n,m,l,k,j=null,i=A.a([],t.p)
-for(s=A.ch(B.MM,0,t.Ra),r=J.ab(s.a),s=s.b,q=new A.bX(r,s),p=(b.b-10.5)/2,o=this.a;q.p();){n={}
+for(s=A.ch(B.ML,0,t.Ra),r=J.ab(s.a),s=s.b,q=new A.bX(r,s),p=(b.b-10.5)/2,o=this.a;q.p();){n={}
 m=q.c
 m=m>=0?new A.n(s+m,r.gE()):A.a3(A.aW())
 n.a=null
@@ -91517,7 +91517,7 @@ o=r?1:0.35
 n=t.p
 o=A.as(A.a([s,p,A.qo(A.fV(B.ev,B.V,B.ap,B.n,"Mese successivo",r?new A.aB8(g,b):h,44),o)],n),B.j,B.e,B.f)
 g=A.a([],n)
-for(m=0;m<7;++m){l=B.MV[m]
+for(m=0;m<7;++m){l=B.MU[m]
 g.push(new A.co(1,B.a2,A.t(l,h,h,h,h,new A.p(!0,B.q,h,"DM Sans",h,h,12,B.al,h,0,h,h,1.3,h,h,h,h,h,h,h,h,h,h,h,h,h),B.x,h,h),h))}g=A.a([o,B.b9,A.as(g,B.j,B.e,B.f)],n)
 for(s=e+d,k=0;p=k*7,p<s;++k){o=A.a([],n)
 for(j=0;j<7;++j)o.push(new A.co(1,B.a2,q.$1(p+j),h))
@@ -91808,7 +91808,7 @@ A.abX.prototype={
 $2(a,b){var s,r,q,p,o,n,m=null,l=new A.abY(),k=$.q()
 k=A.a([l.$4("Outfit del mattino","Alle "+k.cx,k.Q,new A.abQ()),l.$4("Cambio di stagione","Quando cambia il tempo",k.as,new A.abR()),l.$4("Capi da lavare e fermi","Un promemoria ogni tanto",k.at,new A.abS()),new A.Y(B.aF,A.t("SIMULA NOTIFICHE \xb7 SOLO PROTOTIPO",m,m,m,m,A.S(11.5,500,B.q),m,m,m),m)],t.p)
 for(s=0;s<4;++s){r={}
-q=B.N_[s]
+q=B.MZ[s]
 r.a=r.b=null
 q=q.a
 p=q[0]
@@ -91954,7 +91954,7 @@ A.xV.prototype={
 a_(){return new A.QO()}}
 A.QO.prototype={
 F(a){var s,r,q,p,o,n,m,l,k=null,j=t.p,i=A.a([],j)
-for(s=A.ch(B.Nr,0,t.eR),r=J.ab(s.a),s=s.b,q=new A.bX(r,s);q.p();){p={}
+for(s=A.ch(B.Nq,0,t.eR),r=J.ab(s.a),s=s.b,q=new A.bX(r,s);q.p();){p={}
 o=q.c
 o=o>=0?new A.n(s+o,r.gE()):A.a3(A.aW())
 p.a=null
@@ -92228,7 +92228,7 @@ q=t.p
 p=A.a([],q)
 if(a.e==null)p.push(B.SR)
 o=a.e
-if(o==null)o=B.NO
+if(o==null)o=B.NN
 o=A.ch(o,0,t.DA)
 n=J.ab(o.a)
 o=o.b
@@ -92289,7 +92289,7 @@ A.Ef.prototype={
 a_(){return new A.Z_()}}
 A.Z_.prototype={
 gvw(){var s=this.d
-return s===$?this.d=B.N0[this.a.c.w]:s},
+return s===$?this.d=B.N_[this.a.c.w]:s},
 goE(){var s,r,q,p,o,n=this.e
 if(n===$){s=this.a.c
 r=s.b
@@ -92386,7 +92386,7 @@ r=s.b
 s=s.f
 q=this.e=new A.dV(new A.c8('Ciao! Non uso pi\xf9 "'+r+'", taglia '+s+". Ti piacerebbe averlo?",B.cl,B.aL),$.az())}return q},
 F(a){var s,r,q,p,o,n,m=this,l=null,k=A.ac("Invia proposta",14,50,B.pI,new A.auW(m),B.A),j=m.a.c,i=t.p,h=A.a([],i)
-for(s=A.ch(B.MY,0,t.N),r=J.ab(s.a),s=s.b,q=new A.bX(r,s);q.p();){p={}
+for(s=A.ch(B.MX,0,t.N),r=J.ab(s.a),s=s.b,q=new A.bX(r,s);q.p();){p={}
 o=q.c
 o=o>=0?new A.n(s+o,r.gE()):A.a3(A.aW())
 p.a=null
@@ -93032,7 +93032,7 @@ else{s=A.bV(16)
 r=A.a([A.di(b.b,B.o,q,q,18),B.ck,A.aI(A.t(b.a,q,q,q,q,A.S(12.5,500,B.o),q,q,q),1)],t.p)
 if(b.c!=null)r.push(A.cN(new A.Y(B.im,A.t("Annulla",q,q,q,q,A.S(13,700,B.o).alW(B.hu,B.o),q,q,q),q),q,new A.a0A(b),0.95))
 else r.push(B.ab)
-s=A.lt(B.aw,!0,q,A.bx(q,A.as(r,B.j,B.e,B.f),B.r,q,B.Df,new A.aV(B.fl,q,q,s,B.Mm,q,B.I),q,q,q,B.I1,q,q,q),B.r,B.a1,0,new A.uQ(b),q,q,q,q,B.dk)}return A.Jq(this.a.c,A.oZ(s,B.fv,A.rT(),B.fu,new A.a0B()),B.b_,B.ei,q,20,20,q,q)},
+s=A.lt(B.aw,!0,q,A.bx(q,A.as(r,B.j,B.e,B.f),B.r,q,B.Df,new A.aV(B.fl,q,q,s,B.Ml,q,B.I),q,q,q,B.I1,q,q,q),B.r,B.a1,0,new A.uQ(b),q,q,q,q,B.dk)}return A.Jq(this.a.c,A.oZ(s,B.fv,A.rT(),B.fu,new A.a0B()),B.b_,B.ei,q,20,20,q,q)},
 $S:652}
 A.a0B.prototype={
 $2(a,b){var s=t.Ni
@@ -93189,7 +93189,7 @@ s.rotate((l+o)*180/3.141592653589793,0,0)
 j=A.hj(A.NX(B.l,3.2,8),B.Vc)
 $.a4()
 i=new A.f5(B.aX,B.aV,B.bN,B.bX,B.bq)
-i.r=B.MW[B.h.aW(m,5)].d1(n).gu()
+i.r=B.MV[B.h.aW(m,5)].d1(n).gu()
 h=i.dc()
 s.drawRRect(A.kE(j),h)
 h.delete()
@@ -93219,7 +93219,7 @@ n=$.iV?A.a([B.o.d1(0.82),m],n):A.a([B.o,m.d1(0.97)],n)
 s=A.ii(this.c,new A.aV(r,r,o,p,r,new A.lq(B.dv,B.k_,B.d_,n,r,r),B.I),B.bp)
 n=A.bV(q)
 q=A.bV(q)
-return A.ii(A.mR(q,$.iV?A.aIz(s,A.aK_(16,16)):s,r,r),new A.aV(r,r,r,n,B.Nq,r,B.I),B.bp)}}
+return A.ii(A.mR(q,$.iV?A.aIz(s,A.aK_(16,16)):s,r,r),new A.aV(r,r,r,n,B.Np,r,B.I),B.bp)}}
 A.Ia.prototype={
 l(){var s=this,r=s.aC$
 if(r!=null)r.L(s.gdr())
@@ -96347,9 +96347,9 @@ B.o=new A.F(1,1,1,1,B.i)
 B.Fd=new A.F(0.2,0,0,0,B.i)
 B.mc=new A.i(0,2)
 B.Ds=new A.d5(0,B.c0,B.Fd,B.mc,4)
-B.Nk=s([B.Ds],t.J)
+B.Nj=s([B.Ds],t.J)
 B.aN=new A.JR(1,"circle")
-B.Dg=new A.aV(B.o,null,null,null,B.Nk,null,B.aN)
+B.Dg=new A.aV(B.o,null,null,null,B.Nj,null,B.aN)
 B.n=new A.F(1,0.4196078431372549,0.09803921568627451,0.21568627450980393,B.i)
 B.FV=new A.F(0.0784313725490196,0.27058823529411763,0.050980392156862744,0.11372549019607843,B.i)
 B.wF=new A.i(0,5)
@@ -96605,7 +96605,7 @@ B.EA=new A.alc()
 B.aj=new A.ald()
 B.dC=new A.alf()
 B.eY=new A.Qu(0,0,0,0)
-B.NP=s([],A.aD("w<b3C>"))
+B.NO=s([],A.aD("w<b3C>"))
 B.a7P=new A.alm()
 B.fa=new A.QQ()
 B.d9=new A.QR()
@@ -97413,10 +97413,10 @@ B.q8=new A.AA(3,"endOfText")
 B.L_=new A.AE(null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.L1=s(["casa principale","casa genitori","casa al mare"],t.s)
 B.L3=s([16,8,0],t.t)
-B.Nx=s([1373.2198709594231,-1100.4251190754821,-7.278681089101213],t.n)
-B.MP=s([-271.815969077903,559.6580465940733,-32.46047482791194],t.n)
+B.Nw=s([1373.2198709594231,-1100.4251190754821,-7.278681089101213],t.n)
+B.MO=s([-271.815969077903,559.6580465940733,-32.46047482791194],t.n)
 B.OP=s([1.9622899599665666,-57.173814538844006,308.7233197812385],t.n)
-B.L4=s([B.Nx,B.MP,B.OP],t.zg)
+B.L4=s([B.Nw,B.MO,B.OP],t.zg)
 B.q9=s(["text","multiline","number","phone","datetime","emailAddress","url","visiblePassword","name","address","none","webSearch","twitter"],t.s)
 B.bg=s(["Universit\xe0","Ufficio","Serata","Sport","Aperitivo","Festa","Viaggio","Cerimonia","Casa"],t.s)
 B.eI={Casual:0,Elegante:1,Formale:2,Sportivo:3}
@@ -97426,12 +97426,12 @@ B.QN=new A.b0(B.eI,["giacca_oliva polo_navy chino_beige mocassini_marroni","capp
 B.L8=s([B.QO,B.QP,B.QN],t.m0)
 B.L9=s(["lun","mar","mer","gio","ven","sab","dom"],t.s)
 B.Lc=s(["Facoltativo: aiuta Relook AI a darti consigli adatti.","Puoi cambiare idea in ogni momento dalle Impostazioni.","Scegline quante vuoi: la prima apre la tua Home.","Puoi sceglierne pi\xf9 di uno: il primo conta di pi\xf9.","Li useremo pi\xf9 spesso nei tuoi outfit.","Se la conosci, i consigli seguiranno la tua palette.","Scegline anche pi\xf9 di una per categoria.","Decidi tu cosa pu\xf2 usare Relook.","Comincia da 5 o 6 capi che usi spesso.\nCategoria, colore e stagione li riconosciamo noi."],t.s)
-B.Wj=new A.n("Ho sempre freddo","Aggiungiamo due strati")
-B.W9=new A.n("Soffro un po\u2019 il freddo","Aggiungiamo uno strato")
-B.Xc=new A.n("Nella media","Seguiamo il meteo")
-B.WM=new A.n("Ho spesso caldo","Togliamo uno strato")
-B.Ws=new A.n("Ho sempre caldo","Scegliamo i capi pi\xf9 leggeri")
-B.fN=s([B.Wj,B.W9,B.Xc,B.WM,B.Ws],t.Wy)
+B.Wk=new A.n("Ho sempre freddo","Aggiungiamo due strati")
+B.Wa=new A.n("Soffro un po\u2019 il freddo","Aggiungiamo uno strato")
+B.Xd=new A.n("Nella media","Seguiamo il meteo")
+B.WN=new A.n("Ho spesso caldo","Togliamo uno strato")
+B.Wt=new A.n("Ho sempre caldo","Scegliamo i capi pi\xf9 leggeri")
+B.fN=s([B.Wk,B.Wa,B.Xd,B.WN,B.Wt],t.Wy)
 B.Ly=s([4,9,14,19],t.t)
 B.Ok=s([137,80,78,71,13,10,26,10],t.Z)
 B.Kk=new A.nd(0,"png")
@@ -97439,14 +97439,14 @@ B.Ks=new A.k2(B.Kk,!1,0,"png")
 B.Ki=new A.lj(B.Ok,B.Ks,0,"png")
 B.Ol=s([71,73,70,56,55,97],t.Z)
 B.Kh=new A.lj(B.Ol,B.iJ,1,"gif87a")
-B.Nj=s([71,73,70,56,57,97],t.Z)
-B.Kg=new A.lj(B.Nj,B.iJ,2,"gif89a")
+B.Ni=s([71,73,70,56,57,97],t.Z)
+B.Kg=new A.lj(B.Ni,B.iJ,2,"gif89a")
 B.L5=s([255,216,255],t.Z)
 B.Kl=new A.nd(2,"jpeg")
 B.Kw=new A.k2(B.Kl,!1,3,"jpeg")
 B.Kj=new A.lj(B.L5,B.Kw,3,"jpeg")
-B.LW=s([82,73,70,70,null,null,null,null,87,69,66,80],t.Z)
-B.Kf=new A.lj(B.LW,B.q_,4,"webp")
+B.LV=s([82,73,70,70,null,null,null,null,87,69,66,80],t.Z)
+B.Kf=new A.lj(B.LV,B.q_,4,"webp")
 B.LM=s([66,77],t.Z)
 B.Km=new A.nd(4,"bmp")
 B.Ku=new A.k2(B.Km,!1,6,"bmp")
@@ -97467,56 +97467,11 @@ B.qa=s([B.Uu,B.U5,B.UF,B.Ue,B.Uw,B.UC,B.U9,B.U8,B.US,B.Up],t.A)
 B.nq=new A.GH(0,"named")
 B.CA=new A.GH(1,"anonymous")
 B.LJ=s([B.nq,B.CA],A.aD("w<GH>"))
-B.MT=s([0.41233895,0.35762064,0.18051042],t.n)
-B.Mb=s([0.2126,0.7152,0.0722],t.n)
+B.MS=s([0.41233895,0.35762064,0.18051042],t.n)
+B.Ma=s([0.2126,0.7152,0.0722],t.n)
 B.OH=s([0.01932141,0.11916382,0.95034478],t.n)
-B.dN=s([B.MT,B.Mb,B.OH],t.zg)
+B.dN=s([B.MS,B.Ma,B.OH],t.zg)
 B.qb=s([0,4,12,1,5,13,3,7,15],t.t)
-B.Xx=new A.n("gilet|panciott|smanicat","gilet")
-B.WB=new A.n("blazer","blazer")
-B.Xa=new A.n("piumin|parka","piumino")
-B.X9=new A.n("montone","montone")
-B.Vo=new A.n("trench|impermeabil","trench")
-B.WK=new A.n("cappott","cappotto")
-B.Xh=new A.n("pellicc","pelliccia")
-B.VX=new A.n("(giacc|giubb)\\w* .*(denim|jeans)","giacca denim")
-B.Wm=new A.n("(giacc|giubb)\\w* .*(pelle|scamosciat)|chiodo","giacca pelle")
-B.Vp=new A.n("(giacc|giubb)\\w* .*(varsity|bomber)|bomber|varsity","bomber")
-B.Xw=new A.n("giacc|giubb","giacca")
-B.W2=new A.n("short|bermuda|pantaloncin","shorts")
-B.Wy=new A.n("gonn|minigonn","gonna")
-B.Xu=new A.n("pantalon\\w* .*cargo|cargo","cargo")
-B.Ww=new A.n("pantalon\\w* .*(denim|jeans)|jeans|denim","jeans")
-B.X4=new A.n("leggings","leggings")
-B.X_=new A.n("pantalon|chino|velluto","pantaloni")
-B.X0=new A.n("t-?shirt|magliett","t-shirt")
-B.Wa=new A.n("\\btop\\b|canott","top")
-B.WQ=new A.n("\\bpolo\\b","polo")
-B.WH=new A.n("camici","camicia")
-B.WC=new A.n("blus","blusa")
-B.Xj=new A.n("felp|hoodie|\\bzip\\b","felpa")
-B.WL=new A.n("cardigan","cardigan")
-B.Wp=new A.n("dolcevit|lupett","dolcevita")
-B.Wq=new A.n("maglion|pullover|\\bmaglia\\b","maglione")
-B.W0=new A.n("(scarpe )?.*(sneaker|running|ginnastica)","sneakers")
-B.Wi=new A.n("stivalett|anfib|chelsea","stivaletti")
-B.Xp=new A.n("texan","texani")
-B.Xm=new A.n("stival","stivali")
-B.X8=new A.n("mocassin","mocassini")
-B.Xk=new A.n("sandal","sandali")
-B.Wc=new A.n("d[e\xe9]collet|(scarpe )?.*tacc","tacchi")
-B.Xl=new A.n("scarp","scarpe")
-B.Xv=new A.n("cuffi|berrett","cuffia")
-B.WA=new A.n("basco","basco")
-B.WJ=new A.n("cappellin","cappellino")
-B.Xs=new A.n("bucket|pescator","bucket")
-B.WI=new A.n("cappell","cappello")
-B.XA=new A.n("zain","zaino")
-B.X7=new A.n("marsupi","marsupio")
-B.W8=new A.n("shopper|tote","shopper")
-B.WE=new A.n("bors","borsa")
-B.WO=new A.n("abit|vestit","abito")
-B.LO=s([B.Xx,B.WB,B.Xa,B.X9,B.Vo,B.WK,B.Xh,B.VX,B.Wm,B.Vp,B.Xw,B.W2,B.Wy,B.Xu,B.Ww,B.X4,B.X_,B.X0,B.Wa,B.WQ,B.WH,B.WC,B.Xj,B.WL,B.Wp,B.Wq,B.W0,B.Wi,B.Xp,B.Xm,B.X8,B.Xk,B.Wc,B.Xl,B.Xv,B.WA,B.WJ,B.Xs,B.WI,B.XA,B.X7,B.W8,B.WE,B.WO],t.Wy)
 B.a6J=new A.ht(0,1)
 B.a6O=new A.ht(0.5,1)
 B.a6R=new A.ht(0.5375,0.75)
@@ -97528,27 +97483,27 @@ B.a6S=new A.ht(0.8875,0.25)
 B.a6Q=new A.ht(0.925,0.5)
 B.a6K=new A.ht(0.9625,0.75)
 B.a6L=new A.ht(1,1)
-B.LX=s([B.a6J,B.a6O,B.a6R,B.a6T,B.a6P,B.a6N,B.a6M,B.a6S,B.a6Q,B.a6K,B.a6L],A.aD("w<ht>"))
+B.LW=s([B.a6J,B.a6O,B.a6R,B.a6T,B.a6P,B.a6N,B.a6M,B.a6S,B.a6Q,B.a6K,B.a6L],A.aD("w<ht>"))
 B.dp=new A.m5(0,"left")
 B.cY=new A.m5(1,"right")
 B.x=new A.m5(2,"center")
 B.ht=new A.m5(3,"justify")
 B.bx=new A.m5(4,"start")
 B.jz=new A.m5(5,"end")
-B.LY=s([B.dp,B.cY,B.x,B.ht,B.bx,B.jz],A.aD("w<m5>"))
-B.Mv=s([2,1.13276676],t.n)
+B.LX=s([B.dp,B.cY,B.x,B.ht,B.bx,B.jz],A.aD("w<m5>"))
+B.Mu=s([2,1.13276676],t.n)
 B.Lb=s([2.18349805,1.20311921],t.n)
-B.O1=s([2.33888662,1.28698796],t.n)
-B.O5=s([2.48660575,1.36351941],t.n)
-B.M2=s([2.62226596,1.44717976],t.n)
-B.Mk=s([2.7514899,1.53385819],t.n)
-B.Nf=s([3.36298265,1.98288283],t.n)
-B.MC=s([4.08649929,2.23811846],t.n)
-B.N2=s([4.85481134,2.47563463],t.n)
-B.M8=s([5.62945551,2.72948597],t.n)
-B.Mw=s([6.43023796,2.98020421],t.n)
-B.qc=s([B.Mv,B.Lb,B.O1,B.O5,B.M2,B.Mk,B.Nf,B.MC,B.N2,B.M8,B.Mw],t.zg)
-B.M1=s([B.k2,B.k3],A.aD("w<y5>"))
+B.O0=s([2.33888662,1.28698796],t.n)
+B.O4=s([2.48660575,1.36351941],t.n)
+B.M1=s([2.62226596,1.44717976],t.n)
+B.Mj=s([2.7514899,1.53385819],t.n)
+B.Ne=s([3.36298265,1.98288283],t.n)
+B.MB=s([4.08649929,2.23811846],t.n)
+B.N1=s([4.85481134,2.47563463],t.n)
+B.M7=s([5.62945551,2.72948597],t.n)
+B.Mv=s([6.43023796,2.98020421],t.n)
+B.qc=s([B.Mu,B.Lb,B.O0,B.O4,B.M1,B.Mj,B.Ne,B.MB,B.N1,B.M7,B.Mv],t.zg)
+B.M0=s([B.k2,B.k3],A.aD("w<y5>"))
 B.Rm={Bianco:0,Panna:1}
 B.ZF=new A.bR(B.Rm,2,t.O)
 B.Rv={Marrone:0,Cacao:1}
@@ -97563,25 +97518,25 @@ B.Ru={Lilla:0,Lavanda:1}
 B.Zz=new A.bR(B.Ru,2,t.O)
 B.S2={Verde:0,"Verde oliva":1}
 B.Zm=new A.bR(B.S2,2,t.O)
-B.M4=s([B.ZF,B.Zf,B.Zu,B.ZI,B.Zs,B.Zz,B.Zm],t.VT)
-B.M7=s([18,15,10,12,15,18,15,12,12],t.n)
+B.M3=s([B.ZF,B.Zf,B.Zu,B.ZI,B.Zs,B.Zz,B.Zm],t.VT)
+B.M6=s([18,15,10,12,15,18,15,12,12],t.n)
 B.G6=new A.F(0.2,0.27058823529411763,0.050980392156862744,0.11372549019607843,B.i)
 B.Dv=new A.d5(0,B.c0,B.G6,B.mc,6)
-B.Ma=s([B.Dv],t.J)
-B.Mc=s(["Capi","Outfit"],t.s)
+B.M9=s([B.Dv],t.J)
+B.Mb=s(["Capi","Outfit"],t.s)
 B.cu=s(["Casual","Elegante","Formale","Sportivo"],t.s)
 B.qd=s(["Meno di 18","18-24","25-34","35-44","45-54","55 o pi\xf9"],t.s)
-B.Mf=s(["Desideri","Preferiti"],t.s)
-B.Mg=s(["Donna","Uomo","Altro"],t.s)
-B.Mh=s(["giacca_denim","jeans_chiari","tshirt_bianca","maglione_panna","sneakers_blu","borsa_gialla","abito_rosso","camicia_azzurra"],t.s)
-B.Mi=s(["nero","bianco","grigio","rosso","giallo","azzurro"],t.s)
+B.Me=s(["Desideri","Preferiti"],t.s)
+B.Mf=s(["Donna","Uomo","Altro"],t.s)
+B.Mg=s(["giacca_denim","jeans_chiari","tshirt_bianca","maglione_panna","sneakers_blu","borsa_gialla","abito_rosso","camicia_azzurra"],t.s)
+B.Mh=s(["nero","bianco","grigio","rosso","giallo","azzurro"],t.s)
 B.Fu=new A.F(0.25098039215686274,0,0,0,B.i)
 B.S7=new A.i(0,6)
 B.Dt=new A.d5(0,B.c0,B.Fu,B.S7,16)
-B.Mm=s([B.Dt],t.J)
-B.Mn=s(["Apri il menu del browser.","Scegli \u201cInstalla app\u201d o \u201cAggiungi a schermata Home\u201d.","Conferma."],t.s)
-B.Mo=s([2,0.6,-2],t.a0)
-B.Mp=s(["Giacca","Pantaloni","T-shirt","Maglione","Scarpe","Borsa","Vestito","Camicia"],t.s)
+B.Ml=s([B.Dt],t.J)
+B.Mm=s(["Apri il menu del browser.","Scegli \u201cInstalla app\u201d o \u201cAggiungi a schermata Home\u201d.","Conferma."],t.s)
+B.Mn=s([2,0.6,-2],t.a0)
+B.Mo=s(["Giacca","Pantaloni","T-shirt","Maglione","Scarpe","Borsa","Vestito","Camicia"],t.s)
 B.As=new A.n("sopra","Maglie, camicie e felpe")
 B.Ap=new A.n("sotto","Pantaloni e Gonne")
 B.At=new A.n("abito","Vestiti")
@@ -97589,7 +97544,7 @@ B.Av=new A.n("scarpe","Calzature")
 B.Aq=new A.n("fuori","Giacche e Cappotti")
 B.Aw=new A.n("testa","Cappelli")
 B.Au=new A.n("borsa","Borse")
-B.Mt=s([B.As,B.Ap,B.At,B.Av,B.Aq,B.Aw,B.Au],t.Wy)
+B.Ms=s([B.As,B.Ap,B.At,B.Av,B.Aq,B.Aw,B.Au],t.Wy)
 B.Fp=new A.F(0.12156862745098039,0.27058823529411763,0.050980392156862744,0.11372549019607843,B.i)
 B.md=new A.i(0,3)
 B.Dr=new A.d5(0,B.c0,B.Fp,B.md,5)
@@ -97605,7 +97560,7 @@ B.bl=new A.eY(7,"suffixIcon")
 B.cm=new A.eY(8,"helperError")
 B.cn=new A.eY(9,"counter")
 B.ds=new A.eY(10,"container")
-B.My=s([B.bc,B.by,B.as,B.bE,B.bF,B.bG,B.aB,B.bl,B.cm,B.cn,B.ds],A.aD("w<eY>"))
+B.Mx=s([B.bc,B.by,B.as,B.bE,B.bF,B.bG,B.aB,B.bl,B.cm,B.cn,B.ds],A.aD("w<eY>"))
 B.OQ=new A.q1("en",null,"US")
 B.qf=s([B.OQ],t.ss)
 B.dg=s(["Giacche e Cappotti","Pantaloni e Gonne","T-shirt e Top","Maglioni e Felpe","Calzature","Borse e accessori","Vestiti","Camicie e polo"],t.s)
@@ -97617,17 +97572,17 @@ B.a6E=new A.mk(6,0.11)
 B.a6C=new A.mk(8,0.12)
 B.a6B=new A.mk(12,0.14)
 B.qh=s([B.a6A,B.a6F,B.a6D,B.a6E,B.a6C,B.a6B],A.aD("w<mk>"))
-B.NY=s(["Indossa il capo e segna la nuova lunghezza.","Taglia 2 cm sotto il segno.","Ripiega il bordo due volte e cucilo."],t.s)
-B.XK=new A.bn("Versione pi\xf9 corta","30 min \xb7 facile \xb7 forbici e ago",B.NY)
-B.N4=s(["Taglia via maniche e scollo.","Taglia il fondo a frange di 2 \xd7 8 cm.","Annoda le frange a due a due."],t.s)
-B.Y1=new A.bn("Borsa senza cuciture","15 min \xb7 facile \xb7 solo forbici",B.N4)
-B.Mj=s(["Taglia una striscia di 50 \xd7 12 cm.","Piegala a met\xe0 e cuci il lato lungo.","Rivolta e unisci le estremit\xe0."],t.s)
-B.Yd=new A.bn("Fascia per capelli","15 min \xb7 facile \xb7 ago e filo",B.Mj)
-B.MJ=s([B.XK,B.Y1,B.Yd],t.dl)
+B.NX=s(["Indossa il capo e segna la nuova lunghezza.","Taglia 2 cm sotto il segno.","Ripiega il bordo due volte e cucilo."],t.s)
+B.XK=new A.bn("Versione pi\xf9 corta","30 min \xb7 facile \xb7 forbici e ago",B.NX)
+B.N3=s(["Taglia via maniche e scollo.","Taglia il fondo a frange di 2 \xd7 8 cm.","Annoda le frange a due a due."],t.s)
+B.Y1=new A.bn("Borsa senza cuciture","15 min \xb7 facile \xb7 solo forbici",B.N3)
+B.Mi=s(["Taglia una striscia di 50 \xd7 12 cm.","Piegala a met\xe0 e cuci il lato lungo.","Rivolta e unisci le estremit\xe0."],t.s)
+B.Yd=new A.bn("Fascia per capelli","15 min \xb7 facile \xb7 ago e filo",B.Mi)
+B.MI=s([B.XK,B.Y1,B.Yd],t.dl)
 B.qi=s([0,21,51,121,151,191,271,321,360],t.n)
 B.lH=s([B.Aq,B.As,B.At,B.Ap,B.Av,B.Aw,B.Au],t.Wy)
-B.MK=s(["Oggi","Guardaroba","Shopping"],t.s)
-B.ML=s(["Tutti","Salvati","Da lavare","Fermi"],t.s)
+B.MJ=s(["Oggi","Guardaroba","Shopping"],t.s)
+B.MK=s(["Tutti","Salvati","Da lavare","Fermi"],t.s)
 B.pN=new A.ax(57908,"Lucide",!1)
 B.Y2=new A.bn("Universit\xe0","Universit\xe0",B.pN)
 B.pB=new A.ax(57442,"Lucide",!1)
@@ -97642,59 +97597,59 @@ B.XL=new A.bn("Viaggi","Viaggio",B.JF)
 B.XU=new A.bn("Cerimonie","Cerimonia",B.cM)
 B.pF=new A.ax(57589,"Lucide",!1)
 B.Y8=new A.bn("Casa","Casa",B.pF)
-B.MM=s([B.Y2,B.XZ,B.Y3,B.XQ,B.XO,B.XL,B.XU,B.Y8],A.aD("w<+(h,h,ax)>"))
-B.MN=s(["berretto_panna","cuffia_gialla","basco_verde","cappellino","bucket_rosa"],t.s)
+B.ML=s([B.Y2,B.XZ,B.Y3,B.XQ,B.XO,B.XL,B.XU,B.Y8],A.aD("w<+(h,h,ax)>"))
+B.MM=s(["berretto_panna","cuffia_gialla","basco_verde","cappellino","bucket_rosa"],t.s)
 B.eA=s(["Primavera","Estate","Autunno","Inverno"],t.s)
-B.MO=s([-1,0,0,1,0,0,-1,0,1,0,0,0,-1,1,0,1,1,1,1,0],t.n)
+B.MN=s([-1,0,0,1,0,0,-1,0,1,0,0,0,-1,1,0,1,1,1,1,0],t.n)
 B.CM=new A.cQ(-0.95,-0.95)
 B.CN=new A.cQ(0.95,-0.72)
 B.CQ=new A.cQ(-0.95,0.02)
 B.CO=new A.cQ(0.95,0.42)
 B.CP=new A.cQ(-0.72,0.92)
-B.MQ=s([B.CM,B.CN,B.CQ,B.CO,B.CP,B.nt],A.aD("w<cQ>"))
-B.MR=s(["Salvo i capi","Leggo il meteo","Applico i tuoi gusti","Creo i primi outfit"],t.s)
+B.MP=s([B.CM,B.CN,B.CQ,B.CO,B.CP,B.nt],A.aD("w<cQ>"))
+B.MQ=s(["Salvo i capi","Leggo il meteo","Applico i tuoi gusti","Creo i primi outfit"],t.s)
 B.D1=new A.JL(2,"outer")
 B.of=new A.F(0.09803921568627451,0,0,0,B.i)
 B.l=new A.i(0,0)
 B.Dp=new A.d5(0.2,B.D1,B.of,B.l,11)
-B.MS=s([B.Dp],t.J)
-B.MV=s(["L","M","M","G","V","S","D"],t.s)
+B.MR=s([B.Dp],t.J)
+B.MU=s(["L","M","M","G","V","S","D"],t.s)
 B.Fv=new A.F(1,0.8509803921568627,0.5450980392156862,0.6274509803921569,B.i)
-B.MW=s([B.n,B.bP,B.Fv,B.fl,B.ap],t.t_)
-B.MY=s(["Sorella","Mamma","Altri"],t.s)
+B.MV=s([B.n,B.bP,B.Fv,B.fl,B.ap],t.t_)
+B.MX=s(["Sorella","Mamma","Altri"],t.s)
 B.BI=new A.Do(0,"left")
 B.BJ=new A.Do(1,"right")
-B.MZ=s([B.BI,B.BJ],A.aD("w<Do>"))
+B.MY=s([B.BI,B.BJ],A.aD("w<Do>"))
 B.Yk=new A.h_(["7:30","Outfit del mattino","","oggi"])
 B.Yg=new A.h_(["9:15","Relook","\xc8 arrivata l\u2019ora del cambio stagione!","stagione"])
 B.Yf=new A.h_(["13:05","Relook","","fermi"])
 B.Yl=new A.h_(["18:30","Relook","","lavare"])
-B.N_=s([B.Yk,B.Yg,B.Yf,B.Yl],t.wa)
-B.N0=s([42,24,9,22,38,20,35,16],t.t)
-B.N1=s(["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],t.s)
+B.MZ=s([B.Yk,B.Yg,B.Yf,B.Yl],t.wa)
+B.N_=s([42,24,9,22,38,20,35,16],t.t)
+B.N0=s(["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],t.s)
 B.am=new A.DC(0,"upstream")
-B.N3=s([B.am,B.p],A.aD("w<DC>"))
+B.N2=s([B.am,B.p],A.aD("w<DC>"))
 B.aW=new A.DG(0,"rtl")
 B.aa=new A.DG(1,"ltr")
 B.lI=s([B.aW,B.aa],A.aD("w<DG>"))
-B.Nb=s(["Pulisci il capo con un panno umido.","Annoda un foulard dove vuoi coprire l\u2019usura.","Fissalo con un punto nascosto."],t.s)
-B.Y_=new A.bn("Un dettaglio nuovo","15 min \xb7 facile \xb7 foulard",B.Nb)
+B.Na=s(["Pulisci il capo con un panno umido.","Annoda un foulard dove vuoi coprire l\u2019usura.","Fissalo con un punto nascosto."],t.s)
+B.Y_=new A.bn("Un dettaglio nuovo","15 min \xb7 facile \xb7 foulard",B.Na)
 B.OG=s(["Svuotalo e puliscilo bene.","Riempilo di carta per tenere la forma.","Usalo per cinture, foulard o calze."],t.s)
 B.XT=new A.bn("Contenitore per l\u2019armadio","10 min \xb7 facile \xb7 carta",B.OG)
-B.M3=s(["Ritaglia una parte in buono stato.","Rifinisci il bordo.","Incolla una base da spilla o aggiungi un anello."],t.s)
-B.Y9=new A.bn("Spilla o portachiavi","30 min \xb7 facile \xb7 forbici e colla",B.M3)
-B.N9=s([B.Y_,B.XT,B.Y9],t.dl)
-B.Xo=new A.n(0,0.8)
-B.X5=new A.n(0.16,1.2)
-B.Xb=new A.n(0.32,1.8)
+B.M2=s(["Ritaglia una parte in buono stato.","Rifinisci il bordo.","Incolla una base da spilla o aggiungi un anello."],t.s)
+B.Y9=new A.bn("Spilla o portachiavi","30 min \xb7 facile \xb7 forbici e colla",B.M2)
+B.N8=s([B.Y_,B.XT,B.Y9],t.dl)
+B.Xp=new A.n(0,0.8)
+B.X6=new A.n(0.16,1.2)
+B.Xc=new A.n(0.32,1.8)
 B.Xy=new A.n(0.48,2.6)
-B.X1=new A.n(0.64,3.6)
-B.Vt=new A.n(0.8,5)
-B.Ne=s([B.Xo,B.X5,B.Xb,B.Xy,B.X1,B.Vt],t.UO)
+B.X2=new A.n(0.64,3.6)
+B.Vu=new A.n(0.8,5)
+B.Nd=s([B.Xp,B.X6,B.Xc,B.Xy,B.X2,B.Vu],t.UO)
 B.EN=new A.p8(0,"auto")
 B.EO=new A.p8(1,"full")
 B.EP=new A.p8(2,"chromium")
-B.Nh=s([B.EN,B.EO,B.EP,B.da],A.aD("w<p8>"))
+B.Ng=s([B.EN,B.EO,B.EP,B.da],A.aD("w<p8>"))
 B.UZ=new A.aM("p_gilet","Gilet grigio","Ecoalf","piumino_verde",179.9,null,B.u,"https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCWGAHYSINT00642W26-338_1.jpg?width=500","https://ecoalf.com/products/sintre-chaleco-reversible-hybrid-mujer-gris-oscuro-melange-aw26",B.z,!0)
 B.UI=new A.aM("p_righe","Maglia a righe","Armedangels","maglione_panna",69.9,null,B.u,"https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30009279-1716_101.jpg?width=500&height=500&crop=center","https://www.armedangels.com/en-eu/products/iconic-a-bold-stripe-ls-undyed-black",B.z,!0)
 B.UG=new A.aM("p_jeans","Jeans neri","Armedangels","pantaloni_neri",99.9,null,B.u,"https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30008709-105_101.jpg?width=500&height=500&crop=center","https://www.armedangels.com/en-eu/products/mairaa-mom-jean-black",B.z,!0)
@@ -97709,11 +97664,11 @@ B.U0=new A.aM("p_gonna","Gonna denim","Alohas","gonna_denim",72.5,null,B.u,"http
 B.UD=new A.aM("p_plisse","Gonna lunga bianca","Laagam","gonna_bianca",55.97,null,B.u,u.A,u.o,B.z,!1)
 B.qj=s([B.UZ,B.UI,B.UG,B.TW,B.UY,B.UT,B.Uq,B.UQ,B.UW,B.UV,B.U0,B.UD],t.A)
 B.c6=new A.fw(1,"fuchsia")
-B.Nl=s([B.aK,B.c6,B.a_,B.c7,B.bw,B.c8],A.aD("w<fw>"))
+B.Nk=s([B.aK,B.c6,B.a_,B.c7,B.bw,B.c8],A.aD("w<fw>"))
 B.SC=new A.Bn(null)
 B.J7=new A.A0(null)
 B.ZQ=new A.Pg(null)
-B.No=s([B.SC,B.J7,B.ZQ],t.p)
+B.Nn=s([B.SC,B.J7,B.ZQ],t.p)
 B.Ci=new A.wt(0,"topLeft")
 B.Cl=new A.wt(3,"bottomRight")
 B.a6v=new A.mj(B.Ci,B.Cl)
@@ -97722,80 +97677,125 @@ B.Cj=new A.wt(1,"topRight")
 B.Ck=new A.wt(2,"bottomLeft")
 B.a6w=new A.mj(B.Cj,B.Ck)
 B.a6x=new A.mj(B.Ck,B.Cj)
-B.Np=s([B.a6v,B.a6y,B.a6w,B.a6x],A.aD("w<mj>"))
+B.No=s([B.a6v,B.a6y,B.a6w,B.a6x],A.aD("w<mj>"))
 B.G7=new A.F(0.1803921568627451,0.27058823529411763,0.050980392156862744,0.11372549019607843,B.i)
 B.Dn=new A.d5(0,B.c0,B.G7,B.wF,14)
-B.Nq=s([B.Dn],t.J)
-B.W3=new A.n("Come fotografo bene un capo?","Stendilo su uno sfondo uniforme e chiaro, con luce naturale, e inquadralo tutto.")
-B.WD=new A.n("Come nascono gli outfit?","Da occasione, dresscode, meteo, colori amati e da quanto tempo non usi un capo. I capi da lavare sono esclusi.")
-B.Wk=new A.n("Dove finiscono le mie foto?","Sono salvate solo nel browser di questo dispositivo. Per riconoscere e ritagliare un capo la foto intera passa dal servizio AI di Relook, che non la salva: puoi spegnerlo in Impostazioni e privacy. Se cancelli i dati del sito, si perdono.")
-B.W7=new A.n("Come provo gli occhiali e lo Smart Mirror?","Apri Relook da computer: trovi un iPhone e una stanza 3D con visore e specchio.")
-B.WG=new A.n("Come la metto nella schermata Home?","Profilo \u203a Installa Relook.")
-B.Nr=s([B.W3,B.WD,B.Wk,B.W7,B.WG],t.Wy)
-B.Nt=s(["lezione","weekend","denim","softblue","colloquio","aperitivo"],t.s)
-B.X6=new A.n(0.01339448,0.05994973)
-B.X3=new A.n(0.13664115,0.13592082)
-B.Wo=new A.n(0.24545546,0.14099516)
-B.WN=new A.n(0.32353151,0.12808021)
-B.WZ=new A.n(0.39093068,0.11726264)
+B.Np=s([B.Dn],t.J)
+B.W4=new A.n("Come fotografo bene un capo?","Stendilo su uno sfondo uniforme e chiaro, con luce naturale, e inquadralo tutto.")
+B.WE=new A.n("Come nascono gli outfit?","Da occasione, dresscode, meteo, colori amati e da quanto tempo non usi un capo. I capi da lavare sono esclusi.")
+B.Wl=new A.n("Dove finiscono le mie foto?","Sono salvate solo nel browser di questo dispositivo. Per riconoscere e ritagliare un capo la foto intera passa dal servizio AI di Relook, che non la salva: puoi spegnerlo in Impostazioni e privacy. Se cancelli i dati del sito, si perdono.")
+B.W8=new A.n("Come provo gli occhiali e lo Smart Mirror?","Apri Relook da computer: trovi un iPhone e una stanza 3D con visore e specchio.")
+B.WH=new A.n("Come la metto nella schermata Home?","Profilo \u203a Installa Relook.")
+B.Nq=s([B.W4,B.WE,B.Wl,B.W8,B.WH],t.Wy)
+B.Ns=s(["lezione","weekend","denim","softblue","colloquio","aperitivo"],t.s)
+B.X7=new A.n(0.01339448,0.05994973)
+B.X4=new A.n(0.13664115,0.13592082)
+B.Wp=new A.n(0.24545546,0.14099516)
+B.WO=new A.n(0.32353151,0.12808021)
+B.X_=new A.n(0.39093068,0.11726264)
 B.Vj=new A.n(0.448478,0.10808278)
-B.Wf=new A.n(0.49817452,0.10026175)
-B.Wu=new A.n(0.54105583,0.09344429)
-B.Wb=new A.n(0.57812578,0.08748984)
-B.WV=new A.n(0.61050961,0.08224722)
-B.Xf=new A.n(0.63903989,0.07759639)
-B.We=new A.n(0.66416338,0.0734653)
+B.Wg=new A.n(0.49817452,0.10026175)
+B.Wv=new A.n(0.54105583,0.09344429)
+B.Wc=new A.n(0.57812578,0.08748984)
+B.WW=new A.n(0.61050961,0.08224722)
+B.Xg=new A.n(0.63903989,0.07759639)
+B.Wf=new A.n(0.66416338,0.0734653)
 B.Vq=new A.n(0.68675338,0.06974996)
-B.WW=new A.n(0.70678034,0.06529512)
-B.qk=s([B.X6,B.X3,B.Wo,B.WN,B.WZ,B.Vj,B.Wf,B.Wu,B.Wb,B.WV,B.Xf,B.We,B.Vq,B.WW],t.UO)
-B.Nu=s(["Capi separati, che si vedano bene","Sfondo chiaro e senza altri oggetti","Luce naturale"],t.s)
+B.WX=new A.n(0.70678034,0.06529512)
+B.qk=s([B.X7,B.X4,B.Wp,B.WO,B.X_,B.Vj,B.Wg,B.Wv,B.Wc,B.WW,B.Xg,B.Wf,B.Vq,B.WX],t.UO)
+B.Nt=s(["Capi separati, che si vedano bene","Sfondo chiaro e senza altri oggetti","Luce naturale"],t.s)
 B.Fo=new A.F(0,0.4196078431372549,0.09803921568627451,0.21568627450980393,B.i)
 B.G1=new A.F(0.6,0.4196078431372549,0.09803921568627451,0.21568627450980393,B.i)
-B.Nv=s([B.Fo,B.G1,B.o],t.t_)
-B.Nw=s(["abito","scarpe"],t.s)
-B.Ny=s([35,30,20,25,30,35,30,25,25],t.n)
-B.MA=s(["Segna la linea delle spalle con il gesso.","Taglia le maniche lasciando 1 cm di margine.","Ripiega il bordo e fissalo con un punto nascosto."],t.s)
-B.XD=new A.bn("Gilet senza maniche","30 min \xb7 facile \xb7 forbici e ago",B.MA)
-B.O6=s(["Ritaglia due ovali di 10 \xd7 13 cm da uno scampolo.","Indossa il capo e segna il punto del gomito.","Cuci il contorno a punto festone."],t.s)
-B.XR=new A.bn("Toppe sui gomiti","20 min \xb7 facile \xb7 scampoli",B.O6)
-B.Oc=s(["Ritaglia due quadrati uguali dal busto.","Cucili al rovescio lasciando un\u2019apertura.","Rivolta, imbottisci e chiudi."],t.s)
-B.Y0=new A.bn("Cuscino","1 ora \xb7 media \xb7 imbottitura",B.Oc)
-B.NB=s([B.XD,B.XR,B.Y0],t.dl)
-B.NC=s(["click","scroll"],t.s)
+B.Nu=s([B.Fo,B.G1,B.o],t.t_)
+B.Nv=s(["abito","scarpe"],t.s)
+B.Nx=s([35,30,20,25,30,35,30,25,25],t.n)
+B.Mz=s(["Segna la linea delle spalle con il gesso.","Taglia le maniche lasciando 1 cm di margine.","Ripiega il bordo e fissalo con un punto nascosto."],t.s)
+B.XD=new A.bn("Gilet senza maniche","30 min \xb7 facile \xb7 forbici e ago",B.Mz)
+B.O5=s(["Ritaglia due ovali di 10 \xd7 13 cm da uno scampolo.","Indossa il capo e segna il punto del gomito.","Cuci il contorno a punto festone."],t.s)
+B.XR=new A.bn("Toppe sui gomiti","20 min \xb7 facile \xb7 scampoli",B.O5)
+B.Ob=s(["Ritaglia due quadrati uguali dal busto.","Cucili al rovescio lasciando un\u2019apertura.","Rivolta, imbottisci e chiudi."],t.s)
+B.Y0=new A.bn("Cuscino","1 ora \xb7 media \xb7 imbottitura",B.Ob)
+B.NA=s([B.XD,B.XR,B.Y0],t.dl)
+B.NB=s(["click","scroll"],t.s)
 B.DE=new A.ta()
 B.hc=new A.OT(1,"page")
 B.je=new A.ez(B.bz,B.hc)
-B.ND=s([B.DE,B.je],A.aD("w<b5>"))
-B.NH=s(["email"],t.s)
-B.NS=s([],t.QP)
-B.NQ=s([],t.J)
+B.NC=s([B.DE,B.je],A.aD("w<b5>"))
+B.NG=s(["email"],t.s)
+B.NR=s([],t.QP)
+B.NP=s([],t.J)
 B.qn=s([],A.aD("w<b3j>"))
-B.NK=s([],t.F)
-B.NL=s([],t.fJ)
-B.NI=s([],t.ER)
+B.NJ=s([],t.F)
+B.NK=s([],t.fJ)
+B.NH=s([],t.ER)
 B.a7W=s([],t.ss)
 B.iP=s([],t.jl)
-B.NV=s([],t.wi)
-B.NU=s([],A.aD("w<aKZ<@>>"))
+B.NU=s([],t.wi)
+B.NT=s([],A.aD("w<aKZ<@>>"))
 B.lJ=s([],t.AO)
-B.NR=s([],t.D1)
+B.NQ=s([],t.D1)
 B.lK=s([],t.QF)
-B.NW=s([],t.Lx)
-B.NM=s([],t.AS)
+B.NV=s([],t.Lx)
+B.NL=s([],t.AS)
 B.dh=s([],t.p)
-B.NJ=s([],t.n)
+B.NI=s([],t.n)
 B.ql=s([],t.t)
 B.di=s([],t.ee)
 B.cf=s([],t.ef)
-B.NN=s([],t.XS)
-B.NO=s([],t.dl)
-B.NT=s([],t.Hh)
+B.NM=s([],t.XS)
+B.NN=s([],t.dl)
+B.NS=s([],t.Hh)
 B.qm=s([],t.Oq)
-B.NX=s([0,0.96,1],t.n)
-B.O_=s(["givenName"],t.s)
-B.O3=s(["Pi\xf9 elegante","Con il cappotto","Cambia colori","Per una serata"],t.s)
+B.NW=s([0,0.96,1],t.n)
+B.NZ=s(["givenName"],t.s)
+B.O2=s(["Pi\xf9 elegante","Con il cappotto","Cambia colori","Per una serata"],t.s)
 B.Do=new A.d5(0.75,B.c0,B.of,B.mc,1.5)
-B.O7=s([B.Do],t.J)
+B.O6=s([B.Do],t.J)
+B.Vt=new A.n("gilet|panciott|smanicat|\\bveste?\\b","gilet")
+B.WC=new A.n("blazer","blazer")
+B.Xb=new A.n("piumin|parka","piumino")
+B.Xa=new A.n("montone","montone")
+B.Vo=new A.n("trench|impermeabil","trench")
+B.WL=new A.n("cappott","cappotto")
+B.Xi=new A.n("pellicc","pelliccia")
+B.VY=new A.n("(giacc|giubb)\\w* .*(denim|jeans)","giacca denim")
+B.Wn=new A.n("(giacc|giubb)\\w* .*(pelle|scamosciat)|chiodo","giacca pelle")
+B.Vp=new A.n("(giacc|giubb)\\w* .*(varsity|bomber)|bomber|varsity","bomber")
+B.Xx=new A.n("giacc|giubb","giacca")
+B.W3=new A.n("short|bermuda|pantaloncin","shorts")
+B.Wz=new A.n("gonn|minigonn","gonna")
+B.Xv=new A.n("pantalon\\w* .*cargo|cargo","cargo")
+B.Wx=new A.n("pantalon\\w* .*(denim|jeans)|jeans|denim","jeans")
+B.X5=new A.n("leggings","leggings")
+B.X0=new A.n("pantalon|chino|velluto","pantaloni")
+B.X1=new A.n("t-?shirt|magliett","t-shirt")
+B.Wb=new A.n("\\btop\\b|canott","top")
+B.WR=new A.n("\\bpolo\\b","polo")
+B.WI=new A.n("camici","camicia")
+B.WD=new A.n("blus","blusa")
+B.Xk=new A.n("felp|hoodie|\\bzip\\b","felpa")
+B.WM=new A.n("cardigan","cardigan")
+B.Wq=new A.n("dolcevit|lupett","dolcevita")
+B.Wr=new A.n("maglion|pullover|\\bmaglia\\b","maglione")
+B.W1=new A.n("(scarpe )?.*(sneaker|running|ginnastica)","sneakers")
+B.Wj=new A.n("stivalett|anfib|chelsea","stivaletti")
+B.Xq=new A.n("texan","texani")
+B.Xn=new A.n("stival","stivali")
+B.X9=new A.n("mocassin","mocassini")
+B.Xl=new A.n("sandal","sandali")
+B.Wd=new A.n("d[e\xe9]collet|(scarpe )?.*tacc","tacchi")
+B.Xm=new A.n("scarp","scarpe")
+B.Xw=new A.n("cuffi|berrett","cuffia")
+B.WB=new A.n("basco","basco")
+B.WK=new A.n("cappellin","cappellino")
+B.Xt=new A.n("bucket|pescator","bucket")
+B.WJ=new A.n("cappell","cappello")
+B.XA=new A.n("zain","zaino")
+B.X8=new A.n("marsupi","marsupio")
+B.W9=new A.n("shopper|tote","shopper")
+B.WF=new A.n("bors","borsa")
+B.WP=new A.n("abit|vestit","abito")
+B.Oc=s([B.Vt,B.WC,B.Xb,B.Xa,B.Vo,B.WL,B.Xi,B.VY,B.Wn,B.Vp,B.Xx,B.W3,B.Wz,B.Xv,B.Wx,B.X5,B.X0,B.X1,B.Wb,B.WR,B.WI,B.WD,B.Xk,B.WM,B.Wq,B.Wr,B.W1,B.Wj,B.Xq,B.Xn,B.X9,B.Xl,B.Wd,B.Xm,B.Xw,B.WB,B.WK,B.Xt,B.WJ,B.XA,B.X8,B.W9,B.WF,B.WP],t.Wy)
 B.qo=s(["jacket","pants","tee","tee","shoes","bag","dress","shirt"],t.s)
 B.RB={blazer:0,giacca:1}
 B.Zi=new A.bR(B.RB,2,t.O)
@@ -97833,65 +97833,65 @@ B.QL=new A.b0(B.eI,["giacca_denim tshirt_bianca pantaloni_bianchi sneakers_bianc
 B.QQ=new A.b0(B.eI,["giacca_scamosciata maglione_sabbia jeans_scuri sneakers_bianche","trench blusa_azzurra pantaloni_panna decollete borsa_azzurra","blazer_bordeaux blusa_panna pantaloni_grigi decollete","felpa_beige cargo_beige sneakers_blu"],t.l)
 B.Oh=s([B.QM,B.QL,B.QQ],t.m0)
 B.fO=s([B.dw,B.co,B.hL,B.hM,B.k1],t.QP)
-B.Nn=s(["Indossa il capo e segna la nuova lunghezza con il gesso.","Taglia 3 cm sotto il segno.","Ripiega il bordo due volte e cucilo, oppure sfrangialo se \xe8 denim."],t.s)
-B.XE=new A.bn("Pantaloncini o gonna pi\xf9 corta","30 min \xb7 facile \xb7 forbici e ago",B.Nn)
-B.NF=s(["Taglia la parte alta, sotto il cavallo o a met\xe0 gonna.","Cuci il fondo al rovescio.","Ricava i manici da una striscia avanzata e fissali."],t.s)
-B.Yb=new A.bn("Borsa di stoffa","1 ora \xb7 media \xb7 ago e filo",B.NF)
+B.Nm=s(["Indossa il capo e segna la nuova lunghezza con il gesso.","Taglia 3 cm sotto il segno.","Ripiega il bordo due volte e cucilo, oppure sfrangialo se \xe8 denim."],t.s)
+B.XE=new A.bn("Pantaloncini o gonna pi\xf9 corta","30 min \xb7 facile \xb7 forbici e ago",B.Nm)
+B.NE=s(["Taglia la parte alta, sotto il cavallo o a met\xe0 gonna.","Cuci il fondo al rovescio.","Ricava i manici da una striscia avanzata e fissali."],t.s)
+B.Yb=new A.bn("Borsa di stoffa","1 ora \xb7 media \xb7 ago e filo",B.NE)
 B.Or=s(["Ritaglia uno scampolo pi\xf9 grande di 2 cm rispetto alla zona.","Fissalo dall\u2019interno con gli spilli.","Cuci punti dritti paralleli in un colore a contrasto."],t.s)
 B.XF=new A.bn("Toppa decorativa","20 min \xb7 facile \xb7 scampoli",B.Or)
 B.Oi=s([B.XE,B.Yb,B.XF],t.dl)
-B.Wv=new A.n(!1,"Uno alla volta")
-B.Wz=new A.n(!0,"Tanti insieme")
-B.Oj=s([B.Wv,B.Wz],A.aD("w<+(E,h)>"))
+B.Ww=new A.n(!1,"Uno alla volta")
+B.WA=new A.n(!0,"Tanti insieme")
+B.Oj=s([B.Ww,B.WA],A.aD("w<+(E,h)>"))
 B.Yj=new A.h_(["Croce Rossa Italiana","Via Garibaldi 12","Lun\u2013Ven 9:00\u201317:00","0,8 km"])
 B.Yi=new A.h_(["Caritas","Piazza San Marco 3","Mar e Gio 15:00\u201318:00","1,2 km"])
 B.Yh=new A.h_(["Humana People to People","Contenitore in Via Verdi 40","Sempre aperto","450 m"])
 B.lL=s([B.Yj,B.Yi,B.Yh],t.wa)
-B.LP=s([0.001200833568784504,0.002389694492170889,0.0002795742885861124],t.n)
-B.NE=s([0.0005891086651375999,0.0029785502573438758,0.0003270666104008398],t.n)
-B.M6=s([0.00010146692491640572,0.0005364214359186694,0.0032979401770712076],t.n)
-B.Oo=s([B.LP,B.NE,B.M6],t.zg)
+B.LO=s([0.001200833568784504,0.002389694492170889,0.0002795742885861124],t.n)
+B.ND=s([0.0005891086651375999,0.0029785502573438758,0.0003270666104008398],t.n)
+B.M5=s([0.00010146692491640572,0.0005364214359186694,0.0032979401770712076],t.n)
+B.Oo=s([B.LO,B.ND,B.M5],t.zg)
 B.Oq=s([45,95,45,20,45,90,45,45,45],t.n)
 B.Os=s([120,120,20,45,20,15,20,120,120],t.n)
-B.Mu=s(["trench_corto","maglione_panna","denim_indaco","stivaletti_cuoio"],t.s)
+B.Mt=s(["trench_corto","maglione_panna","denim_indaco","stivaletti_cuoio"],t.s)
 B.Uj=new A.aM("l_trench_0","Trench cammello","Laagam","",71.98,null,B.u,u.n,u.N,B.z,!1)
 B.UN=new A.aM("l_trench_1","Maglione avorio","Colorful Standard","",120,null,B.u,"https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS5088_Female_OversizedMerinoWoolCrew-IvoryWhite_2_8ff804c9-7c43-497c-8fe7-e40edc00d323.jpg?width=500","https://colorfulstandard.com/en-it/products/oversized-merino-wool-crew-ivory-white-female",B.z,!1)
 B.Ub=new A.aM("l_trench_2","Jeans indaco","Alohas","",62.5,null,B.u,"https://cdn.shopify.com/s/files/1/0762/7039/files/E-COM-5-7_0849fbda-20ef-48a3-8028-dd7ca55298e0.jpg?width=500","https://alohas.com/products/magda-indigo-denim-trousers",B.z,!1)
 B.UL=new A.aM("l_trench_3","Mocassini marroni","Alohas","",115.5,null,B.u,u.Z,u.W,B.z,!1)
-B.LZ=s([B.Uj,B.UN,B.Ub,B.UL],t.A)
-B.TU=new A.aM("l_trench","Trench e denim","Laagam \xb7 Colorful Standard \xb7 Alohas","",369.98,"lezione",B.Mu,"","",B.LZ,!1)
-B.LV=s(["piumino_verde","maglione_panna","pantaloni_neri","mocassini_neri"],t.s)
+B.LY=s([B.Uj,B.UN,B.Ub,B.UL],t.A)
+B.TU=new A.aM("l_trench","Trench e denim","Laagam \xb7 Colorful Standard \xb7 Alohas","",369.98,"lezione",B.Mt,"","",B.LY,!1)
+B.LU=s(["piumino_verde","maglione_panna","pantaloni_neri","mocassini_neri"],t.s)
 B.U7=new A.aM("l_oliva_0","Giacca verde","Laagam","",149.95,null,B.u,"https://cdn.shopify.com/s/files/1/2277/5843/files/IMG_8530_2.png?width=500","https://laagam.com/products/lorette-khaki-serge-jacket",B.z,!1)
 B.UJ=new A.aM("l_oliva_1","T-shirt bianca","Colorful Standard","",35,null,B.u,u.x,u.y,B.z,!1)
 B.U4=new A.aM("l_oliva_2","Pantaloni crema","Laagam","",119.95,null,B.u,"https://cdn.shopify.com/s/files/1/2277/5843/files/FW26_Laagam_ecomm_00017.jpg?width=500","https://laagam.com/products/noosa-ecru-pants",B.z,!1)
 B.UR=new A.aM("l_oliva_3","Mocassini neri","Alohas","",140.25,null,B.u,"https://cdn.shopify.com/s/files/1/0762/7039/files/aven-nappa-black-leather-loafers-2.jpg?width=500","https://alohas.com/products/aven-nappa-black-leather-loafers",B.z,!1)
 B.Lx=s([B.U7,B.UJ,B.U4,B.UR],t.A)
-B.TS=new A.aM("l_oliva","Giacca verde e crema","Laagam \xb7 Colorful Standard \xb7 Alohas","",445.15,"weekend",B.LV,"","",B.Lx,!1)
+B.TS=new A.aM("l_oliva","Giacca verde e crema","Laagam \xb7 Colorful Standard \xb7 Alohas","",445.15,"weekend",B.LU,"","",B.Lx,!1)
 B.OK=s(["camicia_azzurra","gonna_plisse","mocassini_bordeaux"],t.s)
 B.UM=new A.aM("l_cardigan_0","Cardigan panna","Armedangels","",149.9,null,B.u,"https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30009225-3976_101.jpg?width=500","https://armedangels.com/products/cotton-vanise-knit-cardigan",B.z,!1)
 B.TT=new A.aM("l_cardigan_1","Gonna midi bianca","Laagam","",55.97,null,B.u,u.A,u.o,B.z,!1)
 B.U2=new A.aM("l_cardigan_2","Mocassini marroni","Alohas","",115.5,null,B.u,u.Z,u.W,B.z,!1)
-B.O2=s([B.UM,B.TT,B.U2],t.A)
-B.TY=new A.aM("l_cardigan","Cardigan e gonna midi","Armedangels \xb7 Laagam \xb7 Alohas","",321.37,"softblue",B.OK,"","",B.O2,!1)
-B.O8=s(["giacca_denim","tshirt_bianca","pantaloni_bianchi","mocassini_marroni"],t.s)
+B.O1=s([B.UM,B.TT,B.U2],t.A)
+B.TY=new A.aM("l_cardigan","Cardigan e gonna midi","Armedangels \xb7 Laagam \xb7 Alohas","",321.37,"softblue",B.OK,"","",B.O1,!1)
+B.O7=s(["giacca_denim","tshirt_bianca","pantaloni_bianchi","mocassini_marroni"],t.s)
 B.Us=new A.aM("l_denim_0","Giacca di jeans","Laagam","",139.95,null,B.u,"https://cdn.shopify.com/s/files/1/2277/5843/files/DALSTON_INDIGO_DENIM_JACKET_M3.jpg?width=500","https://laagam.com/products/dalston-indigo-denim-jacket",B.z,!1)
 B.Un=new A.aM("l_denim_1","T-shirt bianca","Colorful Standard","",35,null,B.u,u.x,u.y,B.z,!1)
 B.Um=new A.aM("l_denim_2","Pantaloni \xe9cru","Thinking Mu","",64.9,null,B.u,"https://cdn.shopify.com/s/files/1/0578/8001/8989/files/WPT00139-1.jpg?width=500","https://thinkingmu.com/products/pantalon-crudo-theresa",B.z,!1)
 B.Uo=new A.aM("l_denim_3","Mocassini camoscio","Superga","",130,null,B.u,"https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS7144NW___APP_25cff57d-98f9-4e07-98f9-d28a8a56336f.jpg?width=500","https://www.superga.com/products/moc-woman-3110-mocassino-suede-total-dk-chocolate-s7144nw-no-team-app",B.z,!1)
-B.MX=s([B.Us,B.Un,B.Um,B.Uo],t.A)
-B.TV=new A.aM("l_denim","Denim e pantaloni \xe9cru","Laagam \xb7 Colorful Standard \xb7 Thinking Mu \xb7 Superga","",369.85,"denim",B.O8,"","",B.MX,!1)
-B.Md=s(["blazer_antracite","maglione_bordeaux","cargo_verde","sneakers_bianche"],t.s)
+B.MW=s([B.Us,B.Un,B.Um,B.Uo],t.A)
+B.TV=new A.aM("l_denim","Denim e pantaloni \xe9cru","Laagam \xb7 Colorful Standard \xb7 Thinking Mu \xb7 Superga","",369.85,"denim",B.O7,"","",B.MW,!1)
+B.Mc=s(["blazer_antracite","maglione_bordeaux","cargo_verde","sneakers_bianche"],t.s)
 B.Ut=new A.aM("l_blazer_0","Blazer a quadri","Alohas","",162.5,null,B.u,"https://cdn.shopify.com/s/files/1/0762/7039/files/nagano-checks-brown-blazer-blazers-alohas-176025.jpg?width=500","https://alohas.com/products/nagano-checks-brown-blazer",B.z,!1)
 B.TR=new A.aM("l_blazer_1","Pantaloni a quadri","Alohas","",112.5,null,B.u,"https://cdn.shopify.com/s/files/1/0762/7039/files/kathy-checks-brown-pants-trousers-alohas-431815.jpg?width=500","https://alohas.com/products/kathy-checks-brown-pants",B.z,!1)
 B.UH=new A.aM("l_blazer_2","Mocassini marroni","Alohas","",115.5,null,B.u,u.Z,u.W,B.z,!1)
-B.Ni=s([B.Ut,B.TR,B.UH],t.A)
-B.TX=new A.aM("l_blazer","Completo a quadri","Alohas","",390.5,"blazer",B.Md,"","",B.Ni,!1)
+B.Nh=s([B.Ut,B.TR,B.UH],t.A)
+B.TX=new A.aM("l_blazer","Completo a quadri","Alohas","",390.5,"blazer",B.Mc,"","",B.Nh,!1)
 B.Op=s(["blazer_bordeaux","tshirt_bianca","pantaloni_panna","mocassini_bordeaux"],t.s)
 B.UO=new A.aM("l_crema_0","Blazer crema","Alohas","",112.5,null,B.u,"https://cdn.shopify.com/s/files/1/0762/7039/files/ECOM-5-733_3feaa703-0aac-4fcc-82a4-1704c386dc30.jpg?width=500","https://alohas.com/products/very-cream-blazer",B.z,!1)
 B.Uh=new A.aM("l_crema_1","Pantaloni crema","Alohas","",82.5,null,B.u,"https://cdn.shopify.com/s/files/1/0762/7039/files/ECOM-5-745_0f94c6c2-446a-45da-88e5-b64b1b21e27b.jpg?width=500","https://alohas.com/products/meran-cream-trousers",B.z,!1)
 B.V_=new A.aM("l_crema_2","Mocassini cuoio","Alohas","",165,null,B.u,"https://cdn.shopify.com/s/files/1/0762/7039/files/aven-suede-taupe-leather-loafers-1.jpg?width=500","https://alohas.com/products/aven-suede-tan-leather-loafers",B.z,!1)
-B.Mq=s([B.UO,B.Uh,B.V_],t.A)
-B.Ux=new A.aM("l_crema","Completo crema","Alohas","",360,"colloquio",B.Op,"","",B.Mq,!1)
+B.Mp=s([B.UO,B.Uh,B.V_],t.A)
+B.Ux=new A.aM("l_crema","Completo crema","Alohas","",360,"colloquio",B.Op,"","",B.Mp,!1)
 B.Ou=s([B.TU,B.TS,B.TY,B.TV,B.TX,B.Ux],t.A)
 B.aJ=new A.jf(0,"touch")
 B.bV=new A.jf(1,"mouse")
@@ -97907,36 +97907,36 @@ B.Uf=new A.aM("lm_cappotto_0","Cappotto blu","Ecoalf","",275,null,B.u,u.a,u._,B.
 B.U1=new A.aM("lm_cappotto_1","Maglione avorio","Colorful Standard","",105,null,B.u,u.B,u.L,B.z,!1)
 B.Ud=new A.aM("lm_cappotto_2","Chino blu","Armedangels","",99.9,null,B.u,"https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30006964-1237_101.jpg?width=500","https://www.armedangels.com/products/aaster-night-sky",B.z,!1)
 B.Uk=new A.aM("lm_cappotto_3","Sneakers blu","Superga","",75,null,B.u,u.D,u.I,B.z,!1)
-B.Ng=s([B.Uf,B.U1,B.Ud,B.Uk],t.A)
-B.UK=new A.aM("lm_cappotto","Cappotto blu e avorio","Ecoalf \xb7 Colorful Standard \xb7 Armedangels \xb7 Superga","",554.9,null,B.Oe,"","",B.Ng,!1)
-B.LU=s(["giacca_scamosciata","maglione_panna","jeans_blu","chelsea"],t.s)
+B.Nf=s([B.Uf,B.U1,B.Ud,B.Uk],t.A)
+B.UK=new A.aM("lm_cappotto","Cappotto blu e avorio","Ecoalf \xb7 Colorful Standard \xb7 Armedangels \xb7 Superga","",554.9,null,B.Oe,"","",B.Nf,!1)
+B.LT=s(["giacca_scamosciata","maglione_panna","jeans_blu","chelsea"],t.s)
 B.U_=new A.aM("lm_giacca_0","Giacca marrone","Colorful Standard","",135,null,B.u,"https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS4008_Male_WorkwearJacket-CedarBrown_2_eae25bb5-946d-4903-ab73-bba153fef370.jpg?width=500","https://colorfulstandard.com/en-it/products/organic-workwear-jacket-cedar-brown",B.z,!1)
 B.UX=new A.aM("lm_giacca_1","Maglione avorio","Colorful Standard","",105,null,B.u,u.B,u.L,B.z,!1)
 B.Uz=new A.aM("lm_giacca_2","Jeans blu","Armedangels","",109.9,null,B.u,"https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30008780-3672_101.jpg?width=500","https://www.armedangels.com/products/maadox-classic-straight-jeans-ligure",B.z,!1)
 B.U3=new A.aM("lm_giacca_3","Scarponcini marroni","Superga","",140,null,B.u,"https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS11C18W___APP_c0efe6f5-d0fd-4922-993f-b3c99c2b120d.jpg?width=500","https://www.superga.com/it/products/ankle-boots-unisex-2341-alpina-suede-total-dk-chocolate-s11c18w-no-team-app",B.z,!1)
-B.M0=s([B.U_,B.UX,B.Uz,B.U3],t.A)
-B.Ug=new A.aM("lm_giacca","Giacca marrone e jeans",u.O,"",489.9,null,B.LU,"","",B.M0,!1)
-B.MU=s(["giacca_denim","tshirt_bianca","pantaloni_bianchi","sneakers_bianche"],t.s)
+B.M_=s([B.U_,B.UX,B.Uz,B.U3],t.A)
+B.Ug=new A.aM("lm_giacca","Giacca marrone e jeans",u.O,"",489.9,null,B.LT,"","",B.M_,!1)
+B.MT=s(["giacca_denim","tshirt_bianca","pantaloni_bianchi","sneakers_bianche"],t.s)
 B.UP=new A.aM("lm_denim_0","Giacca di jeans","Armedangels","",119.9,null,B.u,"https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30008779-3672_101.jpg?width=500","https://www.armedangels.com/products/aashton-jeansjacke-ligure",B.z,!1)
 B.Ul=new A.aM("lm_denim_1","T-shirt bianca","Colorful Standard","",35,null,B.u,u.f,u.Y,B.z,!1)
 B.Uv=new A.aM("lm_denim_2","Jeans \xe9cru","Ecoalf","",129.9,null,B.u,"https://cdn.shopify.com/s/files/1/0553/2804/7279/files/ARIZONAALF-PANTS-MAN-725_1.jpg?width=500","https://ecoalf.com/products/arizonaalf-pants-man-off-white-denim-ss26",B.z,!1)
 B.TZ=new A.aM("lm_denim_3","Sneakers bianche","Superga","",75,null,B.u,"https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS000010___901_37c50af0-c975-49a5-b932-1d187c2d91ba.jpg?width=500","https://www.superga.com/it/products/le-superga-unisex-2750-cotu-classic-white-s000010-901",B.z,!1)
-B.Nc=s([B.UP,B.Ul,B.Uv,B.TZ],t.A)
-B.Ui=new A.aM("lm_denim","Denim e \xe9cru","Armedangels \xb7 Colorful Standard \xb7 Ecoalf \xb7 Superga","",359.8,null,B.MU,"","",B.Nc,!1)
+B.Nb=s([B.UP,B.Ul,B.Uv,B.TZ],t.A)
+B.Ui=new A.aM("lm_denim","Denim e \xe9cru","Armedangels \xb7 Colorful Standard \xb7 Ecoalf \xb7 Superga","",359.8,null,B.MT,"","",B.Nb,!1)
 B.OF=s(["cappotto_navy","camicia_azzurra","chino_beige","sneakers_bianche"],t.s)
 B.Ua=new A.aM("lm_chino_0","Giacca blu","Colorful Standard","",135,null,B.u,"https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS4008_Male_WorkwearJacket-NavyBlue_2_ae68ad87-673b-4b07-aab6-6bbec85c9c60.jpg?width=500","https://colorfulstandard.com/en-it/products/organic-workwear-jacket-navy-blue",B.z,!1)
 B.V0=new A.aM("lm_chino_1","Camicia azzurra","Colorful Standard","",100,null,B.u,"https://cdn.shopify.com/s/files/1/0053/5615/9064/files/CS4006_Male_OrganicFlannelShirt-PolarBlue_2.jpg?width=500","https://colorfulstandard.com/en-it/products/organic-flannel-shirt-polar-blue-male",B.z,!1)
 B.Uy=new A.aM("lm_chino_2","Chino beige","Armedangels","",99.9,null,B.u,"https://cdn.shopify.com/s/files/1/0915/0850/6949/files/30006964-2248_101.jpg?width=500","https://www.armedangels.com/products/aaster-sand-stone",B.z,!1)
 B.Ur=new A.aM("lm_chino_3","Sneakers camoscio","Superga","",140,null,B.u,"https://cdn.shopify.com/s/files/1/0653/4224/3073/files/UBS3148NW___AOA_2ee84cd5-89cb-46df-8be5-4a3b1fd828c8.jpg?width=500","https://www.superga.com/it/products/sneakers-unisex-2432-works-suede-flesh-out-brown-brique-off-white-s3148nw-aoa",B.z,!1)
-B.Ml=s([B.Ua,B.V0,B.Uy,B.Ur],t.A)
-B.U6=new A.aM("lm_chino","Giacca blu e chino",u.O,"",474.9,null,B.OF,"","",B.Ml,!1)
-B.Mr=s(["felpa_zip_grigia","tshirt_bianca","cargo_verde","sneakers_bianche"],t.s)
+B.Mk=s([B.Ua,B.V0,B.Uy,B.Ur],t.A)
+B.U6=new A.aM("lm_chino","Giacca blu e chino",u.O,"",474.9,null,B.OF,"","",B.Mk,!1)
+B.Mq=s(["felpa_zip_grigia","tshirt_bianca","cargo_verde","sneakers_bianche"],t.s)
 B.UE=new A.aM("lm_felpa_0","Felpa grigia","Colorful Standard","",95,null,B.u,u.X,u.G,B.z,!1)
 B.UU=new A.aM("lm_felpa_1","T-shirt bianca","Colorful Standard","",35,null,B.u,u.f,u.Y,B.z,!1)
 B.Uc=new A.aM("lm_felpa_2","Cargo verdi","Ecoalf","",129.9,null,B.u,"https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMGAPAETHIC0755W26-500_1_98910513-b8d4-42fc-8f9c-7cbd5e903f56.jpg?width=500","https://ecoalf.com/products/ethicargo-pantalon-hombre-cipres-aw26",B.z,!1)
 B.UB=new A.aM("lm_felpa_3","Sneakers bianche","Ecoalf","",89.9,null,B.u,"https://cdn.shopify.com/s/files/1/0553/2804/7279/files/MCMSHSNSTREN0072W26-000_1_4b74309c-fc5a-42a4-b676-1ca9482e51c0.jpg?width=500","https://ecoalf.com/products/strenk-zapatilla-hombre-blanco-aw26",B.z,!1)
 B.Ot=s([B.UE,B.UU,B.Uc,B.UB],t.A)
-B.UA=new A.aM("lm_felpa","Felpa e cargo","Colorful Standard \xb7 Ecoalf","",349.8,null,B.Mr,"","",B.Ot,!1)
+B.UA=new A.aM("lm_felpa","Felpa e cargo","Colorful Standard \xb7 Ecoalf","",349.8,null,B.Mq,"","",B.Ot,!1)
 B.Oz=s([B.UK,B.Ug,B.Ui,B.U6,B.UA],t.A)
 B.eC=new A.hO(0,"controlModifier")
 B.eD=new A.hO(1,"shiftModifier")
@@ -97960,8 +97960,8 @@ B.Vk=new A.n(1,0)
 B.Vf=new A.n(0,1)
 B.Vl=new A.n(1,1)
 B.OE=s([B.Ao,B.Vk,B.Vf,B.Vl],A.aD("w<+(m,m)>"))
-B.Mx=s(["Togli i lacci e lava gli occhielli.","Scegli lacci della stessa lunghezza in un altro colore.","Allacciali con un intreccio diverso."],t.s)
-B.XW=new A.bn("Lacci nuovi","10 min \xb7 facile \xb7 lacci colorati",B.Mx)
+B.Mw=s(["Togli i lacci e lava gli occhielli.","Scegli lacci della stessa lunghezza in un altro colore.","Allacciali con un intreccio diverso."],t.s)
+B.XW=new A.bn("Lacci nuovi","10 min \xb7 facile \xb7 lacci colorati",B.Mw)
 B.OO=s(["Spazzola via lo sporco a secco.","Pulisci la suola con bicarbonato e poca acqua.","Asciugale all\u2019ombra, riempite di carta."],t.s)
 B.Yc=new A.bn("Rinfrescale a fondo","40 min \xb7 facile \xb7 bicarbonato",B.OO)
 B.L6=s(["Pulisci e proteggi la suola con il nastro.","Disegna il motivo a matita.","Stendi due mani sottili e lascia asciugare un giorno."],t.s)
@@ -98044,12 +98044,12 @@ B.jr=new A.ag(B.iR,!1,!1,!1,!1,B.v)
 B.wi=new A.e5([B.mE,B.y,B.mB,B.y,B.mC,B.y,B.mD,B.y,B.Bh,B.y,B.Be,B.y,B.Bf,B.y,B.Bg,B.y,B.jv,B.y,B.js,B.y,B.jt,B.y,B.ju,B.y,B.Bi,B.y,B.Bj,B.y,B.Bm,B.y,B.Bn,B.y,B.jo,B.y,B.jr,B.y],t.Fp)
 B.RJ={fs:0,s:1}
 B.S_={sopra:0,fuori:1}
-B.Ns=s([0.47,0.05,0.5,0.37],t.n)
-B.M9=s([0,0,0.66,0.46],t.n)
-B.Qz=new A.b0(B.S_,[B.Ns,B.M9],t.fG)
+B.Nr=s([0.47,0.05,0.5,0.37],t.n)
+B.M8=s([0,0,0.66,0.46],t.n)
+B.Qz=new A.b0(B.S_,[B.Nr,B.M8],t.fG)
 B.RZ={sopra:0}
-B.Me=s([0.15,0,0.7,0.44],t.n)
-B.Qs=new A.b0(B.RZ,[B.Me],t.fG)
+B.Md=s([0.15,0,0.7,0.44],t.n)
+B.Qs=new A.b0(B.RZ,[B.Md],t.fG)
 B.Qq=new A.b0(B.RJ,[B.Qz,B.Qs],A.aD("b0<h,bc<h,R<z>>>"))
 B.P9=new A.f(33)
 B.Pa=new A.f(34)
@@ -98476,9 +98476,9 @@ B.wj=new A.b0(B.RR,[520,490,425,368,155,125,125,95],t.eL)
 B.RA={jeans_scuri:0,top_giallo:1,maglione_blu:2}
 B.wk=new A.b0(B.RA,[3,3,4],t.eL)
 B.RP={occhiali:0,specchio:1}
-B.Wl=new A.n("Occhiali see-through","Il camerino nello spazio attorno a te")
-B.Xi=new A.n("Smart Mirror","Prova i look davanti allo specchio")
-B.eB=new A.b0(B.RP,[B.Wl,B.Xi],A.aD("b0<h,+(h,h)>"))
+B.Wm=new A.n("Occhiali see-through","Il camerino nello spazio attorno a te")
+B.Xj=new A.n("Smart Mirror","Prova i look davanti allo specchio")
+B.eB=new A.b0(B.RP,[B.Wm,B.Xj],A.aD("b0<h,+(h,h)>"))
 B.a_k=new A.ag(B.lW,!1,!1,!1,!1,B.v)
 B.Bo=new A.ag(B.fR,!1,!1,!1,!1,B.v)
 B.Bp=new A.ag(B.iQ,!1,!1,!1,!1,B.v)
@@ -98546,28 +98546,28 @@ B.LE=s([54,null,null,8589935158],t.Z)
 B.LF=s([55,null,null,8589935159],t.Z)
 B.LG=s([56,null,null,8589935160],t.Z)
 B.LI=s([57,null,null,8589935161],t.Z)
-B.N5=s([8589934852,8589934852,8589934853,null],t.Z)
+B.N4=s([8589934852,8589934852,8589934853,null],t.Z)
 B.Lf=s([4294967555,null,4294967555,null],t.Z)
 B.Lg=s([4294968065,null,null,8589935154],t.Z)
 B.Lh=s([4294968066,null,null,8589935156],t.Z)
 B.Li=s([4294968067,null,null,8589935158],t.Z)
 B.Lj=s([4294968068,null,null,8589935160],t.Z)
 B.Lo=s([4294968321,null,null,8589935157],t.Z)
-B.N6=s([8589934848,8589934848,8589934849,null],t.Z)
+B.N5=s([8589934848,8589934848,8589934849,null],t.Z)
 B.Le=s([4294967423,null,null,8589935150],t.Z)
 B.Lk=s([4294968069,null,null,8589935153],t.Z)
 B.Ld=s([4294967309,null,null,8589935117],t.Z)
 B.Ll=s([4294968070,null,null,8589935159],t.Z)
 B.Lp=s([4294968327,null,null,8589935152],t.Z)
-B.N7=s([8589934854,8589934854,8589934855,null],t.Z)
+B.N6=s([8589934854,8589934854,8589934855,null],t.Z)
 B.Lm=s([4294968071,null,null,8589935155],t.Z)
 B.Ln=s([4294968072,null,null,8589935161],t.Z)
-B.N8=s([8589934850,8589934850,8589934851,null],t.Z)
-B.wr=new A.e5(["*",B.Lq,"+",B.Lr,"-",B.Ls,".",B.Lt,"/",B.Lu,"0",B.Lv,"1",B.Lw,"2",B.Lz,"3",B.LB,"4",B.LC,"5",B.LD,"6",B.LE,"7",B.LF,"8",B.LG,"9",B.LI,"Alt",B.N5,"AltGraph",B.Lf,"ArrowDown",B.Lg,"ArrowLeft",B.Lh,"ArrowRight",B.Li,"ArrowUp",B.Lj,"Clear",B.Lo,"Control",B.N6,"Delete",B.Le,"End",B.Lk,"Enter",B.Ld,"Home",B.Ll,"Insert",B.Lp,"Meta",B.N7,"PageDown",B.Lm,"PageUp",B.Ln,"Shift",B.N8],A.aD("e5<h,R<m?>>"))
+B.N7=s([8589934850,8589934850,8589934851,null],t.Z)
+B.wr=new A.e5(["*",B.Lq,"+",B.Lr,"-",B.Ls,".",B.Lt,"/",B.Lu,"0",B.Lv,"1",B.Lw,"2",B.Lz,"3",B.LB,"4",B.LC,"5",B.LD,"6",B.LE,"7",B.LF,"8",B.LG,"9",B.LI,"Alt",B.N4,"AltGraph",B.Lf,"ArrowDown",B.Lg,"ArrowLeft",B.Lh,"ArrowRight",B.Li,"ArrowUp",B.Lj,"Clear",B.Lo,"Control",B.N5,"Delete",B.Le,"End",B.Lk,"Enter",B.Ld,"Home",B.Ll,"Insert",B.Lp,"Meta",B.N6,"PageDown",B.Lm,"PageUp",B.Ln,"Shift",B.N7],A.aD("e5<h,R<m?>>"))
 B.LH=s([B.qw,null,null,B.wc],t.L)
-B.NZ=s([B.vZ,null,null,B.wd],t.L)
-B.Ms=s([B.w_,null,null,B.we],t.L)
-B.Na=s([B.w0,null,null,B.dR],t.L)
+B.NY=s([B.vZ,null,null,B.wd],t.L)
+B.Mr=s([B.w_,null,null,B.we],t.L)
+B.N9=s([B.w0,null,null,B.dR],t.L)
 B.L0=s([B.w1,null,null,B.wf],t.L)
 B.Om=s([B.w2,null,null,B.lX],t.L)
 B.Of=s([B.w3,null,null,B.fZ],t.L)
@@ -98576,27 +98576,27 @@ B.OB=s([B.w5,null,null,B.h_],t.L)
 B.Od=s([B.w6,null,null,B.dT],t.L)
 B.LL=s([B.w7,null,null,B.lY],t.L)
 B.L7=s([B.w8,null,null,B.dU],t.L)
-B.M_=s([B.w9,null,null,B.h0],t.L)
-B.O0=s([B.wa,null,null,B.dV],t.L)
-B.O4=s([B.wb,null,null,B.h1],t.L)
-B.LQ=s([B.fX,B.fX,B.iW,null],t.L)
+B.LZ=s([B.w9,null,null,B.h0],t.L)
+B.O_=s([B.wa,null,null,B.dV],t.L)
+B.O3=s([B.wb,null,null,B.h1],t.L)
+B.LP=s([B.fX,B.fX,B.iW,null],t.L)
 B.On=s([B.iS,null,B.iS,null],t.L)
-B.MD=s([B.cv,null,null,B.dS],t.L)
-B.ME=s([B.cg,null,null,B.dT],t.L)
-B.MF=s([B.ch,null,null,B.dU],t.L)
+B.MC=s([B.cv,null,null,B.dS],t.L)
+B.MD=s([B.cg,null,null,B.dT],t.L)
+B.ME=s([B.ch,null,null,B.dU],t.L)
 B.Ox=s([B.cw,null,null,B.dV],t.L)
-B.Oa=s([B.lR,null,null,B.lY],t.L)
-B.LR=s([B.fW,B.fW,B.iV,null],t.L)
-B.Nz=s([B.bt,null,null,B.dR],t.L)
-B.MG=s([B.dO,null,null,B.fZ],t.L)
+B.O9=s([B.lR,null,null,B.lY],t.L)
+B.LQ=s([B.fW,B.fW,B.iV,null],t.L)
+B.Ny=s([B.bt,null,null,B.dR],t.L)
+B.MF=s([B.dO,null,null,B.fZ],t.L)
 B.LK=s([B.iR,null,null,B.lW],t.L)
-B.MH=s([B.dP,null,null,B.h0],t.L)
-B.Ob=s([B.fV,null,null,B.lX],t.L)
-B.LS=s([B.fY,B.fY,B.iX,null],t.L)
-B.MI=s([B.fT,null,null,B.h_],t.L)
-B.NG=s([B.fU,null,null,B.h1],t.L)
-B.LT=s([B.dj,B.dj,B.dQ,null],t.L)
-B.QG=new A.e5(["*",B.LH,"+",B.NZ,"-",B.Ms,".",B.Na,"/",B.L0,"0",B.Om,"1",B.Of,"2",B.LN,"3",B.OB,"4",B.Od,"5",B.LL,"6",B.L7,"7",B.M_,"8",B.O0,"9",B.O4,"Alt",B.LQ,"AltGraph",B.On,"ArrowDown",B.MD,"ArrowLeft",B.ME,"ArrowRight",B.MF,"ArrowUp",B.Ox,"Clear",B.Oa,"Control",B.LR,"Delete",B.Nz,"End",B.MG,"Enter",B.LK,"Home",B.MH,"Insert",B.Ob,"Meta",B.LS,"PageDown",B.MI,"PageUp",B.NG,"Shift",B.LT],A.aD("e5<h,R<f?>>"))
+B.MG=s([B.dP,null,null,B.h0],t.L)
+B.Oa=s([B.fV,null,null,B.lX],t.L)
+B.LR=s([B.fY,B.fY,B.iX,null],t.L)
+B.MH=s([B.fT,null,null,B.h_],t.L)
+B.NF=s([B.fU,null,null,B.h1],t.L)
+B.LS=s([B.dj,B.dj,B.dQ,null],t.L)
+B.QG=new A.e5(["*",B.LH,"+",B.NY,"-",B.Mr,".",B.N9,"/",B.L0,"0",B.Om,"1",B.Of,"2",B.LN,"3",B.OB,"4",B.Od,"5",B.LL,"6",B.L7,"7",B.LZ,"8",B.O_,"9",B.O3,"Alt",B.LP,"AltGraph",B.On,"ArrowDown",B.MC,"ArrowLeft",B.MD,"ArrowRight",B.ME,"ArrowUp",B.Ox,"Clear",B.O9,"Control",B.LQ,"Delete",B.Ny,"End",B.MF,"Enter",B.LK,"Home",B.MG,"Insert",B.Oa,"Meta",B.LR,"PageDown",B.MH,"PageUp",B.NF,"Shift",B.LS],A.aD("e5<h,R<f?>>"))
 B.Rp={colloquio:0,lezione:1,softblue:2,uni_sport:3,blazer:4,uff_form:5,aperitivo:6,ser_sport:7,spo_eleg:8,spo_sport:9,look4:10,uomo_lezione:11,uomo_sport:12,uomo_colloquio:13,uomo_completo:14,uomo_scamosciata:15,uomo_look:16}
 B.Y5=new A.bn("Colloquio","Elegante","blazer_bordeaux tshirt_bianca pantaloni_panna mocassini_bordeaux")
 B.XX=new A.bn("Lezione","Elegante",u.R)
@@ -98617,43 +98617,43 @@ B.XN=new A.bn("Giacca scamosciata","Casual","giacca_scamosciata dolcevita_nero p
 B.XB=new A.bn("Look per te 3","Elegante","cappotto_navy maglione_panna pantaloni_marroni mocassini_neri")
 B.QH=new A.b0(B.Rp,[B.Y5,B.XX,B.XP,B.XI,B.XV,B.XY,B.XG,B.Y4,B.Y7,B.Ya,B.XJ,B.XC,B.XS,B.XM,B.Y6,B.XN,B.XB],A.aD("b0<h,+(h,h,h)>"))
 B.Rr={Corallo:0,Rosso:1,Mattone:2,Bordeaux:3,Pesca:4,Arancione:5,Terracotta:6,Ruggine:7,Vaniglia:8,Giallo:9,Senape:10,Ocra:11,Menta:12,Lime:13,Verde:14,"Verde oliva":15,Azzurro:16,Denim:17,Blu:18,Navy:19,Lilla:20,Lavanda:21,Viola:22,Prugna:23,Cipria:24,Rosa:25,Malva:26,Fucsia:27,Beige:28,Cammello:29,Marrone:30,Cacao:31,Bianco:32,Panna:33,Grigio:34,Nero:35}
-B.VQ=new A.n(4294212712,"corall")
-B.Xn=new A.n(4291830828,"ross[oaie]")
-B.VE=new A.n(4288428588,"mattone")
-B.VB=new A.n(4285208887,"bordeaux")
-B.VU=new A.n(4294951836,"pesca")
-B.VO=new A.n(4293952548,"aranci")
-B.VK=new A.n(4291322940,"terracotta")
-B.VF=new A.n(4288889886,"ruggine")
-B.VT=new A.n(4294700720,"vaniglia")
-B.VS=new A.n(4294366282,"giall")
-B.VM=new A.n(4292124708,"senape")
-B.VI=new A.n(4289755684,"ocra")
-B.VH=new A.n(4289650884,"menta")
-B.VG=new A.n(4289120316,"lime")
+B.VR=new A.n(4294212712,"corall")
+B.Xo=new A.n(4291830828,"ross[oaie]")
+B.VF=new A.n(4288428588,"mattone")
+B.VC=new A.n(4285208887,"bordeaux")
+B.VV=new A.n(4294951836,"pesca")
+B.VP=new A.n(4293952548,"aranci")
+B.VL=new A.n(4291322940,"terracotta")
+B.VG=new A.n(4288889886,"ruggine")
+B.VU=new A.n(4294700720,"vaniglia")
+B.VT=new A.n(4294366282,"giall")
+B.VN=new A.n(4292124708,"senape")
+B.VJ=new A.n(4289755684,"ocra")
+B.VI=new A.n(4289650884,"menta")
+B.VH=new A.n(4289120316,"lime")
 B.Xz=new A.n(4280847438,"verd[ei]")
-B.Vz=new A.n(4284639294,"oliva")
-B.WY=new A.n(4288726248,"azzurr|celest")
-B.Wr=new A.n(4283725468,"denim|jeans")
-B.Wg=new A.n(4280308920,"blu\\b")
-B.Vw=new A.n(4279902782,"navy")
-B.VL=new A.n(4291671786,"lilla")
-B.VD=new A.n(4288317136,"lavanda")
-B.VC=new A.n(4285545618,"viola")
-B.Vy=new A.n(4283047498,"prugna")
-B.VR=new A.n(4294236372,"cipria")
-B.VP=new A.n(4293959860,"rosa")
-B.VJ=new A.n(4290279574,"malva")
-B.VN=new A.n(4292749440,"fucsia")
-B.W5=new A.n(4291672216,"beige|sabbia")
-B.Wt=new A.n(4290283092,"cammello|cuoio")
-B.VA=new A.n(4285023792,"marron")
-B.Vx=new A.n(4282263580,"cacao")
-B.VV=new A.n(4294967295,"bianc")
-B.X2=new A.n(4293912016,"panna|crema")
-B.VY=new A.n(4287401618,"grig|antracite")
-B.Wx=new A.n(4279769114,"\\bner[oaie]")
-B.cx=new A.b0(B.Rr,[B.VQ,B.Xn,B.VE,B.VB,B.VU,B.VO,B.VK,B.VF,B.VT,B.VS,B.VM,B.VI,B.VH,B.VG,B.Xz,B.Vz,B.WY,B.Wr,B.Wg,B.Vw,B.VL,B.VD,B.VC,B.Vy,B.VR,B.VP,B.VJ,B.VN,B.W5,B.Wt,B.VA,B.Vx,B.VV,B.X2,B.VY,B.Wx],t.GB)
+B.VA=new A.n(4284639294,"oliva")
+B.WZ=new A.n(4288726248,"azzurr|celest")
+B.Ws=new A.n(4283725468,"denim|jeans")
+B.Wh=new A.n(4280308920,"blu\\b")
+B.Vx=new A.n(4279902782,"navy")
+B.VM=new A.n(4291671786,"lilla")
+B.VE=new A.n(4288317136,"lavanda")
+B.VD=new A.n(4285545618,"viola")
+B.Vz=new A.n(4283047498,"prugna")
+B.VS=new A.n(4294236372,"cipria")
+B.VQ=new A.n(4293959860,"rosa")
+B.VK=new A.n(4290279574,"malva")
+B.VO=new A.n(4292749440,"fucsia")
+B.W6=new A.n(4291672216,"beige|sabbia")
+B.Wu=new A.n(4290283092,"cammello|cuoio")
+B.VB=new A.n(4285023792,"marron")
+B.Vy=new A.n(4282263580,"cacao")
+B.VW=new A.n(4294967295,"bianc")
+B.X3=new A.n(4293912016,"panna|crema")
+B.VZ=new A.n(4287401618,"grig|antracite")
+B.Wy=new A.n(4279769114,"\\bner[oaie]")
+B.cx=new A.b0(B.Rr,[B.VR,B.Xo,B.VF,B.VC,B.VV,B.VP,B.VL,B.VG,B.VU,B.VT,B.VN,B.VJ,B.VI,B.VH,B.Xz,B.VA,B.WZ,B.Ws,B.Wh,B.Vx,B.VM,B.VE,B.VD,B.Vz,B.VS,B.VQ,B.VK,B.VO,B.W6,B.Wu,B.VB,B.Vy,B.VW,B.X3,B.VZ,B.Wy],t.GB)
 B.Rz={KeyA:0,KeyB:1,KeyC:2,KeyD:3,KeyE:4,KeyF:5,KeyG:6,KeyH:7,KeyI:8,KeyJ:9,KeyK:10,KeyL:11,KeyM:12,KeyN:13,KeyO:14,KeyP:15,KeyQ:16,KeyR:17,KeyS:18,KeyT:19,KeyU:20,KeyV:21,KeyW:22,KeyX:23,KeyY:24,KeyZ:25,Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31,Digit7:32,Digit8:33,Digit9:34,Digit0:35,Minus:36,Equal:37,BracketLeft:38,BracketRight:39,Backslash:40,Semicolon:41,Quote:42,Backquote:43,Comma:44,Period:45,Slash:46}
 B.ws=new A.b0(B.Rz,["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","1","2","3","4","5","6","7","8","9","0","-","=","[","]","\\",";","'","`",",",".","/"],t.l)
 B.Rq={"univers|lezione|esame":0,"uffici|lavor|colloqu|riunion":1,aperitiv:2,"serata|cena|appuntamento|sera":3,"sport|palestr|corsa|allen|yoga|pilates|calcio|tennis|padel|nuoto|piscina":4,"festa|complean|discotec":5,"viagg|treno|aereo|weekend":6,"cerimon|matrimon|laurea|battesim":7}
@@ -98898,14 +98898,14 @@ B.Vg=new A.n(0,"coat")
 B.Vm=new A.n(1,"pants")
 B.Vn=new A.n(1,"skirt")
 B.Vs=new A.n(2,"tee")
-B.Vv=new A.n(3,"tee")
-B.Vu=new A.n(3,"hoodie")
-B.VW=new A.n(4,"shoes")
-B.VZ=new A.n(5,"bag")
-B.W_=new A.n(5,"hat")
-B.W1=new A.n(6,"dress")
-B.W4=new A.n(7,"shirt")
-B.h2=new A.b0(B.Ri,[B.Vh,B.Vg,B.Vm,B.Vn,B.Vs,B.Vv,B.Vu,B.VW,B.VZ,B.W_,B.W1,B.W4],t.GB)
+B.Vw=new A.n(3,"tee")
+B.Vv=new A.n(3,"hoodie")
+B.VX=new A.n(4,"shoes")
+B.W_=new A.n(5,"bag")
+B.W0=new A.n(5,"hat")
+B.W2=new A.n(6,"dress")
+B.W5=new A.n(7,"shirt")
+B.h2=new A.b0(B.Ri,[B.Vh,B.Vg,B.Vm,B.Vn,B.Vs,B.Vw,B.Vv,B.VX,B.W_,B.W0,B.W2,B.W5],t.GB)
 B.S1={"deleteBackward:":0,"deleteWordBackward:":1,"deleteToBeginningOfLine:":2,"deleteForward:":3,"deleteWordForward:":4,"deleteToEndOfLine:":5,"moveLeft:":6,"moveRight:":7,"moveForward:":8,"moveBackward:":9,"moveUp:":10,"moveDown:":11,"moveLeftAndModifySelection:":12,"moveRightAndModifySelection:":13,"moveUpAndModifySelection:":14,"moveDownAndModifySelection:":15,"moveWordLeft:":16,"moveWordRight:":17,"moveToBeginningOfParagraph:":18,"moveToEndOfParagraph:":19,"moveWordLeftAndModifySelection:":20,"moveWordRightAndModifySelection:":21,"moveParagraphBackwardAndModifySelection:":22,"moveParagraphForwardAndModifySelection:":23,"moveToLeftEndOfLine:":24,"moveToRightEndOfLine:":25,"moveToBeginningOfDocument:":26,"moveToEndOfDocument:":27,"moveToLeftEndOfLineAndModifySelection:":28,"moveToRightEndOfLineAndModifySelection:":29,"moveToBeginningOfDocumentAndModifySelection:":30,"moveToEndOfDocumentAndModifySelection:":31,"transpose:":32,"scrollToBeginningOfDocument:":33,"scrollToEndOfDocument:":34,"scrollPageUp:":35,"scrollPageDown:":36,"pageUpAndModifySelection:":37,"pageDownAndModifySelection:":38,"cancelOperation:":39,"insertTab:":40,"insertBacktab:":41}
 B.AL=new A.lV(!1)
 B.AM=new A.lV(!0)
@@ -98914,21 +98914,21 @@ B.RI={BU:0,DD:1,FX:2,TP:3,YD:4,ZR:5}
 B.cP=new A.b0(B.RI,["MM","DE","FR","TL","YE","CD"],t.l)
 B.mb={Primavera:0,Estate:1,Autunno:2,Inverno:3}
 B.La=s(["Corallo","Pesca","Arancione","Vaniglia","Giallo","Menta","Lime","Beige","Cammello","Panna"],t.s)
-B.Nm=s(["Azzurro","Denim","Navy","Lilla","Lavanda","Cipria","Rosa","Malva","Grigio"],t.s)
+B.Nl=s(["Azzurro","Denim","Navy","Lilla","Lavanda","Cipria","Rosa","Malva","Grigio"],t.s)
 B.OA=s(["Mattone","Bordeaux","Terracotta","Ruggine","Senape","Ocra","Verde oliva","Beige","Cammello","Marrone","Cacao","Panna"],t.s)
-B.O9=s(["Rosso","Verde","Blu","Navy","Viola","Prugna","Fucsia","Bianco","Grigio","Nero"],t.s)
-B.QS=new A.b0(B.mb,[B.La,B.Nm,B.OA,B.O9],t.VJ)
+B.O8=s(["Rosso","Verde","Blu","Navy","Viola","Prugna","Fucsia","Bianco","Grigio","Nero"],t.s)
+B.QS=new A.b0(B.mb,[B.La,B.Nl,B.OA,B.O8],t.VJ)
 B.Jj=new A.ax(57490,"Lucide",!1)
-B.Wd=new A.n("Caldi e luminosi",B.Jj)
-B.Wh=new A.n("Freddi e delicati",B.lA)
-B.Xe=new A.n("Caldi e profondi",B.pO)
-B.W6=new A.n("Freddi e intensi",B.pL)
-B.wu=new A.b0(B.mb,[B.Wd,B.Wh,B.Xe,B.W6],A.aD("b0<h,+(h,ax)>"))
-B.MB=s([4294216812,4294362195,4287349096,4284203196,4294948768,4294697890,4293419084,4291337050],t.t)
-B.M5=s([4289181916,4292453811,4288393376,4286803862,4291088352,4290217882,4285499304,4293252572],t.t)
-B.Mz=s([4288236577,4290282011,4285232434,4285208887,4280114010,4287377958,4292063874,4283118114],t.t)
-B.Nd=s([4279308561,4289724458,4280237455,4294178040,4278217556,4284160622,4292214879,4287338664],t.t)
-B.m2=new A.b0(B.mb,[B.MB,B.M5,B.Mz,B.Nd],A.aD("b0<h,R<m>>"))
+B.We=new A.n("Caldi e luminosi",B.Jj)
+B.Wi=new A.n("Freddi e delicati",B.lA)
+B.Xf=new A.n("Caldi e profondi",B.pO)
+B.W7=new A.n("Freddi e intensi",B.pL)
+B.wu=new A.b0(B.mb,[B.We,B.Wi,B.Xf,B.W7],A.aD("b0<h,+(h,ax)>"))
+B.MA=s([4294216812,4294362195,4287349096,4284203196,4294948768,4294697890,4293419084,4291337050],t.t)
+B.M4=s([4289181916,4292453811,4288393376,4286803862,4291088352,4290217882,4285499304,4293252572],t.t)
+B.My=s([4288236577,4290282011,4285232434,4285208887,4280114010,4287377958,4292063874,4283118114],t.t)
+B.Nc=s([4279308561,4289724458,4280237455,4294178040,4278217556,4284160622,4292214879,4287338664],t.t)
+B.m2=new A.b0(B.mb,[B.MA,B.M4,B.My,B.Nc],A.aD("b0<h,R<m>>"))
 B.T1=new A.r(458752)
 B.T2=new A.r(458753)
 B.T3=new A.r(458754)
@@ -99143,25 +99143,25 @@ B.Vi=new A.n(0,!0)
 B.cZ=new A.DO(2,"collapsed")
 B.Vr=new A.n(B.cZ,B.cZ)
 B.Ar=new A.n("48","43")
-B.Wn=new A.n(B.N,0)
+B.Wo=new A.n(B.N,0)
 B.jB=new A.DO(0,"left")
 B.jC=new A.DO(1,"right")
-B.WF=new A.n(B.jB,B.jC)
+B.WG=new A.n(B.jB,B.jC)
 B.jk=new A.cU(4,"scrollLeft")
 B.jl=new A.cU(8,"scrollRight")
-B.WP=new A.n(B.jk,B.jl)
-B.WR=new A.n(B.jl,B.jk)
-B.WS=new A.n(!1,!1)
-B.WT=new A.n(!1,null)
-B.WU=new A.n(!1,!0)
+B.WQ=new A.n(B.jk,B.jl)
+B.WS=new A.n(B.jl,B.jk)
+B.WT=new A.n(!1,!1)
+B.WU=new A.n(!1,null)
+B.WV=new A.n(!1,!0)
 B.jh=new A.cU(16,"scrollUp")
 B.ji=new A.cU(32,"scrollDown")
-B.WX=new A.n(B.jh,B.ji)
-B.Xd=new A.n(B.ji,B.jh)
-B.Xg=new A.n("Per comporre un look mi servono pi\xf9 capi puliti nel guardaroba.",null)
-B.Xq=new A.n(!0,!1)
-B.Xr=new A.n(!0,!0)
-B.Xt=new A.n(B.jC,B.jB)
+B.WY=new A.n(B.jh,B.ji)
+B.Xe=new A.n(B.ji,B.jh)
+B.Xh=new A.n("Per comporre un look mi servono pi\xf9 capi puliti nel guardaroba.",null)
+B.Xr=new A.n(!0,!1)
+B.Xs=new A.n(!0,!0)
+B.Xu=new A.n(B.jC,B.jB)
 B.Ax=new A.n("42","39")
 B.Ye=new A.h_([!1,B.c3,"Parto da zero","Armadio vuoto: aggiungi solo i tuoi capi"])
 B.Ym=new A.u(0,60,140,112)
@@ -99320,9 +99320,9 @@ B.B7=new A.CV(null)
 B.FT=new A.F(0.23529411764705882,0,0,0,B.i)
 B.S6=new A.i(0,4)
 B.Dw=new A.d5(0.5,B.c0,B.FT,B.S6,10)
-B.NA=s([B.Dw],t.J)
+B.Nz=s([B.Dw],t.J)
 B.Yu=new A.kh(B.nA,B.B)
-B.ZP=new A.iD(null,null,null,B.NA,B.Yu)
+B.ZP=new A.iD(null,null,null,B.Nz,B.Yu)
 B.ZR=new A.ag(B.fV,!1,!0,!1,!1,B.v)
 B.B8=new A.ag(B.lP,!1,!1,!1,!0,B.v)
 B.ZS=new A.ag(B.qr,!0,!1,!1,!1,B.v)
@@ -100251,7 +100251,7 @@ return A.a([A.I(A.I(A.av(),q),"Baseline"),A.I(A.I(A.av(),q),"AboveBaseline"),A.I
 r($,"b73","aRO",()=>A.dE().gWy()+"roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2")
 r($,"b6p","aRo",()=>A.aZZ(A.IG(A.IG(A.mH(),"window"),"FinalizationRegistry"),A.i1(new A.aAv())))
 r($,"b7T","aSh",()=>new A.abx())
-s($,"b6y","aRr",()=>A.aVP(B.MO))
+s($,"b6y","aRr",()=>A.aVP(B.MN))
 s($,"b6x","aEA",()=>A.a8B(A.aTa($.aRr())))
 s($,"b3F","db",()=>{var q,p=A.I(A.I(A.mH(),"window"),"screen")
 p=p==null?null:A.I(p,"width")
@@ -100718,7 +100718,7 @@ s($,"b5c","aI2",()=>{var q,p,o,n=A.aL(t.N)
 for(q=A.aiK(),p=q.length,o=0;o<q.length;q.length===p||(0,A.l)(q),++o)n.H(0,q[o].a)
 return n})
 s($,"b6n","aRn",()=>{var q,p,o=A.a([],A.aD("w<+(aG0,h)>"))
-for(q=0;q<44;++q){p=B.LO[q]
+for(q=0;q<44;++q){p=B.Oc[q]
 o.push(new A.n(A.dB(p.a,!0,!1),p.b))}return o})
 s($,"b7u","q",()=>{var q=t.s,p=t.N,o=t.rj
 return new A.Dj(A.a([],q),A.a([],q),A.a([],q),A.a([],q),A.a([],t.E),A.a([],t.d),A.a([],t.dd),A.a([],q),A.a([],q),A.aH2(),A.x(p,t.Cm),A.a([],o),A.x(p,t._P),A.a([],o),A.aFM(""),A.a([],q),$.az())})
