@@ -815,7 +815,7 @@ class Privacy extends StatelessWidget {
           if (!await conferma('Ripartire da zero?', 'Cancello capi, foto, outfit e preferenze da questo dispositivo. Non si può annullare.', 'Cancella tutto')) return;
           await js('wipe').catchError((_) => '');
           foto.clear();
-          Ia.set(false, false);
+          Ia.set(true, true); // back to the defaults
           app.reset();
           app.save();
           nav.currentState!.pushAndRemoveUntil(PageRouteBuilder(settings: const RouteSettings(name: 'full'), pageBuilder: (_, _, _) => const Splash()), (_) => false);
