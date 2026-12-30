@@ -116,7 +116,7 @@ void main() {
     expect(app.nelDeposito, isEmpty);
   });
   test('a scanned bag is not compared with hats', () {
-    final l = app.simili(Capo(id: 'x', nome: 'Borsa bianca', cat: 5, pk: 'bag', hex: 'f0efea'));
+    final l = app.simili(Capo(id: 'x', nome: 'Borsa panna', cat: 5, pk: 'bag', hex: 'e5daca'));
     expect(l, isNotEmpty);
     expect(l.any((x) => x.$1.slot == 'testa'), false);
   });
@@ -128,9 +128,12 @@ void main() {
       expect(l.every((x) => x.contains('Jeans') || x.contains('Denim')), true, reason: '$hex $l');
     }
     expect(s('Gonna nera', 1, 'skirt', '202020').every((x) => x.startsWith('Gonna')), true);
-    expect(s('Sneakers bianche', 4, 'shoes', 'eeeeee').every((x) => x.startsWith('Sneakers')), true);
+    final sn = s('Sneakers bianche', 4, 'shoes', 'd8d1c7');
+    expect(sn.first, 'Sneakers bianche: Molto simile');
+    expect(sn.any((x) => x.contains('rosse') || x.contains('blu')), false);
     expect(s('Blazer nero', 0, 'jacket', '1c1c1c').any((x) => x.contains('Piumino') || x.contains('Cappotto')), false);
-    expect(s('Pantaloni neri', 1, 'pants', '202020').first, 'Pantaloni neri: Molto simile');
+    expect(s('Pantaloni neri', 1, 'pants', '202020'), ['Pantaloni neri: Molto simile']);
+    expect(s('Gonna verde', 1, 'skirt', '288c4e'), isEmpty); // same kind, other colours: nothing to show
   });
   test('proposals never share a name', () {
     for (final o in occasioni) {

@@ -861,16 +861,15 @@ class Store extends ChangeNotifier {
     return [for (final c in deposito ? posseduti : attivi) if (w.every((x) => '${c.nome} ${categorie[c.cat]} ${c.casa} ${c.stag.join(' ')} ${c.occ.join(' ')} ${c.dress.join(' ')} ${c.tag.join(' ')} ${c.brand}'.toLowerCase().contains(x))) c];
   }
 
-  /// Owned garments that could replace a scanned one: same kind first (jeans with jeans, never with skirts), then colour.
-  /// A related kind (jeans and trousers) counts only when the colour is close too.
+  /// Owned garments that could replace a scanned one: same kind (jeans with jeans, never with skirts or trousers) and same colour.
+  /// Nothing else is shown to fill the list: an empty one means the garment would be new in the wardrobe.
   List<(Capo, String)> simili(Capo n) {
     final f = famiglia(n), l = <(Capo, String, double)>[];
     for (final c in posseduti) {
       final g = famiglia(c);
       if (c.id == n.id || (g != f && !_affini(f, g))) continue;
-      final vicino = coloreVicino(n, c);
-      if (g != f && !vicino) continue;
-      l.add((c, g != f ? 'Simile' : vicino ? 'Molto simile' : 'Stesso tipo', distanzaLab(n.hex, c.hex) + (!vicino ? 1000 : _stessaTinta(n, c) ? 0 : 100) + (g == f ? 0 : 2000)));
+      if (!coloreVicino(n, c)) continue;
+      l.add((c, g == f ? 'Molto simile' : 'Simile', distanzaLab(n.hex, c.hex) + (_stessaTinta(n, c) ? 0 : 100) + (g == f ? 0 : 1000)));
     }
     l.sort((a, b) => a.$3.compareTo(b.$3));
     return [for (final x in l.take(3)) (x.$1, x.$2)];
@@ -902,7 +901,7 @@ class Store extends ChangeNotifier {
 /// Words in a garment's name that tell its kind, per category. The first match wins; without one the 3D preset decides.
 const _famiglie = <int, List<(String, String)>>{
   0: [('felpa', 'felpa'), ('blazer', 'blazer'), ('piumin|parka|montone', 'piumino'), ('cappott|trench|pellicc', 'cappotto'), ('giacc|giubb|bomber', 'giacca')],
-  1: [('short|bermuda|pantaloncin', 'shorts'), ('gonna', 'gonna'), ('jeans|denim', 'jeans')],
+  1: [('short|bermuda|pantaloncin', 'shorts'), ('gonna', 'gonna'), ('jeans|denim', 'jeans'), ('cargo', 'cargo')],
   2: [('polo', 'polo'), ('camici|blus', 'camicia')],
   3: [('felpa|zip', 'felpa'), ('cardigan', 'cardigan')],
   4: [('sneaker|running|ginnastica', 'sneakers'), ('stival|anfib|chelsea|texan', 'stivali'), ('mocassin|stringat', 'mocassini'), ('sandal', 'sandali'), ('d[eé]collet|tacc', 'tacchi')],
@@ -921,19 +920,26 @@ String famiglia(Capo c) {
   };
 }
 
-/// Different kinds that do the same job. "scarpe" is a shoe whose kind is unknown.
+/// Kinds easily mistaken for each other in a photo. "scarpe" is a shoe whose kind is unknown.
 bool _affini(String a, String b) {
   const scarpe = {'scarpe', 'sneakers', 'stivali', 'mocassini', 'sandali', 'tacchi'};
   if (a == 'scarpe' || b == 'scarpe') return scarpe.contains(a) && scarpe.contains(b);
-  return const [{'jeans', 'pantaloni'}, {'blazer', 'giacca'}, {'piumino', 'giacca'}, {'maglione', 'cardigan'}, {'maglione', 'felpa'}, {'t-shirt', 'polo'}].any((x) => x.contains(a) && x.contains(b));
+  return const [{'blazer', 'giacca'}, {'maglione', 'cardigan'}].any((x) => x.contains(a) && x.contains(b));
 }
 
 /// Colours named in the garment's name. "Jeans" is a kind here, not a colour.
 Set<String> _tinteDi(Capo c) => {for (final k in tinte.keys) if (k != 'Denim' && haTinta(c.nome, k)) k};
 bool _stessaTinta(Capo a, Capo b) => _tinteDi(a).intersection(_tinteDi(b)).isNotEmpty;
 
-/// Same colour to the eye. The name counts more than the pixels, which depend on the light of the photo.
-bool coloreVicino(Capo a, Capo b) => distanzaLab(a.hex, b.hex) < (_stessaTinta(a, b) ? 30 : _tinteDi(a).isEmpty || _tinteDi(b).isEmpty ? 13 : 6); // 30: "verde" is both sage and bottle green
+/// Same colour to the eye. The name counts more than the pixels, which depend on the light of the photo and miss the details:
+/// white sneakers with red stripes are "rosse". Two different colour names never match, unless they are neighbours.
+bool coloreVicino(Capo a, Capo b) {
+  const vicine = [{'Bianco', 'Panna'}, {'Marrone', 'Cacao'}, {'Blu', 'Navy'}, {'Beige', 'Cammello'}, {'Rosa', 'Cipria'}, {'Lilla', 'Lavanda'}, {'Verde', 'Verde oliva'}];
+  final x = _tinteDi(a), y = _tinteDi(b), d = distanzaLab(a.hex, b.hex);
+  if (x.intersection(y).isNotEmpty) return d < 22; // the light is forgiven, but sage and bottle green are both "verde"
+  if (x.isEmpty || y.isEmpty) return d < (famiglia(a) == famiglia(b) ? 13 : 8);
+  return d < 13 && vicine.any((v) => v.any(x.contains) && v.any(y.contains));
+}
 
 /// Colour distance in Lab with lightness weighing less: unlike [distanza], black and dark blue are not neighbours. Same weights as nomeCol in relook.js.
 double distanzaLab(String a, String b) {
