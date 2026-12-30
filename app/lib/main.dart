@@ -306,7 +306,7 @@ Route _rottaPiu(double bottom) => PageRouteBuilder(
                       width: 268,
                       padding: const EdgeInsets.fromLTRB(24, 16, 20, 10),
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Nuovo capo', style: t(12, 500, C.testo)),
+                        Text('Aggiungi un capo al guardaroba', style: t(12, 500, C.testo)),
                         v(L.camera, 'Scatta una foto', () => go(const Aggiungi(), bar: false)),
                         v(L.image, 'Scegli dalla galleria', daGalleria),
                         v(L.link, 'Incolla un link', incollaLink),
