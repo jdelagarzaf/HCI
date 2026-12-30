@@ -901,7 +901,7 @@ class Store extends ChangeNotifier {
 /// Words that tell the kind of a garment. In Italian the noun comes first: the earliest match in the name wins, then the order here.
 final _famiglie = [
   for (final (re, f) in const [
-    ('gilet|panciott|smanicat', 'gilet'), ('blazer', 'blazer'), ('piumin|parka', 'piumino'), ('montone', 'montone'), ('trench|impermeabil', 'trench'), ('cappott', 'cappotto'), ('pellicc', 'pelliccia'),
+    (r'gilet|panciott|smanicat|\bveste?\b', 'gilet'), ('blazer', 'blazer'), ('piumin|parka', 'piumino'), ('montone', 'montone'), ('trench|impermeabil', 'trench'), ('cappott', 'cappotto'), ('pellicc', 'pelliccia'),
     (r'(giacc|giubb)\w* .*(denim|jeans)', 'giacca denim'), (r'(giacc|giubb)\w* .*(pelle|scamosciat)|chiodo', 'giacca pelle'), (r'(giacc|giubb)\w* .*(varsity|bomber)|bomber|varsity', 'bomber'), ('giacc|giubb', 'giacca'),
     ('short|bermuda|pantaloncin', 'shorts'), ('gonn|minigonn', 'gonna'), (r'pantalon\w* .*cargo|cargo', 'cargo'), (r'pantalon\w* .*(denim|jeans)|jeans|denim', 'jeans'), ('leggings', 'leggings'), ('pantalon|chino|velluto', 'pantaloni'),
     (r't-?shirt|magliett', 't-shirt'), (r'\btop\b|canott', 'top'), (r'\bpolo\b', 'polo'), ('camici', 'camicia'), ('blus', 'blusa'),

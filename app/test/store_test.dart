@@ -138,6 +138,10 @@ void main() {
     expect(s('Kimono nero', 0, 'jacket', '1c1c1c'), isEmpty); // a kind the app does not know
     app.capi.add(Capo(id: 'g', nome: 'Gilet navy', cat: 0, pk: 'jacket', hex: '20222c'));
     expect(s('Gilet blu scuro', 0, 'jacket', '22242c'), ['Gilet navy: Molto simile']);
+    for (final x in ['Veste blu scuro', 'Panciotto blu']) {
+      expect(s(x, 0, 'jacket', '22242c'), ['Gilet navy: Molto simile']); // other words for the same garment
+    }
+    expect(famiglia(Capo(id: 'x', nome: 'Vestito nero', cat: 6)), 'abito');
     expect(s('Gonna verde', 1, 'skirt', '288c4e'), isEmpty); // same kind, other colours: nothing to show
   });
   test('proposals never share a name', () {
