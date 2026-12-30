@@ -187,6 +187,12 @@ class DettaglioCapo extends StatelessWidget {
               Expanded(child: Wrap(spacing: 7, runSpacing: 7, children: [for (final x in l) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: C.giallo, borderRadius: BorderRadius.circular(14)), child: Text(x, style: t(11.5, 600)))])),
             ])),
           const SizedBox(height: 16),
+          if (presente && fotoLette && c.foto && foto[c.id] == null) ...[
+            Text('La foto di questo capo non è più su questo dispositivo.', style: t(13, 400, C.testo)),
+            const SizedBox(height: 10),
+            Btn('Rimetti la foto', icon: L.camera, onTap: () => rimettiFoto(c)),
+            const SizedBox(height: 10),
+          ],
           if (c.desiderato) ...[
             Text('È nei Desideri: non fa parte del tuo guardaroba finché non lo compri.', style: t(13, 400, C.testo)),
             const SizedBox(height: 14),

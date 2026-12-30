@@ -5,6 +5,7 @@ import 'package:relook/data.dart';
 import 'package:relook/ia.dart';
 import 'package:relook/js.dart';
 import 'package:relook/seconda_vita.dart' show ideePer;
+import 'package:relook/ui.dart' show foto, leggiFoto;
 
 void main() {
   setUp(() => app.reset());
@@ -547,5 +548,13 @@ void main() {
     expect(statoIa(d(ri: 450), true, true).titolo, contains('in parte'));
     expect(statoIa(d(cr: 10000), true, true).titolo, startsWith('Senza AI'));
     expect(statoIa(d(), false, true).titolo, startsWith('Senza AI'));
+  });
+
+  test('one broken stored photo hides no other, and a newer one is kept', () {
+    foto.clear();
+    foto['nuova'] = base64Decode('AQID');
+    leggiFoto(jsonEncode({'rotta': 'data:image/webp;base64,%%', 'vuota': 'data:image/webp;base64,', 'nulla': null, 'buona': 'data:image/webp;base64,BAUG', 'nuova': 'data:image/webp;base64,BAUG'}));
+    expect(foto, {'nuova': [1, 2, 3], 'buona': [4, 5, 6]});
+    foto.clear();
   });
 }

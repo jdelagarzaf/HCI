@@ -346,6 +346,17 @@ Widget etichetta(String s) => Padding(padding: const EdgeInsets.fromLTRB(4, 14, 
 // ---------- garments
 final Map<String, Uint8List> foto = {};
 Uint8List dataUrl(String s) => base64Decode(s.substring(s.indexOf(',') + 1));
+bool fotoLette = false; // the stored photos have been read: only now a garment without its photo has really lost it
+
+/// Adds the stored photos: a broken one is skipped, one taken in the meantime stays.
+void leggiFoto(String s) {
+  for (final e in (jsonDecode(s) as Map).entries) {
+    try {
+      final b = dataUrl(e.value);
+      if (b.isNotEmpty) foto.putIfAbsent(e.key, () => b);
+    } catch (_) {}
+  }
+}
 
 class CapoImg extends StatelessWidget {
   final Capo c;

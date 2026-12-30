@@ -229,6 +229,13 @@ Future<void> daGalleria([ValueChanged<String> su = _riconosci]) async {
   if (s.isNotEmpty) su(s);
 }
 
+/// New photo for a garment that lost its own: only the picture changes, the garment keeps its details and history.
+void rimettiFoto(Capo c) => daGalleria((s) => go(Riconosco(s, onFatto: (l) {
+      salvaFoto(c, l.first.$2).ignore();
+      app.save();
+      indietro();
+    }), bar: false));
+
 Future<void> incollaLink([ValueChanged<String> su = _riconosci]) async {
   final u = await chiedi('Incolla un link', 'Link alla foto del capo', ok: 'Continua', icon: L.link);
   if (u == null || u.isEmpty) return;
@@ -304,7 +311,11 @@ bool sembraDenim(Map m, Map? ia) {
 
 Future<void> salvaFoto(Capo c, String img) async {
   foto[c.id] = dataUrl(img);
-  await js('put', [c.id, img]).catchError((_) => '');
+  try {
+    await js('put', [c.id, img]);
+  } catch (_) {
+    toast('Foto di “${c.nome}” non salvata: sparirà quando chiudi Relook. Libera spazio e riprova', icon: L.triangleAlert);
+  }
 }
 
 /// Scan animation while the models run, then the review: with many garments each one can be fixed or dropped before saving.

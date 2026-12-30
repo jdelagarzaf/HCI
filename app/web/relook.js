@@ -205,12 +205,12 @@ const pick = capture => new Promise(ok => { const i = document.createElement('in
 
 // ---------- photos in Cache Storage: localStorage is far too small for them
 const KEY = id => new URL('foto/' + id, document.baseURI).href, box = () => caches.open('relook-foto');
-const b64 = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+const b64 = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(r.error); r.readAsDataURL(b); });
 const api = {
   cam, stop: () => (stop(), consenso = false, ultima = null, ''), snap, pick, analyze, stira, skin,
   warm: () => { classifier().catch(() => {}); catalogo().catch(() => {}); segmenter().catch(() => {}); return ''; },
   put: async (id, d) => { await (await box()).put(KEY(id), new Response(await (await fetch(d)).blob())); return ''; },
-  photos: async () => { const c = await box(), o = {}; for (const r of await c.keys()) o[r.url.split('/foto/')[1]] = await b64(await (await c.match(r)).blob()); return JSON.stringify(o); },
+  photos: async () => { const c = await box(), o = {}; for (const r of await c.keys()) try { const b = await (await c.match(r)).blob(); if (b.size) o[r.url.split('/foto/')[1]] = await b64(b); } catch (e) { console.warn('foto', r.url, e); } /* one broken photo must not hide the others */ return JSON.stringify(o); },
   wipe: async () => { await caches.delete('relook-foto'); return ''; },
   get: async u => { const r = await timeout(fetch(u), 9000); if (!r.ok) throw new Error(r.status); return r.text(); },
   img: async u => { const r = await timeout(fetch(u), 12000); const b = await r.blob(); if (!b.type.startsWith('image/')) throw new Error('not an image'); const o = URL.createObjectURL(b); const d = fit(await load(o), 1024).toDataURL('image/jpeg', .9); URL.revokeObjectURL(o); return d; },
