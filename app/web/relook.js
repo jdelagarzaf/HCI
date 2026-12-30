@@ -205,6 +205,13 @@ const pick = capture => new Promise(ok => { const i = document.createElement('in
 
 // ---------- photos in Cache Storage: localStorage is far too small for them
 const KEY = id => new URL('foto/' + id, document.baseURI).href, box = () => caches.open('relook-foto');
+/** Shops whose pages are closed to other sites but whose photo address follows from the link. '' = not one of them. */
+function fotoNota(u) {
+  try { u = new URL(u); } catch { return ''; }
+  if (!/(^|\.)mango\.com$/.test(u.hostname) || u.hostname === 'media.mango.com') return '';
+  const m = u.pathname.match(/[/_](\d{8})(?:\/([0-9A-Z]{2}))?(?=\/|$|\.)/), col = m && (m[2] || u.searchParams.get('c')); // .../47071450/32/00 or ..._47071450?c=32
+  return col && /^[0-9A-Z]{2}$/.test(col) ? `https://media.mango.com/is/image/punto/${m[1]}-${col}-900?wid=1024` : '';
+}
 function fotoPagina(html, base) { // product data first, then the sharing picture; the page is only parsed, never run
   const d = new DOMParser().parseFromString(html, 'text/html'), url = v => { v = Array.isArray(v) ? v[0] : v; v = v?.url || v?.contentUrl || v; try { return typeof v === 'string' && v ? new URL(v, base).href.replace(/^http:/, 'https:') : ''; } catch { return ''; } };
   const cerca = o => { if (!o || typeof o !== 'object') return ''; if (Array.isArray(o)) { for (const x of o) { const f = cerca(x); if (f) return f; } return ''; } if (/^Product(Group)?$/.test([o['@type']].flat()[0] || '')) { const f = url(o.image) || cerca(o.hasVariant); if (f) return f; } return cerca(o['@graph']) || cerca(o.mainEntity); };
@@ -220,7 +227,7 @@ const api = {
   wipe: async () => { await caches.delete('relook-foto'); return ''; },
   get: async u => { const r = await timeout(fetch(u), 9000); if (!r.ok) throw new Error(r.status); return r.text(); },
   // The link of a photo, or of a shop's product page: then the photo is the one the page shows when it is shared.
-  img: async u => { let r = await timeout(fetch(u), 12000); if (!r.ok) throw new Error('HTTP ' + r.status);
+  img: async u => { let r = await timeout(fetch(fotoNota(u) || u), 12000); if (!r.ok) throw new Error('HTTP ' + r.status);
     if (/html/.test(r.headers.get('content-type') || '')) { const f = fotoPagina(await timeout(r.text(), 12000), r.url || u); if (!f) throw new Error('no photo in the page'); r = await timeout(fetch(f), 12000); if (!r.ok) throw new Error('HTTP ' + r.status); }
     const b = await r.blob(); if (!b.type.startsWith('image/')) throw new Error('not an image'); const o = URL.createObjectURL(b); const d = fit(await load(o), 1024).toDataURL('image/jpeg', .9); URL.revokeObjectURL(o); return d; },
   // OpenAI-compatible endpoint (FreeLLMAPI). URL and key come from this device's settings, never from the build.
@@ -251,5 +258,5 @@ window.relook = async (fn, args) => { const r = await api[fn](...JSON.parse(args
 addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && parent !== window && e.data?.relook) window.relookOn?.(JSON.stringify(e.data)); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.relookPrompt = e; });
 addEventListener('pagehide', stop);
-if (q.has('test')) window.relookTest = { flood, parts, forma, nomeCol, fit, api };
+if (q.has('test')) window.relookTest = { fotoNota, flood, parts, forma, nomeCol, fit, api };
 })();
