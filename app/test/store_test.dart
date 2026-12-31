@@ -577,6 +577,23 @@ void main() {
     expect(statoIa(d(), false, true).titolo, startsWith('Senza AI'));
   });
 
+  test('AI starts on, also after the old reset, and stays off when switched off', () {
+    (bool, bool) dopo(String salvato) {
+      lsSet('relook.ia', salvato);
+      Ia.load();
+      return (Ia.attiva, Ia.foto);
+    }
+
+    expect(dopo('{}'), (true, true));
+    expect(dopo('{"url":"","foto":false}'), (true, true)); // left by the old "Riparti da zero"
+    expect(dopo('{"url":"","foto":true}'), (false, true)); // switched off by hand
+    expect(dopo('{"url":"https://relook-ai.pages.dev/v1","foto":false}'), (true, false));
+    Ia.set(false, false);
+    Ia.load();
+    expect((Ia.attiva, Ia.foto), (false, false));
+    Ia.set(true, true);
+  });
+
   test('one broken stored photo hides no other, and a newer one is kept', () {
     foto.clear();
     foto['nuova'] = base64Decode('AQID');

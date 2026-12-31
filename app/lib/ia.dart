@@ -19,8 +19,11 @@ class Ia {
   static const _k = 'relook.ia'; // kept apart from the wardrobe save
   static bool attiva = true, foto = true; // both switches are in Impostazioni e privacy
   static void load() {
+    attiva = foto = true;
     try {
       final m = jsonDecode(lsGet(_k) ?? '{}');
+      // Until 30/12/2026 "Riparti da zero" silently saved both switches off: without the mark of set() that is not the person's choice.
+      if (m['v'] == null && m['url'] == '' && m['foto'] == false) return;
       attiva = m['url'] != ''; // empty = switched off; older saves may name another service, no longer offered
       foto = m['foto'] ?? true;
     } catch (_) {}
@@ -29,7 +32,7 @@ class Ia {
   static void set(bool on, bool f) {
     attiva = on;
     foto = f;
-    lsSet(_k, jsonEncode({'url': on ? ponte.$1 : '', 'foto': f}));
+    lsSet(_k, jsonEncode({'v': 2, 'url': on ? ponte.$1 : '', 'foto': f}));
   }
 
   static Future<Map?> _json(List messages) async {
